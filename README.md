@@ -11,7 +11,7 @@ npm run build && npm start
 ## Páginas
 | Rota | O que é |
 |---|---|
-| `/` | Home: abertura, slider (Fotos · Camisa · Corre com a gente · Doação), apoio, quem somos, agenda, fotos e membros |
+| `/` | Home: abertura, slider (Fotos · Camisa), apoio, o que é, a tenda, quem somos, agenda, ações e membros |
 | `/fotos/` | Página que vai para os clientes: um botão que leva ao evento no Foco Radical |
 | `/membros/` | Cards dos membros, com busca por nome, @ ou número (`/membros/#n24` destaca o card) |
 | `/checkin/` | Check-out do treino: Instagram + km |

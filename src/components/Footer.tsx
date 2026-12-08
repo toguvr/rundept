@@ -11,7 +11,9 @@ export default function Footer() {
       <nav aria-label="Rodapé">
         <ul>
           <li><a href="/#quem-somos">Quem somos</a></li>
+          <li><a href="/#a-tenda">A tenda</a></li>
           <li><a href="/#agenda">Agenda</a></li>
+          <li><a href="/#acoes">Ações</a></li>
           <li><a href="/fotos/">Fotos</a></li>
           <li><a href="/membros/">Membros</a></li>
           <li><a href="/checkin/">Check-out</a></li>
