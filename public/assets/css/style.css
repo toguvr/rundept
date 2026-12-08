@@ -1,0 +1,100 @@
+/* =========================================================================
+   Run Dept. — site v4 (esqueleto, estilo BARC)
+   VOICE   comunidade, convite, limpo e premium.
+   IDEA    um clube de corrida que se apresenta como convite: abre no preto com a logo, depois "Corre com a gente".
+   PICTURE hero num card arredondado com foto escura (FOTO 01), título centralizado; cards arredondados nas seções.
+   COLOUR  Preto Asfalto #0B0B0B, cards #141412, Creme Papel #EDE9E1 no texto; Vermelho Sinal #E11D24 só no ponto e em detalhes.
+   TYPE    Bricolage Grotesque 800 larga nos títulos; Geist Mono em textos e rótulos.
+   ========================================================================= */
+:root{
+  --ink:#0B0B0B;--card:#141412;--card-2:#1B1B19;
+  --paper:#EDE9E1;--red:#E11D24;--concrete:#96938C;--line:#262624;
+  --f-d:'Bricolage Grotesque','Helvetica Neue',Arial,sans-serif;
+  --f-m:'Geist Mono',ui-monospace,Menlo,Consolas,monospace;
+  --gut:clamp(14px,2.4vw,28px);
+  --wrap:1240px;
+  --rad:clamp(18px,2.2vw,28px);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+*{min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ink);color:var(--paper);font-family:var(--f-m);font-size:14px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:clip}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.intro{display:none!important}.rv{opacity:1!important;transform:none!important}}
+
+.wrap{max-width:var(--wrap);margin:0 auto;padding-inline:clamp(20px,4vw,48px)}
+.d{font-family:var(--f-d);font-weight:800;letter-spacing:-0.045em;line-height:.95;margin:0;text-wrap:balance}
+.lab{font-size:11px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;margin:0;color:var(--concrete)}
+.kicker{display:flex;align-items:center;gap:14px;font-size:11px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;margin:0 0 28px}
+.kicker::after{content:"";width:72px;height:1px;background:var(--red)}
+.dot{display:inline-block;width:.15em;height:.15em;background:var(--red);border-radius:.03em;margin-left:.03em}
+.checker{height:12px;background:repeating-conic-gradient(var(--paper) 0 25%,var(--ink) 0 50%) 0 0/12px 12px}
+
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 24px;border-radius:999px;border:1px solid rgba(237,233,225,.7);font-family:var(--f-d);font-weight:700;font-size:15px;letter-spacing:-0.01em;text-decoration:none;white-space:nowrap;transition:background .18s,color .18s,border-color .18s,transform .18s}
+.pill:hover{transform:translateY(-1px);background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.pill.fill{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.pill.fill:hover{background:var(--red);border-color:var(--red);color:var(--paper)}
+.pill.sm{min-height:40px;padding:0 18px;font-size:14px}
+.pill[aria-disabled=true]{opacity:.45;pointer-events:none}
+
+/* ESPAÇO DE FOTO (esqueleto): trocar por <img> quando as fotos chegarem */
+.slot{position:relative;overflow:hidden;background:repeating-linear-gradient(135deg,rgba(237,233,225,.04) 0 1px,transparent 1px 14px),var(--card-2);display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:16px;color:var(--concrete);border-radius:inherit}
+.slot b{font-weight:700;font-size:12px;letter-spacing:.18em;color:var(--paper)}
+.slot span{font-size:11px;line-height:1.45;max-width:38ch}
+.slot small{font-size:10px;letter-spacing:.16em;color:#6c6a64}
+.slot::before{content:"";position:absolute;inset:0;border:1px dashed #3a3a36;border-radius:inherit;pointer-events:none}
+
+.rv{opacity:0;transform:translateY(22px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+.sec{padding-block:clamp(80px,11vw,150px)}
+
+/* página interna (/fotos) */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px clamp(20px,4vw,48px);border-bottom:1px solid var(--line)}
+.bar .mono{width:56px}
+.back{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;text-decoration:none;color:var(--concrete)}
+.back:hover{color:var(--paper)}
+.back svg{width:18px;height:18px}
+.page{min-height:calc(100svh - 96px);max-width:1100px;margin:0 auto;padding:clamp(56px,10vh,120px) clamp(20px,4vw,48px);display:grid;align-content:center;gap:22px}
+.page h1{font-size:clamp(56px,10vw,150px)}
+.page .lead{max-width:50ch;margin:0;font-size:15px}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:999px;border:1px solid rgba(237,233,225,.7);font-family:var(--f-d);font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap}
+.btn.red{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.btn[aria-disabled=true]{opacity:.45;pointer-events:none}
+
+/* ---------- páginas internas v6 (membros, check-in, fotos) ---------- */
+.k{display:inline-flex;align-items:center;gap:10px;font-size:11px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--concrete);margin:0}
+.k::before{content:"";width:7px;height:7px;border-radius:1.5px;background:var(--red)}
+.shell{padding:var(--gut);min-height:100svh;display:flex}
+.scard{position:relative;isolation:isolate;overflow:hidden;flex:1;border-radius:var(--rad);border:1px solid #1d1d1b;background:radial-gradient(55% 60% at 80% 10%,rgba(225,29,36,.32),rgba(225,29,36,.06) 50%,transparent 75%),#0d0d0c;display:grid;grid-template-rows:auto 1fr auto}
+.stop{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px clamp(18px,2.6vw,34px)}
+.stop .logo{width:108px}
+.stop .back{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;color:#bdb9b0}
+.stop .back:hover{color:var(--paper)}
+.sbody{padding:clamp(20px,3vw,40px) clamp(18px,4vw,64px) clamp(30px,4vw,56px)}
+.sfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding:18px clamp(18px,2.6vw,34px) 22px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8a877f}
+.sfoot a{color:#cfcbc2;text-decoration:none}
+.ttl{font-family:var(--f-d);font-weight:800;letter-spacing:-0.045em;line-height:.95;font-size:clamp(52px,8vw,128px);margin:16px 0 14px}
+.ttl .nw{white-space:nowrap}
+.lead2{margin:0;color:#cfcbc2;max-width:46ch;font-size:15px}
+.go{display:inline-flex;align-items:center;gap:14px;min-height:50px;padding:0 6px 0 22px;border-radius:999px;background:var(--paper);color:var(--ink);font-family:var(--f-d);font-weight:700;font-size:15px;text-decoration:none;border:0;cursor:pointer;transition:transform .18s}
+.go i{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--paper);font-style:normal;transition:background .18s}
+.go:hover{transform:translateY(-1px)}
+.go:hover i{background:var(--red)}
+.go:disabled{opacity:.5;cursor:default}
+.sample{display:inline-block;margin-top:14px;font-size:11px;color:#8a877f}
+.field{display:grid;gap:4px;padding:12px 16px;border-radius:14px;background:rgba(11,11,11,.4);border:1px solid rgba(237,233,225,.18);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#bdb9b0}
+.field:focus-within{border-color:var(--paper)}
+.field.err{border-color:var(--red)}
+.field input{border:0;background:transparent;color:var(--paper);font-family:var(--f-m);font-size:16px;padding:2px 0;outline:none;width:100%}
+.field input::placeholder{color:rgba(237,233,225,.4)}
+/* contador de km */
+.kmc{display:grid;gap:6px}
+.kmc .num{font-family:var(--f-d);font-weight:800;letter-spacing:-0.05em;line-height:.85;font-size:clamp(72px,12vw,190px);font-variant-numeric:tabular-nums}
+.kmc .num small{font-size:.32em;letter-spacing:-0.02em;margin-left:.12em;color:var(--red)}
+.kmc .meta{display:flex;flex-wrap:wrap;gap:8px}
+.kmc .meta span{font-size:12px;padding:7px 12px;border-radius:999px;border:1px solid rgba(237,233,225,.18);color:#d8d4cb}

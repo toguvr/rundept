@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { SITE } from '@/config/site';
+import { getLinks } from '@/lib/config';
 import { pageMetadata, breadcrumb } from '@/lib/seo';
 import JsonLd from '@/components/JsonLd';
 import Checker from '@/components/Checker';
@@ -15,8 +16,12 @@ export const metadata: Metadata = pageMetadata({
 });
 
 /* Página que vai para os clientes (rundept.com.br/fotos): um botão só, que leva ao evento no Foco Radical. */
-export default function Fotos() {
-  const link = SITE.fotos;
+// o link do evento vem do painel /admin e muda a cada evento
+export const revalidate = 60;
+
+export default async function Fotos() {
+  const L = await getLinks();
+  const link = L.fotos;
   return (
     <div className="fotos-page">
       <JsonLd data={breadcrumb([{ name: 'Fotos', path: '/fotos/' }])} />
@@ -33,7 +38,7 @@ export default function Fotos() {
             <div>
               <p className="k">Fotos</p>
               <h1 className="gtitle">Fotos de <span style={{ whiteSpace: 'nowrap' }}>hoje<i className="dot" /></span></h1>
-              {SITE.fotosEvento && <p className="ev"><i aria-hidden="true" /><span>{SITE.fotosEvento}</span></p>}
+              {L.fotosEvento && <p className="ev"><i aria-hidden="true" /><span>{L.fotosEvento}</span></p>}
               <p className="lead">As fotos da tenda e das sessões da Run Dept. ficam no Foco Radical. O botão abaixo leva direto pro evento certo: é só achar as suas e comprar por lá.</p>
               {link
                 ? <a className="buy" href={link} target="_blank" rel="noopener">Buscar minha foto de hoje <i aria-hidden="true">↗</i></a>

@@ -9,6 +9,7 @@ export default function JoinForm({ whatsapp }: { whatsapp: string }) {
   const [errs, setErrs] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<Done | null>(null);
+  const [igSalvo, setIgSalvo] = useState('');
   const [intro, setIntro] = useState('');
   const [copied, setCopied] = useState(false);
   const doneRef = useRef<HTMLDivElement>(null);
@@ -40,6 +41,7 @@ export default function JoinForm({ whatsapp }: { whatsapp: string }) {
     }
     try { localStorage.setItem('rd-membro', JSON.stringify({ nome, ig, codigo })); } catch { /* ignora */ }
     setIntro(`Oi, crew! Sou ${nome.split(' ')[0]} (${ig})${codigo ? ', membro Nº ' + codigo : ''}. Corro há [tempo] e cheguei pela [indicação, Instagram, tenda...]. Bora correr junto!`);
+    setIgSalvo(ig);
     setDone({ numero, note, codigo, intro: '' });
     setBusy(false);
     requestAnimationFrame(() => doneRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
@@ -61,6 +63,7 @@ export default function JoinForm({ whatsapp }: { whatsapp: string }) {
           <button className="go" type="button" onClick={copyGo}>Copiar e abrir o grupo <i aria-hidden="true">→</i></button>
           <a className="pill" href={whatsapp} target="_blank" rel="noopener">Só entrar no grupo</a>
           <a className="pill" href={done.codigo ? `/membros/#n${done.codigo}` : '/membros/'}>{done.codigo ? 'Ver meu card' : 'Ver página de membros'}</a>
+          <a className="pill" href={`/cadastro/?ig=${encodeURIComponent(igSalvo)}`}>Colocar foto no meu card</a>
         </div>
         {copied && <small>Texto copiado. No grupo, é só colar e enviar.</small>}
       </div>
@@ -75,6 +78,7 @@ export default function JoinForm({ whatsapp }: { whatsapp: string }) {
       <label className="chk"><input type="checkbox" name="mostrar" defaultChecked />Quero aparecer na página de membros</label>
       <button className="go" type="submit" disabled={busy}>{busy ? 'Gerando seu número… ' : 'Entrar no grupo do WhatsApp '}<i aria-hidden="true">→</i></button>
       <small>Seus dados ficam só com a Run Dept.</small>
+      <a className="already" href="/cadastro/">Já está no grupo? <b>Monte seu card com foto →</b></a>
     </form>
   );
 }

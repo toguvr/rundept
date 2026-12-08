@@ -11,6 +11,16 @@
  },
  {
   "numero": 1,
+  "nome": "Caio Motta",
+  "instagram": "@caiomottar",
+  "foto": "assets/img/membros/caio-motta.webp",
+  "funcao": "Fotógrafo do time",
+  "destaque": "",
+  "desde": "2026",
+  "km": 0
+ },
+ {
+  "numero": 2,
   "nome": "Aline Marah",
   "instagram": "@_alinemarah_",
   "foto": "assets/img/membros/aline-marah.webp",
@@ -20,32 +30,22 @@
   "km": 0
  },
  {
-  "numero": 2,
-  "nome": "Nome do membro",
-  "instagram": "@instagram",
-  "foto": "",
-  "funcao": "",
-  "destaque": "",
-  "desde": "2026",
-  "km": 0
- },
- {
   "numero": 3,
-  "nome": "Nome do membro",
-  "instagram": "@instagram",
-  "foto": "",
-  "funcao": "",
-  "destaque": "",
+  "nome": "Ana Laura",
+  "instagram": "",
+  "foto": "assets/img/membros/ana-laura.webp",
+  "funcao": "Nutricionista e corredora",
+  "destaque": "Organizadora do Nutriday",
   "desde": "2026",
   "km": 0
  },
  {
   "numero": 4,
-  "nome": "Nome do membro",
-  "instagram": "@instagram",
-  "foto": "",
-  "funcao": "",
-  "destaque": "",
+  "nome": "Augusto Telles",
+  "instagram": "",
+  "foto": "assets/img/membros/augusto-telles.webp",
+  "funcao": "Patrocinador master",
+  "destaque": "Stridex",
   "desde": "2026",
   "km": 0
  },

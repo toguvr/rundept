@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef } from 'react';
 
-type Links = { fotos: string; loja: string; doacao: string; instagram: string };
+type Links = { fotos: string; loja: string };
 
 const ext = (href: string) => (/^https?:\/\//.test(href) ? { target: '_blank', rel: 'noopener' } : {});
 
@@ -17,7 +17,7 @@ const img = (base: string, big: number) => ({
   sizes: '(min-width:960px) 430px, 66vw',
 });
 
-/* Topo em slider: Fotos · Camisa · Corre com a gente · Doação.
+/* Topo em slider: Fotos · Camisa.
    Troca a cada 8 s, pausa quando a pessoa interage ou quando o topo sai da tela, e dá para arrastar com o dedo. */
 export default function HeroSlider({ links }: { links: Links }) {
   const root = useRef<HTMLElement>(null);
@@ -104,7 +104,7 @@ export default function HeroSlider({ links }: { links: Links }) {
     const ioNav = new IntersectionObserver(es => es.forEach(e => {
       if (e.isIntersecting) navLinks.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
     }), { rootMargin: '-45% 0px -50% 0px' });
-    ['quem-somos', 'agenda', 'membros'].forEach(id => { const s = document.getElementById(id); if (s) ioNav.observe(s); });
+    ['quem-somos', 'agenda', 'acoes', 'membros'].forEach(id => { const s = document.getElementById(id); if (s) ioNav.observe(s); });
 
     return () => {
       offs.forEach(f => f()); clearInterval(timer); clearTimeout(st); cancelAnimationFrame(raf);
@@ -127,6 +127,7 @@ export default function HeroSlider({ links }: { links: Links }) {
             <ul className="seg">
               <li><a href="#quem-somos">Quem somos</a></li>
               <li><a href="#agenda">Agenda</a></li>
+              <li><a href="#acoes">Ações</a></li>
               <li><a href="/fotos/">Fotos</a></li>
               <li><a href="#membros">Membros</a></li>
             </ul>
@@ -142,25 +143,22 @@ export default function HeroSlider({ links }: { links: Links }) {
 
         <div className="slider" id="slider" aria-roledescription="carrossel" aria-label="Destaques da Run Dept." tabIndex={-1}>
           {/* 1 · FOTOS DE HOJE */}
-          <section className="slide" id="s-fotos" aria-roledescription="slide" aria-label="1 de 4: Fotos de hoje">
+          <section className="slide" id="s-fotos" aria-roledescription="slide" aria-label="1 de 2: Fotos de hoje">
             <div className="vis"><figure className="glass">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img {...img('fotos-dupla', 1120)} alt="Dupla do crew da Run Dept. correndo numa rua de Volta Redonda" width={640} height={800} fetchPriority="high" />
               <figcaption><span>Fotos de hoje<b>Corrida · Tenda · Sessões</b></span><span>Foco Radical</span></figcaption>
             </figure></div>
             <div className="copy">
-              <p className="kick">Fotos de hoje</p>
-              <h2 className="h">Sua foto tá <span className="nw">pronta<i className="dot" /></span></h2>
-              <p className="sub">As fotos da tenda e das sessões ficam no Foco Radical. Acha as suas e compra direto por lá.</p>
+              <h2 className="h">Suas fotos do dia estão <span className="nw">aqui<i className="dot" /></span></h2>
               <div className="btns">
-                <a className="go" href={fotosHref} {...ext(fotosHref)}>Buscar minha foto de hoje <i aria-hidden="true">↗</i></a>
-                <a className="pill" href="/fotos/">Como funciona</a>
+                <a className="go" href={fotosHref} {...ext(fotosHref)}>Buscar minha foto <i aria-hidden="true">↗</i></a>
               </div>
             </div>
           </section>
 
           {/* 2 · CAMISA */}
-          <section className="slide" id="s-camisa" aria-roledescription="slide" aria-label="2 de 4: Camisa Collab 001">
+          <section className="slide" id="s-camisa" aria-roledescription="slide" aria-label="2 de 2: Camisa Collab 001">
             <div className="vis gal">
               <figure className="glass" id="shirt">
                 {SHIRT.map((s, i) => (
@@ -188,45 +186,11 @@ export default function HeroSlider({ links }: { links: Links }) {
               </div>
             </div>
           </section>
-
-          {/* 3 · CORRE COM A GENTE */}
-          <section className="slide" id="s-crew" aria-roledescription="slide" aria-label="3 de 4: Corre com a gente">
-            <div className="vis"><figure className="glass">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img {...img('crew-grupo', 1120)} alt="Duas corredoras do crew da Run Dept. batendo as mãos durante o treino" width={640} height={800} loading="lazy" />
-              <figcaption><span>O crew<b>Toca aqui</b></span><span>Volta Redonda</span></figcaption>
-            </figure></div>
-            <div className="copy">
-              <p className="kick">Department of Hard Miles</p>
-              <h2 className="h">Corre com a <span className="nw">gente<i className="dot" /></span></h2>
-              <p className="sub">Crew de corrida de rua de Volta Redonda. Tenda de apoio todo domingo no Barreira Cravo e uma sessão por mês pela cidade.</p>
-              <div className="btns">
-                <a className="go" href="#membros">Entrar no grupo <i aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.7L4 20z" /></svg></i></a>
-                <a className="pill" href={links.instagram} target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" /></svg>Instagram</a>
-              </div>
-            </div>
-          </section>
-
-          {/* 4 · DOAÇÃO */}
-          <section className="slide" id="s-doacao" aria-roledescription="slide" aria-label="4 de 4: Corre pra doar">
-            <div className="vis"><figure className="glass art">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img {...img('doacao-natal', 1080)} alt="Arte da campanha de Natal Corre pra doar: brinquedos, alimentos e roupas. Pontos de doação: MIT Burguer, A Fornada Pães e tenda Run Dept. aos domingos às 07h00 no Barreira Cravo" width={1080} height={1350} loading="lazy" />
-            </figure></div>
-            <div className="copy">
-              <p className="kick">Doação</p>
-              <h2 className="h">Corre pra <span className="nw">doar<i className="dot" /></span></h2>
-              <p className="sub">Campanha de Natal: brinquedos, alimentos e roupas. Leva sua doação no MIT Burguer, na A Fornada Pães ou na tenda da Run Dept., aos domingos às 07h00, no Barreira Cravo.</p>
-              <div className="btns">
-                <a className="go" href={links.doacao} {...ext(links.doacao)}>Quero doar <i aria-hidden="true">→</i></a>
-              </div>
-            </div>
-          </section>
         </div>
 
         <div className="ctrl">
           <ul className="tabs" aria-label="Escolher destaque">
-            {['Fotos', 'Camisa', 'Corre com a gente', 'Doação'].map((t, i) => (
+            {['Fotos', 'Camisa'].map((t, i) => (
               <li key={t}><button type="button" aria-current={i === 0 ? 'true' : undefined}>{t}</button></li>
             ))}
           </ul>
@@ -237,7 +201,7 @@ export default function HeroSlider({ links }: { links: Links }) {
         </div>
 
         <div className="hero-foot">
-          <a className="scroll-hint" href="#quem-somos">Role para descobrir ↓</a>
+          <a className="scroll-hint" href="#o-que-e">Role para descobrir ↓</a>
           <div className="info"><span><span className="il">Tenda de apoio ao atleta · </span><b>Domingos · 07h00 · Barreira Cravo</b></span><a href="#agenda">Agenda</a></div>
         </div>
       </div>

@@ -51,7 +51,7 @@ export default async function Membros() {
           </div>
         }
       />
-      <div className="join"><p>Quer aparecer aqui<i className="dot" style={{ background: 'var(--paper)' }} /></p><a className="go" href="/#membros">Entrar pro crew <i aria-hidden="true">→</i></a></div>
+      <div className="join"><p>Quer aparecer aqui<i className="dot" style={{ background: 'var(--paper)' }} /></p><a className="go" href="/cadastro/">Monte seu card <i aria-hidden="true">→</i></a></div>
     </SubShell>
   );
 }

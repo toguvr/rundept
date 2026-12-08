@@ -1,6 +1,6 @@
 # Run Dept. — site
 
-Landing page da Run Dept., crew de corrida de rua de Volta Redonda (RJ). Feita em **Next.js 16 (App Router)**, mobile-first e com foco em SEO, a partir do handoff `RunDept_Site_Handoff.zip` (site v7).
+Landing page da Run Dept., crew de corrida de rua de Volta Redonda (RJ). Feita em **Next.js 16 (App Router)**, mobile-first e com foco em SEO, a partir do handoff `RunDept_Site_Handoff.zip` (site v7), atualizada para a v8 (painel /admin, página /cadastro, tenda e ações).
 
 ```bash
 npm install
@@ -11,13 +11,17 @@ npm run build && npm start
 ## Páginas
 | Rota | O que é |
 |---|---|
-| `/` | Home: abertura, slider (Fotos · Camisa · Corre com a gente · Doação), apoio, quem somos, agenda, fotos e membros |
+| `/` | Home: abertura, slider (Fotos · Camisa), apoio, o que é, a tenda, quem somos, agenda, ações e membros |
 | `/fotos/` | Página que vai para os clientes: um botão que leva ao evento no Foco Radical |
 | `/membros/` | Cards dos membros, com busca por nome, @ ou número (`/membros/#n24` destaca o card) |
+| `/cadastro/` | Monte seu card: dados, foto (recortada no formato do card) e prévia ao vivo |
 | `/checkin/` | Check-out do treino: Instagram + km |
+| `/admin/` | Painel (senha): links do site, agenda e membros. Fora do Google (`noindex` + `robots.txt`) |
 
-## Configuração — `src/config/site.ts`
-Único arquivo para trocar links. Cada campo também pode vir de uma **variável de ambiente** no painel da hospedagem (assim não precisa mexer no código):
+## Configuração
+**Desde a v8, os links (fotos, WhatsApp, loja, doação) são trocados no painel `/admin/`**, e o site lê de lá em até 1 minuto, sem publicar de novo. Um campo vazio no painel usa o padrão de `src/config/site.ts` (exceto `fotos`, que vazio desativa o botão).
+
+`src/config/site.ts` guarda os padrões. Cada campo também pode vir de uma **variável de ambiente** no painel da hospedagem (assim não precisa mexer no código):
 
 | Variável | Campo | Para quê |
 |---|---|---|
@@ -33,7 +37,8 @@ npm run build && npm start
 
 ## Dados
 - **Agenda:** Google Sheets publicado como CSV (`data | hora | titulo | local | tipo | link | botao | obs`) ou `src/data/agenda.json`. Só aparecem datas de hoje em diante (fuso de Brasília), até 6.
-- **Cadastros, check-outs, km e membros:** `backend/apps-script.gs` (passo a passo no topo do arquivo). Sem `api`, o site usa `src/data/stats.json` e `src/data/membros.json` como exemplo.
+- **Cadastros, check-outs, km, membros, agenda e links:** `backend/apps-script.gs` (passo a passo no topo do arquivo). Depois de colar o código, rode `definirSenha` uma vez para criar a senha do painel e faça uma **nova implantação**. Fotos dos cards vão para a pasta do Drive "Run Dept · Fotos dos membros"; cadastros novos entram como *revisar* e só aparecem depois de aprovados no painel.
+- A agenda vem primeiro do painel (aba Agenda da planilha); depois do CSV; por último de `src/data/agenda.json`. Sem `api`, o site usa `src/data/stats.json` e `src/data/membros.json` como exemplo.
 - Agenda, km e membros são buscados **no servidor** e atualizados a cada 10 min (ISR, `REVALIDATE` em `site.ts`), sem precisar publicar de novo.
 
 ## SEO

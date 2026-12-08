@@ -31,12 +31,21 @@ function hojeBR() {
 }
 
 async function rows(): Promise<AgendaRow[]> {
+  // 1) painel /admin (app da planilha)
+  if (SITE.api) {
+    try {
+      const r = await fetch(SITE.api + '?action=agenda', { next: { revalidate: REVALIDATE } });
+      if (r.ok) { const j = await r.json(); if (Array.isArray(j)) return j as AgendaRow[]; }
+    } catch { /* tenta o CSV ou o arquivo local */ }
+  }
+  // 2) CSV publicado do Google Sheets
   if (SITE.agendaCSV) {
     try {
       const r = await fetch(SITE.agendaCSV, { next: { revalidate: REVALIDATE } });
       if (r.ok) return parseCSV(await r.text());
     } catch { /* cai para o arquivo local */ }
   }
+  // 3) arquivo local
   return local as AgendaRow[];
 }
 
