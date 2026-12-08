@@ -14,14 +14,18 @@
 const SOMENTE_DOMINGO = true;   // check-in só aos domingos (horário de Brasília)
 // Dias fora do domingo em que o check-out também abre (sessões do mês, provas). Formato AAAA-MM-DD.
 const DIAS_EXTRA = ['2026-12-12', '2026-12-19'];
+// false = card novo ou foto nova só aparece depois que vocês trocam "mostrar" para "sim" (coluna revisar marca o que conferir)
+// true  = aparece na hora, sem conferência
+const MOSTRAR_DIRETO = false;
+const PASTA_FOTOS = 'Run Dept · Fotos de membros'; // pasta do Drive criada sozinha
 const ENVIAR_EMAIL = true;      // manda e-mail de boas-vindas com o número do membro
 const KM_MAX = 60;              // limite por check-in
 const TZ = 'America/Sao_Paulo';
 
 const ABAS = {
-  Cadastros: ['data', 'nome', 'email', 'instagram', 'mostrar'],
+  Cadastros: ['data', 'nome', 'email', 'instagram', 'mostrar', 'ja_no_grupo', 'funcao', 'destaque', 'foto', 'numero'],
   Checkins:  ['data', 'dia', 'instagram', 'nome', 'km'],
-  Membros:   ['numero', 'nome', 'instagram', 'foto', 'funcao', 'destaque', 'desde', 'mostrar']
+  Membros:   ['numero', 'nome', 'instagram', 'foto', 'funcao', 'destaque', 'desde', 'mostrar', 'revisar']
 };
 
 function aba(nome) {
@@ -51,19 +55,39 @@ function doPost(e) {
   try {
     if (d.action === 'cadastro') {
       const ig = normIg(d.instagram);
-      aba('Cadastros').appendRow([new Date(), d.nome || '', d.email || '', ig, d.mostrar || 'não']);
-      // número do membro: quem já tem Instagram cadastrado mantém o mesmo número
-      const ms = linhas('Membros');
-      const ja = ms.find(m => normIg(m.instagram) === ig);
+      if (!ig || !d.nome) return json({ ok: false, erro: 'Preenche nome e Instagram.' });
+      const funcao = String(d.funcao || '').slice(0, 40), destaque = String(d.destaque || '').slice(0, 60);
+      // número do membro: quem já tem Instagram cadastrado mantém o mesmo número (serve pra quem já está no grupo)
+      const sh = aba('Membros');
+      const v = sh.getDataRange().getValues(), h = v[0];
+      const col = k => h.indexOf(k);
+      let linha = -1;
+      for (let i = 1; i < v.length; i++) if (normIg(v[i][col('instagram')]) === ig) { linha = i; break; }
+      const ja = linha > 0;
       let numero;
       if (ja) {
-        numero = Number(ja.numero);
+        numero = Number(v[linha][col('numero')]);
       } else {
-        // fundadores entram à mão antes (Luccas = 00, Aline = 01); o próximo cadastro segue a partir do maior número
-        numero = ms.reduce((mx, m) => Math.max(mx, m.numero === '' ? -1 : Number(m.numero)), -1) + 1;
-        // mostrar começa "não": vocês colocam a foto e trocam para "sim"
-        aba('Membros').appendRow([numero, d.nome || '', ig, '', '', '', Utilities.formatDate(new Date(), TZ, 'yyyy'), 'não']);
+        // fundadores entram à mão antes (00 Luccas, 01 Caio, 02 Aline, 03 Ana Laura, 04 Augusto); o próximo cadastro segue a partir do maior número
+        numero = v.slice(1).reduce((mx, r) => Math.max(mx, r[col('numero')] === '' ? -1 : Number(r[col('numero')])), -1) + 1;
       }
+      let fotoUrl = '';
+      if (d.foto && /^data:image\/(jpeg|png|webp);base64,/.test(d.foto) && d.foto.length < 4e6) {
+        try { fotoUrl = salvarFoto(d.foto, numero, ig); } catch (err) { fotoUrl = ''; }
+      }
+      // aparece no site direto ou só depois que vocês conferirem (MOSTRAR_DIRETO)
+      const querAparecer = String(d.mostrar || 'sim') === 'sim';
+      const mostrar = querAparecer && MOSTRAR_DIRETO ? 'sim' : 'não';
+      if (ja) {
+        const r = linha + 1, set = (k, val) => { if (col(k) >= 0 && val !== '') sh.getRange(r, col(k) + 1).setValue(val); };
+        set('nome', d.nome); set('funcao', funcao); set('destaque', destaque); set('foto', fotoUrl);
+        // foto ou dados novos voltam para conferência se a moderação estiver ligada
+        if ((fotoUrl || funcao || destaque) && !MOSTRAR_DIRETO) set('revisar', 'sim');
+        if (!querAparecer) set('mostrar', 'não'); else if (MOSTRAR_DIRETO) set('mostrar', 'sim');
+      } else {
+        sh.appendRow([numero, d.nome, ig, fotoUrl, funcao, destaque, Utilities.formatDate(new Date(), TZ, 'yyyy'), mostrar, MOSTRAR_DIRETO ? '' : 'sim']);
+      }
+      aba('Cadastros').appendRow([new Date(), d.nome, d.email || '', ig, d.mostrar || 'sim', d.grupo || '', funcao, destaque, fotoUrl, numero]);
       const nn = String(numero).padStart(2, '0');
       if (ENVIAR_EMAIL && d.email && !ja) {
         try {
@@ -71,7 +95,7 @@ function doPost(e) {
             to: d.email,
             subject: 'Bem-vindo à Run Dept. · Membro Nº ' + nn,
             htmlBody: '<p>Oi, ' + (d.nome || '').split(' ')[0] + '!</p><p>Você agora é o <b>membro Nº ' + nn + '</b> da Run Dept.</p>' +
-                      '<p>Guarda esse número: é por ele que você se acha na página de membros (rundept.com.br/membros) depois que sua foto entrar.</p>' +
+                      '<p>Guarda esse número: é por ele que você se acha na página de membros (rundept.com.br/membros) depois que seu card for liberado.</p>' +
                       '<p>Tenda de apoio todo domingo, às 07h00, no Barreira Cravo. Bora correr junto.</p><p>Run Dept. · Department of Hard Miles</p>'
           });
         } catch (err) {}
@@ -96,6 +120,20 @@ function doPost(e) {
     }
     return json({ ok: false, erro: 'ação desconhecida' });
   } finally { lock.releaseLock(); }
+}
+
+// Salva a foto do card no Drive (pasta PASTA_FOTOS), com acesso "qualquer pessoa com o link", e devolve o link da imagem
+function salvarFoto(dataUrl, numero, ig) {
+  const [cab, b64] = dataUrl.split(',');
+  const tipo = cab.match(/image\/(\w+)/)[0];
+  const props = PropertiesService.getScriptProperties();
+  let pasta = null;
+  try { pasta = DriveApp.getFolderById(props.getProperty('pastaFotos')); } catch (err) {}
+  if (!pasta) { pasta = DriveApp.createFolder(PASTA_FOTOS); props.setProperty('pastaFotos', pasta.getId()); }
+  const nome = 'membro-' + String(numero).padStart(2, '0') + '-' + ig.replace('@', '') + '-' + Date.now() + '.' + tipo.split('/')[1];
+  const arq = pasta.createFile(Utilities.newBlob(Utilities.base64Decode(b64), tipo, nome));
+  arq.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return 'https://drive.google.com/thumbnail?id=' + arq.getId() + '&sz=w1000';
 }
 
 function stats() {

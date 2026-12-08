@@ -224,7 +224,7 @@ a{color:inherit}
 .support{padding:36px 20px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;justify-items:center;gap:22px 28px;max-width:1240px;margin:0 auto}
 .support .kick{grid-column:1/-1}
 .support img{max-height:36px;width:auto;max-width:100%;opacity:.62;transition:opacity .2s}
-.support img.sx{max-height:24px}.support img.tall{max-height:52px}
+.support img.sx{max-height:24px}.support img.tall{max-height:52px}.support img.nv{max-height:62px;grid-column:1/-1}
 .support img:hover{opacity:1}
 @media (min-width:760px){.support{display:flex;flex-wrap:wrap;justify-content:center;gap:18px clamp(28px,5vw,72px);padding-top:52px}.support .kick{width:100%;justify-content:center}}
 
@@ -506,3 +506,39 @@ a{color:inherit}
 /* ---------- Next.js ---------- */
 /* abertura só na primeira visita da sessão (classe posta por um script inline antes da pintura) */
 .no-intro .intro{display:none}
+
+.form .already{display:block;margin-top:4px;padding:12px 14px;border-radius:14px;border:1px solid rgba(237,233,225,.22);color:#f1d6d6;font-size:13px;text-decoration:none}.form .already b{color:var(--paper);font-weight:500}.form .already:hover{border-color:var(--paper)}
+
+/* ---------- /cadastro: monte seu card ---------- */
+.cad.cgrid{align-items:start}
+@media (min-width:900px){.cad.cgrid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(40px,5vw,80px)}.cad .prev{position:sticky;top:24px}}
+.cad .prev .mcard{max-width:300px;margin-top:26px;border-color:var(--red);box-shadow:0 0 0 2px var(--red),0 20px 50px -10px rgba(225,29,36,.45)}
+.cad .prev .mcard:hover{transform:none}
+@media (max-width:899px){.cad .prev .mcard{max-width:220px}}
+.cad .prev .mnum{background:var(--red);border-color:var(--red)}
+.cad .minfo b{overflow-wrap:anywhere}
+.cad .minfo .ig{font-size:12px;color:#a8a49b;overflow-wrap:anywhere}
+.cad .prev>small{display:block;margin-top:12px;font-size:11px;color:#8a877f}
+.cad .cform h2{font-size:26px;margin:0 0 4px}
+.cad .q{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#bdb9b0;margin:4px 0 0}
+.cad .choice{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cad .choice label{position:relative}
+.cad .choice input{position:absolute;opacity:0;inset:0}
+.cad .choice span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:6px 12px;border-radius:14px;border:1px solid rgba(237,233,225,.18);font-family:var(--f-d);font-weight:700;font-size:14px;cursor:pointer}
+.cad .choice input:checked+span{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.cad .choice input:focus-visible+span{outline:2px solid var(--red);outline-offset:2px}
+.cad .sep{display:flex;align-items:center;gap:10px;margin:10px 0 0;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#8a877f}
+.cad .sep::after{content:"";flex:1;height:1px;background:var(--line)}
+.cad .drop{position:relative;display:flex;align-items:center;gap:14px;padding:12px;border-radius:14px;border:1px dashed rgba(237,233,225,.3);cursor:pointer}
+.cad .drop:focus-within,.cad .drop:hover{border-color:var(--paper)}
+.cad .drop input{position:absolute;width:1px;height:1px;opacity:0}
+.cad .drop .th{flex:0 0 56px;height:70px;border-radius:10px;background:#1b1b19 center/cover;display:grid;place-items:center;color:#5d5b56;font-size:22px}
+.cad .drop b{display:block;font-family:var(--f-d);font-size:15px}
+.cad .drop small{font-size:11px;color:#8a877f}
+.cad .cchk{display:flex;gap:10px;align-items:center;font-size:13px;color:#d9d4ca;margin-top:4px;cursor:pointer}
+.cad .cchk input{width:20px;height:20px;accent-color:var(--red)}
+.cad .cdone{display:grid;gap:12px}
+.cad .cdone h2{font-size:28px;margin:0}
+.cad .cdone p{margin:0;color:#d9d4ca;font-size:14px;line-height:1.55}
+.cad .cdone textarea{width:100%;min-height:120px;padding:12px 14px;border-radius:14px;border:1px solid rgba(237,233,225,.18);background:rgba(11,11,11,.4);color:var(--paper);font-family:var(--f-m);font-size:15px;line-height:1.5;resize:vertical}
+.cad .cdone .row{display:flex;flex-wrap:wrap;gap:8px}

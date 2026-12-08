@@ -112,6 +112,9 @@ export default function HeroSlider({ links }: { links: Links }) {
     };
   }, []);
 
+  // vai direto ao evento no Foco Radical; sem link, cai em /fotos
+  const fotosHref = links.fotos || '/fotos/';
+
   return (
     <header className="hero" id="topo" ref={root}>
       <h1 className="sr">Run Dept., crew de corrida de rua em Volta Redonda (RJ)</h1>
@@ -150,7 +153,7 @@ export default function HeroSlider({ links }: { links: Links }) {
             <div className="copy">
               <h2 className="h">Suas fotos do dia estão <span className="nw">aqui<i className="dot" /></span></h2>
               <div className="btns">
-                <a className="go" href="/fotos/">Buscar minha foto <i aria-hidden="true">↗</i></a>
+                <a className="go" href={fotosHref} {...ext(fotosHref)}>Buscar minha foto <i aria-hidden="true">↗</i></a>
               </div>
             </div>
           </section>

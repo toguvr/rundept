@@ -114,6 +114,7 @@ export default async function Home() {
           <img src="/assets/img/apoio/bt.webp" alt="BT Vision" width={600} height={243} loading="lazy" />
           <img className="sx" src="/assets/img/apoio/stridex.webp" alt="Stridex" width={600} height={149} loading="lazy" />
           <img className="tall" src="/assets/img/apoio/mova.webp" alt="Mova Recovery" width={516} height={300} loading="lazy" />
+          <img className="nv" src="/assets/img/apoio/nirvana.webp" alt="Nirvana · Saúde, qualidade de vida e performance" width={548} height={600} loading="lazy" />
         </section>
 
         {/* 3 · O QUE É A RUN DEPT. */}
@@ -241,6 +242,7 @@ export default async function Home() {
               <KmCounter stats={stats} variant="home" />
               <div className="mem-btns">
                 <a className="pill" href="/membros/">Conhecer membros</a>
+                <a className="pill" href="/cadastro/">Monte seu card</a>
                 <a className="pill" href="/checkin/">Check-out do treino</a>
               </div>
             </div>

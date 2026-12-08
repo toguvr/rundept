@@ -14,6 +14,7 @@ npm run build && npm start
 | `/` | Home: abertura, slider (Fotos · Camisa), apoio, o que é, a tenda, quem somos, agenda, ações e membros |
 | `/fotos/` | Página que vai para os clientes: um botão que leva ao evento no Foco Radical |
 | `/membros/` | Cards dos membros, com busca por nome, @ ou número (`/membros/#n24` destaca o card) |
+| `/cadastro/` | Monte seu card: nome, e-mail, Instagram e, se quiser, foto (recortada em 4:5 no celular), "sua corrida" e "uma marca sua". Quem já tem cadastro usa o mesmo Instagram e mantém o número |
 | `/checkin/` | Check-out do treino: Instagram + km |
 
 ## Configuração — `src/config/site.ts`
@@ -33,7 +34,7 @@ npm run build && npm start
 
 ## Dados
 - **Agenda:** Google Sheets publicado como CSV (`data | hora | titulo | local | tipo | link | botao | obs`) ou `src/data/agenda.json`. Só aparecem datas de hoje em diante (fuso de Brasília), até 6.
-- **Cadastros, check-outs, km e membros:** `backend/apps-script.gs` (passo a passo no topo do arquivo). Sem `api`, o site usa `src/data/stats.json` e `src/data/membros.json` como exemplo.
+- **Cadastros, check-outs, km e membros:** `backend/apps-script.gs` (passo a passo no topo do arquivo). Fotos dos cards vão para uma pasta do Drive (`PASTA_FOTOS`); com `MOSTRAR_DIRETO = false` (padrão), card novo ou foto nova entra com `mostrar = não` e `revisar = sim` até vocês conferirem. Fundadores entram à mão na aba Membros: `00` Luccas, `01` Caio, `02` Aline, `03` Ana Laura e `04` Augusto; o primeiro cadastro do site recebe o Nº 05. Sem `api`, o site usa `src/data/stats.json` e `src/data/membros.json` como exemplo.
 - Agenda, km e membros são buscados **no servidor** e atualizados a cada 10 min (ISR, `REVALIDATE` em `site.ts`), sem precisar publicar de novo.
 
 ## SEO
