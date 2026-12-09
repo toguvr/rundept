@@ -334,7 +334,7 @@ button.kpi{font:inherit;color:inherit;text-align:left;cursor:pointer}
     <label class="f"><span>Instagram</span><input name="instagram" autocapitalize="off" autocomplete="off" placeholder="@perfil"></label>
     <label class="f"><span>E-mail (login da área do membro)</span><input name="email" type="email" inputmode="email" autocapitalize="off" autocomplete="off" placeholder="email@exemplo.com"><small id="mAcesso"></small></label>
     <label class="f"><span>Nova senha (opcional)</span><input name="senhaNova" type="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Deixe vazio para não mudar"><small>Define ou troca a senha de entrada. Mínimo 6 caracteres. Passe para a pessoa e peça para trocar na área.</small></label>
-    <div class="sw"><div><b>Aparece no site</b><small>Desligado, o card fica só aqui no painel.</small></div><label class="tg"><input type="checkbox" name="mostrar" aria-label="Aparece no site"><span></span></label></div>
+    <div class="sw"><div><b>Aparece no site</b><small>Desligado, o card fica só aqui no painel. Sem foto, o card não aparece no site mesmo ligado.</small></div><label class="tg"><input type="checkbox" name="mostrar" aria-label="Aparece no site"><span></span></label></div>
     <p class="mut" id="mKm" style="margin:0;font-size:12px"></p>
     <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap">
       <button class="btn danger sm" type="button" id="btnRemover">Remover membro</button>
@@ -509,7 +509,7 @@ $('abrirTela').addEventListener('click', () => { try { localStorage.setItem('rd-
 
 /* ---------- resumo ---------- */
 function rResumo() {
-  const rev = D.membros.filter(m => m.revisar === 'sim').length, on = D.membros.filter(m => m.mostrar === 'sim').length;
+  const rev = D.membros.filter(m => m.revisar === 'sim').length, on = D.membros.filter(m => m.mostrar === 'sim' && m.revisar !== 'sim' && m.foto).length;
   const prox = D.agenda.filter(a => a.data >= hojeISO())[0];
   $('kpis').innerHTML = [
     rev ? `<button class="kpi alert" type="button" data-rev><b>${rev}</b><span>Para revisar →</span></button>` : '',
@@ -610,7 +610,7 @@ $('busca').addEventListener('input', rMembros);
 function rMembros() {
   if (!D) return;
   const t = $('busca').value.trim().toLowerCase().replace(/^n[ºo°]?\s*/, '');
-  const ls = D.membros.filter(m => (F === 'todos') || (F === 'rev' && m.revisar === 'sim') || (F === 'on' && m.mostrar === 'sim') || (F === 'off' && m.mostrar !== 'sim'))
+  const ls = D.membros.filter(m => (F === 'todos') || (F === 'rev' && m.revisar === 'sim') || (F === 'on' && m.mostrar === 'sim' && m.foto) || (F === 'off' && (m.mostrar !== 'sim' || !m.foto)))
     .filter(m => !t || (m.nome || '').toLowerCase().includes(t) || (m.instagram || '').toLowerCase().includes(t) || (/^\d+$/.test(t) && Number(t) === m.numero));
   const rev = D.membros.filter(m => m.revisar === 'sim').length;
   document.querySelector('.filt [data-f=rev]').textContent = 'Para revisar' + (rev ? ' (' + rev + ')' : '');
@@ -619,7 +619,7 @@ function rMembros() {
     $('impM').addEventListener('click', importarMembros); return;
   }
   $('mlist').innerHTML = ls.length ? ls.map(m => {
-    const st = m.revisar === 'sim' ? '<span class="st-p rev">Revisar</span>' : m.mostrar === 'sim' ? '<span class="st-p on">No site</span>' : '<span class="st-p off">Escondido</span>';
+    const st = m.revisar === 'sim' ? '<span class="st-p rev">Revisar</span>' : m.mostrar === 'sim' && !m.foto ? '<span class="st-p off" title="Só aparece no site quando tiver foto">Sem foto</span>' : m.mostrar === 'sim' ? '<span class="st-p on">No site</span>' : '<span class="st-p off">Escondido</span>';
     const f = fotoSrc(m.foto);
     return `<li><button class="mi${m.revisar === 'sim' ? ' rev' : ''}" type="button" data-n="${m.numero}"><span class="ph">${f ? `<img src="${esc(f)}" alt="" loading="lazy">` : esc(ini(m.nome))}</span><span><span class="nm"><i>${cod(m.numero)}</i>${esc(m.nome)}</span><span class="sb">${esc(m.instagram || 'Sem Instagram')}</span><span class="sb">${fmtKm(m.km)} km com o crew · ${m.temSenha ? 'entra na área' : m.email ? 'sem senha ainda' : 'sem e-mail'}</span></span>${st}</button></li>`;
   }).join('') : '<li class="empty">Ninguém com esse filtro.</li>';

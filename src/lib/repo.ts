@@ -1,5 +1,5 @@
 import 'server-only';
-import { and, asc, count, desc, eq, gte, lt, lte, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gte, lt, lte, ne, sql } from 'drizzle-orm';
 import { db, schema } from '@/db';
 import { emailBoasVindas, emailCodigo, temEmail } from './email';
 import { Erro } from './erro';
@@ -80,7 +80,7 @@ const kmPorMembro = () => db().select({ membroId: C.membroId, km: sql<number>`su
 export async function membrosPublicos(completo: boolean) {
   const km = kmPorMembro();
   const rows = await db().select({ m: M, km: km.km }).from(M).leftJoin(km, eq(km.membroId, M.id))
-    .where(and(eq(M.mostrar, true), eq(M.revisar, false))).orderBy(asc(M.numero));
+    .where(and(eq(M.mostrar, true), eq(M.revisar, false), ne(M.foto, ''))).orderBy(asc(M.numero));   // sem foto, o card não aparece
   return rows.map(({ m, km }) => completo
     ? { numero: m.numero, nome: m.nome, instagram: m.instagram || '', foto: urlFoto(m.foto), destaque: m.destaque, desde: m.desde, km: r1(Number(km || 0)) }
     : { numero: m.numero, nome: m.nome, foto: urlFoto(m.foto) });

@@ -81,7 +81,7 @@ export default function CadastroForm({ whatsapp }: { whatsapp: string }) {
     const texto = ('semApi' in r && r.semApi)
       ? 'Prévia: o número de verdade sai quando o banco estiver ligado.'
       : 'Guarda esse número: é por ele que você se acha em Conhecer membros. Você já está logado: na sua área faz o check-out dos treinos e soma seus km. '
-        + (foto ? 'Seu card aparece depois de uma conferida rápida do time.' : 'Quando quiser, coloca sua foto pela sua área.');
+        + (foto ? 'Seu card aparece depois de uma conferida rápida do time.' : 'Seu card só aparece em Conhecer membros quando você subir uma foto pela sua área.');
     try { localStorage.setItem('rd-membro', JSON.stringify({ nome, ig, codigo })); } catch { /* ignora */ }
     setIntro(`Oi, crew! Sou ${nome.split(' ')[0]} (${ig})${codigo ? ', membro Nº ' + codigo : ''}. Corro há [tempo] e cheguei pela [indicação, Instagram, tenda...]. Bora correr junto!`);
     setDone({ titulo, numero, texto, codigo, grupo });
@@ -139,6 +139,7 @@ export default function CadastroForm({ whatsapp }: { whatsapp: string }) {
               <span><b>{foto ? 'Trocar foto' : 'Adicionar foto'}</b><small>Você correndo, de preferência sozinho e em pé. A gente recorta no formato do card.</small></span>
             </label>
             <label className="chk"><input type="checkbox" name="mostrar" defaultChecked />Quero aparecer em Conhecer membros</label>
+            <p className="note">Seu card só aparece em Conhecer membros quando tiver foto. Sem foto, ele fica escondido mesmo com essa opção marcada.</p>
 
             <button className="go" type="submit" disabled={busy}>{busy ? 'Fazendo seu cadastro… ' : 'Fazer cadastro '}<i aria-hidden="true">→</i></button>
             <p className={`msg${msg ? ' bad' : ''}`} role="status">{msg}{ja === 'email' && <> <a href="/area/">Entrar</a></>}{ja === 'instagram' && <> <a href="/area/?primeiro">Primeiro acesso</a></>}</p>
