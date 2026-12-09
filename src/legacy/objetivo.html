@@ -47,16 +47,15 @@ body{overflow-x:hidden;background:radial-gradient(120% 90% at 20% 100%,#2a0507 0
 @media (max-width:640px){.top .acts .opt{display:none}}
 
 .main{display:grid;gap:clamp(14px,2vw,30px);min-height:0}
-@media (min-width:980px){.main{grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);align-items:start}}
+@media (max-width:979px){.placar{order:-1}}
 
 /* TV com o jogo */
 .placar{display:grid;place-items:center;min-height:0}
 .tv{position:relative;width:min(100%,calc((100svh - 330px) * 4 / 3));min-width:min(100%,520px);aspect-ratio:4/3;filter:drop-shadow(0 26px 40px rgba(0,0,0,.6))}
 .tv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:transparent;color-scheme:normal}
 /* régua de recompensas */
-.lado{display:grid;gap:clamp(12px,1.4vw,20px);align-content:start;min-width:0}
 .recomp{display:grid;gap:10px;padding:clamp(14px,1.6vw,22px);border-radius:24px;background:rgba(18,18,17,.8);border:1px solid var(--line)}
-.recomp h2{font-family:var(--f-d);font-weight:800;font-size:clamp(20px,1.8vw,28px);letter-spacing:-0.03em;margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.recomp h2{font-family:var(--f-d);font-weight:800;font-size:clamp(20px,1.8vw,28px);letter-spacing:-0.03em;margin:0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 10px}
 .recomp h2 small{font-family:var(--f-m);font-weight:400;font-size:11px;color:#8a877f;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
 .rl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .rl li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:16px;background:#151514;border:1px solid rgba(237,233,225,.06);color:#8a877f}
@@ -112,6 +111,15 @@ body{overflow-x:hidden;background:radial-gradient(120% 90% at 20% 100%,#2a0507 0
 .metas .tag{font-size:9px;letter-spacing:.14em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--red)}
 @media (max-width:760px){.rtrack{margin:0;padding-bottom:0}.trilho{margin-bottom:16px}.metas{position:static;display:grid;gap:8px}.metas li{position:static;width:auto;margin:0;grid-template-columns:18px 1fr auto;justify-items:start;text-align:left;align-items:center;column-gap:10px}.metas li span:not(.pt):not(.tag){grid-column:2}.metas li .tag{grid-column:3;grid-row:1}}
 
+/* tela larga: recompensas | TV | quem ajudou, tudo numa tela só, sem rolar */
+@media (min-width:980px){
+  .tela{height:100svh;min-height:560px}
+  .main{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:start}
+  .recomp,.feed{max-height:100%;overflow:hidden;min-height:0}
+  .fl{max-height:none}
+  .placar{height:100%;align-items:start}
+  .tv{width:min(calc((100svh - 330px) * 4 / 3),56vw);min-width:0}
+}
 </style>
 </head>
 <body>
@@ -139,20 +147,18 @@ body{overflow-x:hidden;background:radial-gradient(120% 90% at 20% 100%,#2a0507 0
   </header>
 
   <main class="main">
-    <section class="placar" aria-label="Jogo do objetivo">
-      <div class="tv"><iframe id="jogo" src="jogo/?embed" title="Jogo: a dupla Run Dept correndo com os km do crew" allow="fullscreen"></iframe></div>
-    </section>
-
-    <div class="lado">
     <section class="recomp" aria-label="Régua de recompensas">
       <h2>Recompensas <small id="recTxt"></small></h2>
       <ol class="rl" id="rl"></ol>
     </section>
+    <section class="placar" aria-label="Jogo do objetivo">
+      <div class="tv"><iframe id="jogo" src="jogo/?embed" title="Jogo: a dupla Run Dept correndo com os km do crew" allow="fullscreen"></iframe></div>
+    </section>
+
     <section class="feed" aria-label="Quem ajudou">
       <h2>Quem ajudou <small id="periodo"></small></h2>
       <ul class="fl" id="fl"><li class="vazio">Os check-outs aparecem aqui assim que a galera terminar o treino.</li></ul>
     </section>
-    </div>
   </main>
 
   <section class="rota" aria-label="Até onde a gente chegou">
