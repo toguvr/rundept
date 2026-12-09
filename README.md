@@ -13,10 +13,13 @@ npm run build && npm start
 |---|---|
 | `/` | Home: abertura, slider (Fotos · Camisa), apoio, o que é, a tenda, quem somos, agenda, ações e membros |
 | `/fotos/` | Página que vai para os clientes: um botão que leva ao evento no Foco Radical |
-| `/membros/` | Cards dos membros, com busca por nome, @ ou número (`/membros/#n24` destaca o card) |
-| `/cadastro/` | Monte seu card: dados, foto (recortada no formato do card) e prévia ao vivo |
-| `/checkin/` | Check-out do treino: Instagram + km |
-| `/admin/` | Painel (senha): links do site, agenda e membros. Fora do Google (`noindex` + `robots.txt`) |
+| `/cadastro/` | Fazer cadastro: nome, e-mail, senha, Instagram, foto (recortada no formato do card) e prévia ao vivo. Já entra logado |
+| `/area/` | Área do membro (login por e-mail e senha): check-out do treino, stickers para o story, km, histórico, meu card, conta. `/checkin` redireciona para cá |
+| `/membros/` | Conhecer membros: **só para quem está logado** (`noindex`); busca por nome, @ ou número, `#n24` destaca o card |
+| `/objetivo/` e `/objetivo/jogo/` | Meta coletiva de km do crew, com feed ao vivo e o jogo da jornada |
+| `/admin/` | Painel (senha): links, dias extras de check-out, objetivo, agenda e membros (inclui o e-mail de login de cada um) |
+
+`/area/`, `/membros/`, `/objetivo/` e `/admin/` ficam fora do Google (`noindex` + `robots.txt`).
 
 ## Backend: Vercel + Postgres + Blob
 Não há servidor à parte: a API é a rota **`/api/rd/`** do próprio Next (funções da Vercel).
@@ -34,12 +37,16 @@ Não há servidor à parte: a API é a rota **`/api/rd/`** do próprio Next (fun
 |---|---|---|
 | `DATABASE_URL` | integração do Neon | Conexão com o Postgres. Sem ela, o site mostra os dados de exemplo de `src/data/` e os formulários ficam em modo prévia |
 | `BLOB_READ_WRITE_TOKEN` | Blob conectado ao projeto | Envio das fotos |
-| `ADMIN_SENHA` | **você** (marque como *Sensitive*) | Senha do painel `/admin/` |
+| `ADMIN_SENHA` | **você** (marque como *Sensitive*) | Senha do painel `/admin/`. Sem ela o painel não abre |
+| `RESEND_API_KEY` | **você** (*Sensitive*), conta no [Resend](https://resend.com) | Envia o código de primeiro acesso / esqueci a senha e o e-mail de boas-vindas. Sem ela, só o login com senha funciona |
+| `EMAIL_FROM` | **você** | Remetente, ex.: `Run Dept. <oi@rundept.com.br>` (domínio verificado no Resend) |
 | `STORAGE_PUBLIC_URL` | opcional | Endereço público das fotos, ao trocar de provedor (ex.: CloudFront) |
 
 - **Build:** `npm run build` roda `scripts/migrate.mjs` antes do `next build`: cria/atualiza as tabelas e, só na primeira vez, importa `src/data/membros.json` e `src/data/agenda.json`.
 - **Mudou o schema?** Edite `src/db/schema.ts` e rode `npm run db:generate` (cria a migração em `drizzle/`); o próximo deploy aplica.
 - **Atualização:** páginas servidas prontas (ISR de 1 h). Check-out e qualquer gravação no painel chamam `revalidatePath`, então o site muda na hora, e o banco só acorda quando alguém grava.
+- **Contas:** senha com scrypt; sessão por token (guardado só como hash, vale 180 dias); código de 6 dígitos por e-mail vale 20 min e aceita 5 tentativas. Os fundadores (importados do JSON) não têm senha: o time coloca o e-mail deles no painel e eles entram por *Primeiro acesso*.
+- **Check-out:** só logado, no domingo da tenda ou nos dias extras marcados no painel; km de 0,1 a 60 (ou carona), tempo opcional, um por dia.
 - **Cadastros:** quem já tem cadastro mantém o número; card novo ou alterado fica como *revisar* e só aparece depois de aprovado no painel. Tudo o que chega fica também na tabela `cadastros`.
 - **Desenvolvimento local:** `DATABASE_URL=postgres://... ADMIN_SENHA=... npm run db:migrate && npm run dev`.
 

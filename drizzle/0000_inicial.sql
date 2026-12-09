@@ -26,9 +26,10 @@ CREATE TABLE "cadastros" (
 CREATE TABLE "checkins" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"dia" text NOT NULL,
-	"instagram" text NOT NULL,
-	"nome" text DEFAULT '' NOT NULL,
-	"km" double precision NOT NULL,
+	"membro_id" integer NOT NULL,
+	"km" double precision DEFAULT 0 NOT NULL,
+	"tempo" integer DEFAULT 0 NOT NULL,
+	"carona" boolean DEFAULT false NOT NULL,
 	"criado_em" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
@@ -43,6 +44,11 @@ CREATE TABLE "membros" (
 	"nome" text NOT NULL,
 	"instagram" text,
 	"email" text DEFAULT '' NOT NULL,
+	"senha_hash" text DEFAULT '' NOT NULL,
+	"codigo_hash" text DEFAULT '' NOT NULL,
+	"codigo_expira" timestamp with time zone,
+	"codigo_tentativas" integer DEFAULT 0 NOT NULL,
+	"codigo_enviado_em" timestamp with time zone,
 	"foto" text DEFAULT '' NOT NULL,
 	"funcao" text DEFAULT '' NOT NULL,
 	"destaque" text DEFAULT '' NOT NULL,
@@ -55,6 +61,20 @@ CREATE TABLE "membros" (
 	CONSTRAINT "membros_instagram_unique" UNIQUE("instagram")
 );
 --> statement-breakpoint
+CREATE TABLE "sessoes" (
+	"id" serial PRIMARY KEY NOT NULL,
+	"token_hash" text NOT NULL,
+	"membro_id" integer NOT NULL,
+	"criado_em" timestamp with time zone DEFAULT now() NOT NULL,
+	"usado_em" timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "sessoes_token_hash_unique" UNIQUE("token_hash")
+);
+--> statement-breakpoint
+ALTER TABLE "checkins" ADD CONSTRAINT "checkins_membro_id_membros_id_fk" FOREIGN KEY ("membro_id") REFERENCES "public"."membros"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "sessoes" ADD CONSTRAINT "sessoes_membro_id_membros_id_fk" FOREIGN KEY ("membro_id") REFERENCES "public"."membros"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "agenda_data" ON "agenda" USING btree ("data");--> statement-breakpoint
-CREATE UNIQUE INDEX "checkins_dia_instagram" ON "checkins" USING btree ("dia","instagram");--> statement-breakpoint
-CREATE INDEX "checkins_instagram" ON "checkins" USING btree ("instagram");
+CREATE UNIQUE INDEX "checkins_dia_membro" ON "checkins" USING btree ("dia","membro_id");--> statement-breakpoint
+CREATE INDEX "checkins_membro" ON "checkins" USING btree ("membro_id");--> statement-breakpoint
+CREATE INDEX "checkins_dia" ON "checkins" USING btree ("dia");--> statement-breakpoint
+CREATE UNIQUE INDEX "membros_email" ON "membros" USING btree ("email") WHERE "membros"."email" <> '';--> statement-breakpoint
+CREATE INDEX "sessoes_membro" ON "sessoes" USING btree ("membro_id");

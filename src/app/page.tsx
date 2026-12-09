@@ -2,15 +2,14 @@ import type { Metadata } from 'next';
 import { preload } from 'react-dom';
 import { SITE } from '@/config/site';
 import { getAgenda, startDate, TIPO } from '@/lib/agenda';
-import { getStats } from '@/lib/crew';
+import { getMembrosHome } from '@/lib/crew';
 import { getLinks } from '@/lib/config';
 import { pageMetadata, ORG_ID, PLACE_BARREIRA } from '@/lib/seo';
 import type { AgendaItem } from '@/lib/types';
 import Intro from '@/components/Intro';
 import HeroSlider from '@/components/HeroSlider';
 import Agenda from '@/components/Agenda';
-import KmCounter from '@/components/KmCounter';
-import JoinForm from '@/components/JoinForm';
+import CrewMarquee from '@/components/CrewMarquee';
 import Footer from '@/components/Footer';
 import Checker from '@/components/Checker';
 import Reveal from '@/components/Reveal';
@@ -68,7 +67,7 @@ export default async function Home() {
     imageSrcSet: '/assets/img/fotos-dupla-sm.webp 640w, /assets/img/fotos-dupla.webp 1120w',
     imageSizes: '(min-width:960px) 430px, 66vw',
   });
-  const [agenda, stats, L] = await Promise.all([getAgenda(), getStats(), getLinks()]);
+  const [agenda, membros, L] = await Promise.all([getAgenda(), getMembrosHome(), getLinks()]);
   const loja = L.loja || L.instagram;
   const doacao = L.doacao || L.instagram;
 
@@ -123,7 +122,7 @@ export default async function Home() {
             <li className="on rv"><span className="n">01<em>Domingo · 07h00</em></span><h3>Tenda de apoio ao atleta</h3><p>Todo domingo a tenda da Run Dept. fica montada no Barreira Cravo. É gratuita e é o ponto de apoio de quem treina por lá.</p><a href="#a-tenda">O que tem na tenda</a></li>
             <li className="rv"><span className="n">02<em>1 vez por mês</em></span><h3>Sessão do mês</h3><p>Uma vez por mês o crew sai junto por um percurso diferente da cidade. Data e local saem na agenda e no grupo.</p><a href="#agenda">Próximas datas</a></li>
             <li className="rv"><span className="n">03<em>Todo treino</em></span><h3>Sua foto de cada treino</h3><p>O time fotografa os treinos e as provas. Depois é só buscar a sua pela página de fotos.</p><a href="/fotos/">Buscar minha foto</a></li>
-            <li className="rv"><span className="n">04<em>Nº de membro</em></span><h3>Crew com número</h3><p>Quem entra ganha número e card na página de membros, e os km de cada treino somam com o crew.</p><a href="#membros">Entrar no crew</a></li>
+            <li className="rv"><span className="n">04<em>Nº de membro</em></span><h3>Crew com número</h3><p>Quem faz cadastro ganha número, card em Conhecer membros e a área do membro, onde faz o check-out e soma seus km.</p><a href="/cadastro/">Fazer cadastro</a></li>
           </ul>
         </section>
 
@@ -231,20 +230,21 @@ export default async function Home() {
         {/* 8 · MEMBROS */}
         <section className="mem" id="membros" aria-labelledby="h-mem">
           <div className="mem-card">
-            <div className="mem-left rv">
-              <p className="kick" style={{ color: '#e7c9c9' }}>06 · Membros</p>
-              <h2 className="h" id="h-mem">Entra pro <span className="nw">crew<i className="dot" /></span></h2>
-              <p>Pode vir sozinho: aqui ninguém corre sozinho. Deixa seu nome, e-mail e Instagram e entra no grupo do WhatsApp, onde saem os avisos.</p>
-              <KmCounter stats={stats} variant="home" />
-              <div className="mem-btns">
-                <a className="pill" href="/membros/">Conhecer membros</a>
-                <a className="pill" href="/cadastro/">Monte seu card</a>
-                <a className="pill" href="/checkin/">Check-out do treino</a>
+            <div className="mem-top">
+              <div className="rv">
+                <p className="kick" style={{ color: '#e7c9c9' }}>06 · Membros</p>
+                <h2 className="h" id="h-mem">Conhecer <span className="nw">membros<i className="dot" /></span></h2>
+              </div>
+              <div className="rv">
+                <p style={{ margin: 0, color: '#e2dcd2', maxWidth: '40ch' }}>Cada card é alguém que corre com a gente. Faz seu cadastro, ganha seu número e entra aqui também.</p>
+                <div className="mem-btns">
+                  <a className="pill fill" href="/membros/" data-so-logado>Ver todos os membros</a>
+                  <a className="pill" href="/cadastro/">Fazer cadastro</a>
+                  <a className="pill" href="/area/"><span className="lbl-out">Entrar</span><span className="lbl-in">Minha área</span></a>
+                </div>
               </div>
             </div>
-            <div className="rv">
-              <JoinForm whatsapp={L.whatsappGrupo || L.instagram} />
-            </div>
+            <CrewMarquee membros={membros} />
             <div className="mem-foot"><span>Run Dept. · Department of Hard Miles</span><span>Volta Redonda, RJ</span></div>
           </div>
         </section>

@@ -1,63 +1,64 @@
 import 'server-only';
-import { createHash, timingSafeEqual } from 'node:crypto';
-import { and, asc, count, eq, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gte, lte, sql } from 'drizzle-orm';
 import { db, schema } from '@/db';
+import { emailBoasVindas, emailCodigo, temEmail } from './email';
+import { Erro } from './erro';
+import { confereSenha, espera, hashSenha, iguais, novoCodigo, novoToken, sha256 } from './seguranca';
 import { apagarFoto, chaveFoto, salvarFoto, urlFoto } from './storage';
-import type { AgendaRow, Membro, Stats } from './types';
+import type { AgendaRow, Stats } from './types';
+
+export { Erro };
 
 /*
-  Regras de negócio do crew (as mesmas do antigo app da planilha), sobre o Postgres.
-  Usado pelas páginas (leitura direta, sem HTTP) e pela rota /api/rd/.
+  Regras do crew sobre o Postgres. Usado pelas páginas (leitura direta, sem HTTP) e pela rota /api/rd/.
+  Contas: e-mail + senha (scrypt), sessão por token (o banco guarda só o sha256), código de 6 dígitos por e-mail
+  para o primeiro acesso / esqueci a senha.
 */
-const { membros: M, checkins: C, cadastros: CAD, agenda: A, config: CFG } = schema;
+const { membros: M, checkins: C, cadastros: CAD, agenda: A, config: CFG, sessoes: S } = schema;
+type Membro = typeof M.$inferSelect;
 
 export const KM_MAX = 60;
 const TZ = 'America/Sao_Paulo';
+const SESSAO_DIAS = 180;
+const CODIGO_MIN = 20;
 export const LINKS = ['fotos', 'fotosEvento', 'whatsappGrupo', 'loja', 'doacao', 'instagram'] as const;
+const OBJETIVO = ['objetivoKm', 'objetivoTitulo', 'objetivoInicio', 'objetivoFim', 'jornadaKm'] as const;
 
 export const normIg = (ig: unknown) => {
-  let s = String(ig ?? '').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//, '').replace(/\/$/, '');
+  const s = String(ig ?? '').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//, '').replace(/\/$/, '');
   return s ? (s[0] === '@' ? s : '@' + s).toLowerCase() : '';
 };
+const normEmail = (e: unknown) => String(e ?? '').trim().toLowerCase().slice(0, 120);
+const emailOk = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 const txt = (v: unknown, max = 200) => String(v ?? '').trim().slice(0, max);
 const r1 = (n: number) => Math.round(n * 10) / 10;
 const cod = (n: number) => String(n).padStart(2, '0');
 const hojeBR = () => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 const domingoBR = () => new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'short' }).format(new Date()) === 'Sun';
+const kmSql = sql<number>`coalesce(sum(${C.km}), 0)`.mapWith(Number);
 
-export { Erro } from './erro';
-import { Erro } from './erro';
-
-/* ---------------- leitura ---------------- */
+/* ---------------- leitura pública ---------------- */
 export async function stats(): Promise<Stats> {
   const hoje = hojeBR();
   const [r] = await db().select({
-    km: sql<number>`coalesce(sum(${C.km}), 0)`.mapWith(Number),
+    km: kmSql,
     checkins: count(),
-    corredores: sql<number>`count(distinct ${C.instagram})`.mapWith(Number),
+    corredores: sql<number>`count(distinct ${C.membroId})`.mapWith(Number),
     hojeKm: sql<number>`coalesce(sum(${C.km}) filter (where ${C.dia} = ${hoje}), 0)`.mapWith(Number),
   }).from(C);
   return { km: r1(r.km), checkins: r.checkins, corredores: r.corredores, hojeKm: r1(r.hojeKm) };
 }
 
-type MembroAdmin = Membro & { mostrar: 'sim' | 'não'; revisar: 'sim' | '' };
+const kmPorMembro = () => db().select({ membroId: C.membroId, km: sql<number>`sum(${C.km})`.as('km') }).from(C).groupBy(C.membroId).as('km');
 
-// km de cada membro = soma dos check-outs com o mesmo Instagram
-export async function membros(todos: false): Promise<Membro[]>;
-export async function membros(todos: true): Promise<MembroAdmin[]>;
-export async function membros(todos: boolean): Promise<Membro[] | MembroAdmin[]> {
-  const km = db().select({ instagram: C.instagram, km: sql<number>`sum(${C.km})`.as('km') }).from(C).groupBy(C.instagram).as('km');
-  const rows = await db().select({ m: M, km: km.km }).from(M)
-    .leftJoin(km, eq(km.instagram, M.instagram))
-    .where(todos ? undefined : and(eq(M.mostrar, true), eq(M.revisar, false)))
-    .orderBy(asc(M.numero));
-  return rows.map(({ m, km }) => {
-    const o: Membro = {
-      numero: m.numero, nome: m.nome, instagram: m.instagram || '', foto: urlFoto(m.foto),
-      funcao: m.funcao, destaque: m.destaque, desde: m.desde, km: r1(Number(km || 0)),
-    };
-    return todos ? { ...o, mostrar: m.mostrar ? 'sim' : 'não', revisar: m.revisar ? 'sim' : '' } : o;
-  });
+/** Cards liberados. `completo` (só para quem está logado) inclui Instagram e km. */
+export async function membrosPublicos(completo: boolean) {
+  const km = kmPorMembro();
+  const rows = await db().select({ m: M, km: km.km }).from(M).leftJoin(km, eq(km.membroId, M.id))
+    .where(and(eq(M.mostrar, true), eq(M.revisar, false))).orderBy(asc(M.numero));
+  return rows.map(({ m, km }) => completo
+    ? { numero: m.numero, nome: m.nome, instagram: m.instagram || '', foto: urlFoto(m.foto), funcao: m.funcao, destaque: m.destaque, desde: m.desde, km: r1(Number(km || 0)) }
+    : { numero: m.numero, nome: m.nome, foto: urlFoto(m.foto), funcao: m.funcao });
 }
 
 export async function agenda(): Promise<AgendaRow[]> {
@@ -70,79 +71,231 @@ export async function config(): Promise<Record<string, string>> {
   return Object.fromEntries(rows.map(r => [r.chave, r.valor]));
 }
 
-/* ---------------- cadastro: da home (nome, e-mail, Instagram) ou de /cadastro (com grupo, foto, corrida e marca) ---------------- */
-export async function cadastro(d: Record<string, unknown>) {
-  const ig = normIg(d.instagram);
-  if (!ig || ig.length > 40) throw new Erro('Coloca seu Instagram.');
-  const nome = txt(d.nome, 80), email = txt(d.email, 120).toLowerCase();
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Erro('Confere o e-mail.');
-  const funcao = txt(d.funcao, 80), destaque = txt(d.destaque, 80), grupo = txt(d.grupo, 10);
-  const mostrar = d.mostrar === 'sim';
-
-  const foto = d.foto ? await salvarFoto(String(d.foto), ig.slice(1)) : '';
-  const temCard = !!(foto || funcao || destaque);
-  await db().insert(CAD).values({ nome, email, instagram: ig, grupo, funcao, destaque, foto, mostrar });
-
-  return db().transaction(async tx => {
-    await tx.execute(sql`select pg_advisory_xact_lock(4242)`); // um número por vez
-    const [atual] = await tx.select().from(M).where(eq(M.instagram, ig));
-    if (atual) {
-      // quem já tem cadastro mantém o número; o card novo passa por revisão antes de aparecer
-      await tx.update(M).set({
-        ...(nome && { nome }), ...(email && { email }), ...(foto && { foto }),
-        ...(funcao && { funcao }), ...(destaque && { destaque }),
-        ...(temCard && { revisar: true }), atualizadoEm: new Date(),
-      }).where(eq(M.id, atual.id));
-      if (foto && atual.foto) await apagarFoto(atual.foto);
-      return { ok: true, numero: atual.numero, codigo: cod(atual.numero), novo: false };
-    }
-    // fundadores entram pelo painel (00, 01…); o próximo cadastro segue a partir do maior número
-    const [{ mx }] = await tx.select({ mx: sql<number>`coalesce(max(${M.numero}), -1)`.mapWith(Number) }).from(M);
-    const numero = mx + 1;
-    await tx.insert(M).values({
-      numero, nome: nome || ig, instagram: ig, email, foto, funcao, destaque,
-      desde: hojeBR().slice(0, 4), mostrar, revisar: true,
-    });
-    return { ok: true, numero, codigo: cod(numero), novo: true };
-  });
+/* ---------------- sessão ---------------- */
+async function criaSessao(membroId: number) {
+  const token = novoToken();
+  await db().insert(S).values({ tokenHash: sha256(token), membroId });
+  return token;
 }
 
-/* ---------------- check-out do treino: domingos e os dias extras definidos no painel ---------------- */
-export async function checkin(d: Record<string, unknown>) {
-  const dia = hojeBR();
-  const extras = String((await config()).diasCheckout || '').split(/[,;\s]+/).filter(Boolean);
-  if (!domingoBR() && !extras.includes(dia)) throw new Erro('O check-out abre no domingo da tenda e nos dias de sessão do crew.');
-  const km = parseFloat(String(d.km ?? '').replace(',', '.'));
-  if (!(km > 0 && km <= KM_MAX)) throw new Erro(`Coloca uma distância entre 0,1 e ${KM_MAX} km.`);
-  const ig = normIg(d.instagram);
-  if (!ig || ig.length > 40) throw new Erro('Coloca seu Instagram.');
+const SAIR = (erro = 'Sua sessão terminou. Entra de novo.') => ({ ok: false, sair: true, erro });
 
-  const novo = await db().insert(C).values({ dia, instagram: ig, nome: txt(d.nome, 80), km: r1(km) })
+/** Membro dono do token (ou null). Renova o "usado em" no máximo uma vez por dia. */
+async function membroDoToken(token: unknown): Promise<Membro | null> {
+  const t = String(token ?? '');
+  if (t.length < 20 || t.length > 100) return null;
+  const [r] = await db().select({ s: S, m: M }).from(S).innerJoin(M, eq(M.id, S.membroId)).where(eq(S.tokenHash, sha256(t)));
+  if (!r) return null;
+  const idade = Date.now() - r.s.usadoEm.getTime();
+  if (idade > SESSAO_DIAS * 864e5) { await db().delete(S).where(eq(S.id, r.s.id)); return null; }
+  if (idade > 864e5) await db().update(S).set({ usadoEm: new Date() }).where(eq(S.id, r.s.id));
+  return r.m;
+}
+
+async function checkoutAberto() {
+  const extras = String((await config()).diasCheckout || '').split(/[,;\s]+/).filter(Boolean);
+  return domingoBR() || extras.includes(hojeBR());
+}
+
+/** O que a área do membro mostra. */
+async function perfil(m: Membro) {
+  const [hist, [{ km, treinos }], crew, aberto] = await Promise.all([
+    db().select({ dia: C.dia, km: C.km, tempo: C.tempo, carona: C.carona }).from(C).where(eq(C.membroId, m.id)).orderBy(desc(C.dia)).limit(30),
+    db().select({ km: kmSql, treinos: sql<number>`count(*) filter (where not ${C.carona})`.mapWith(Number) }).from(C).where(eq(C.membroId, m.id)),
+    stats(),
+    checkoutAberto(),
+  ]);
+  return {
+    perfil: {
+      numero: m.numero, codigo: cod(m.numero), nome: m.nome, instagram: m.instagram || '', email: m.email,
+      foto: urlFoto(m.foto), funcao: m.funcao, destaque: m.destaque,
+      mostrar: m.mostrar ? 'sim' : 'não', revisar: m.revisar ? 'sim' : '',
+      km: r1(km), treinos, historico: hist.map(h => ({ ...h, km: r1(h.km) })),
+      checkoutHoje: hist[0]?.dia === hojeBR(), checkoutAberto: aberto, kmMax: KM_MAX,
+    },
+    crew,
+  };
+}
+
+/* ---------------- cadastro (página /cadastro: cria a conta) ---------------- */
+export async function cadastro(d: Record<string, unknown>) {
+  const ig = normIg(d.instagram), email = normEmail(d.email), senha = String(d.senha ?? '');
+  const nome = txt(d.nome, 80), funcao = txt(d.funcao, 80), grupo = txt(d.grupo, 10);
+  if (!nome) throw new Erro('Coloca seu nome.');
+  if (!emailOk(email)) throw new Erro('Confere o e-mail.');
+  if (!ig || ig.length > 40) throw new Erro('Coloca seu Instagram.');
+  if (senha.length < 6 || senha.length > 200) throw new Erro('A senha precisa ter pelo menos 6 caracteres.');
+  const mostrar = d.mostrar === 'sim';
+
+  const [porEmail] = await db().select({ id: M.id }).from(M).where(eq(M.email, email));
+  if (porEmail) return { ok: false, ja: 'email', erro: 'Esse e-mail já tem cadastro.' };
+  const [porIg] = await db().select({ id: M.id }).from(M).where(eq(M.instagram, ig));
+  if (porIg) return { ok: false, ja: 'instagram', erro: 'Esse Instagram já está no crew. Se é você, entre pelo primeiro acesso com o e-mail que o time cadastrou.' };
+
+  const senhaHash = await hashSenha(senha);
+  const foto = d.foto ? await salvarFoto(String(d.foto), ig.slice(1)) : '';
+  await db().insert(CAD).values({ nome, email, instagram: ig, grupo, funcao, foto, mostrar });
+
+  let m: Membro;
+  try {
+    m = await db().transaction(async tx => {
+      await tx.execute(sql`select pg_advisory_xact_lock(4242)`); // um número por vez
+      // fundadores entram pelo painel (00, 01…); o próximo cadastro segue a partir do maior número
+      const [{ mx }] = await tx.select({ mx: sql<number>`coalesce(max(${M.numero}), -1)`.mapWith(Number) }).from(M);
+      const [novo] = await tx.insert(M).values({
+        numero: mx + 1, nome, instagram: ig, email, senhaHash, foto, funcao,
+        desde: hojeBR().slice(0, 4), mostrar, revisar: true, // o card passa por uma conferida do time
+      }).returning();
+      return novo;
+    });
+  } catch (e) {
+    if (foto) await apagarFoto(foto);
+    if (String((e as { code?: string }).code) === '23505') return { ok: false, ja: 'email', erro: 'Esse e-mail ou Instagram já tem cadastro.' };
+    throw e;
+  }
+  if (temEmail) await emailBoasVindas(email, nome, cod(m.numero)).catch(e => console.error('[email boas-vindas]', e));
+  const token = await criaSessao(m.id);
+  return { ok: true, numero: m.numero, codigo: cod(m.numero), novo: true, token, ...(await perfil(m)) };
+}
+
+/* ---------------- login ---------------- */
+export async function entrar(d: Record<string, unknown>) {
+  const email = normEmail(d.email), senha = String(d.senha ?? '');
+  const [m] = emailOk(email) ? await db().select().from(M).where(eq(M.email, email)) : [];
+  if (m && !m.senhaHash) return { ok: false, primeiro: true, erro: 'Você ainda não criou sua senha. Toque em "Primeiro acesso" para receber um código no e-mail.' };
+  if (!m || !(await confereSenha(senha, m.senhaHash))) { await espera(800); return { ok: false, erro: 'E-mail ou senha incorretos.' }; }
+  return { ok: true, token: await criaSessao(m.id), ...(await perfil(m)) };
+}
+
+export async function codigoSenha(d: Record<string, unknown>) {
+  const email = normEmail(d.email);
+  if (!emailOk(email)) throw new Erro('Coloca um e-mail válido.');
+  const [m] = await db().select().from(M).where(eq(M.email, email));
+  if (!m) { await espera(600); throw new Erro('Não achamos esse e-mail no crew. Faça o cadastro ou peça para o time colocar seu e-mail.'); }
+  if (m.codigoEnviadoEm && Date.now() - m.codigoEnviadoEm.getTime() < 60_000)
+    throw new Erro('Já mandamos um código agora há pouco. Confere a caixa de entrada (e o spam).');
+  if (!temEmail) throw new Erro('O envio de e-mail ainda não está ligado. Fala com o time no grupo.');
+  const codigo = novoCodigo();
+  await db().update(M).set({
+    codigoHash: sha256(m.id + ':' + codigo), codigoExpira: new Date(Date.now() + CODIGO_MIN * 60_000),
+    codigoTentativas: 0, codigoEnviadoEm: new Date(),
+  }).where(eq(M.id, m.id));
+  try { await emailCodigo(email, m.nome, codigo); }
+  catch (e) { console.error('[email código]', e); throw new Erro('Não deu pra mandar o e-mail agora. Tenta de novo em instantes.'); }
+  return { ok: true };
+}
+
+export async function novaSenha(d: Record<string, unknown>) {
+  const email = normEmail(d.email), codigo = txt(d.codigo, 10).replace(/\D/g, ''), senha = String(d.senha ?? '');
+  if (senha.length < 6 || senha.length > 200) throw new Erro('A senha precisa ter pelo menos 6 caracteres.');
+  const [m] = emailOk(email) ? await db().select().from(M).where(eq(M.email, email)) : [];
+  const invalido = 'Código errado ou vencido. Peça um novo.';
+  if (!m || !m.codigoHash || !m.codigoExpira || m.codigoExpira.getTime() < Date.now() || m.codigoTentativas >= 5) { await espera(600); throw new Erro(invalido); }
+  if (!iguais(m.codigoHash, sha256(m.id + ':' + codigo))) {
+    await db().update(M).set({ codigoTentativas: sql`${M.codigoTentativas} + 1` }).where(eq(M.id, m.id));
+    await espera(600); throw new Erro(invalido);
+  }
+  await db().update(M).set({ senhaHash: await hashSenha(senha), codigoHash: '', codigoExpira: null, codigoTentativas: 0, atualizadoEm: new Date() }).where(eq(M.id, m.id));
+  return { ok: true, token: await criaSessao(m.id), ...(await perfil(m)) };
+}
+
+export async function sair(d: Record<string, unknown>) {
+  const t = String(d.token ?? '');
+  if (t) await db().delete(S).where(eq(S.tokenHash, sha256(t)));
+  return { ok: true };
+}
+
+/* ---------------- área do membro (com token) ---------------- */
+export async function eu(d: Record<string, unknown>) {
+  const m = await membroDoToken(d.token);
+  return m ? { ok: true, ...(await perfil(m)) } : SAIR();
+}
+
+/** "52:10", "1:05:20" ou só minutos ("52") -> segundos */
+function lerTempo(v: unknown) {
+  const t = txt(v, 12);
+  if (!t) return 0;
+  if (/^\d{1,3}$/.test(t)) return Number(t) * 60;
+  if (/^\d{1,2}(:\d{1,2}){1,2}$/.test(t)) return t.split(':').reduce((a, b) => a * 60 + Number(b), 0);
+  throw new Erro('Coloca o tempo assim: 52:10 ou 1:05:20.');
+}
+
+export async function checkin(d: Record<string, unknown>) {
+  const m = await membroDoToken(d.token);
+  if (!m) return SAIR('Entra na sua área para fazer o check-out.');
+  if (!(await checkoutAberto())) throw new Erro('O check-out abre no domingo da tenda e nos dias de sessão do crew.');
+  const carona = d.carona === true;
+  const km = carona ? 0 : parseFloat(String(d.km ?? '').replace(',', '.'));
+  if (!carona && !(km > 0 && km <= KM_MAX)) throw new Erro(`Coloca uma distância entre 0,1 e ${KM_MAX} km.`);
+  const tempo = carona ? 0 : lerTempo(d.tempo);
+  if (tempo > 12 * 3600) throw new Erro('Confere o tempo.');
+  const novo = await db().insert(C).values({ dia: hojeBR(), membroId: m.id, km: r1(km), tempo, carona })
     .onConflictDoNothing().returning({ id: C.id });
   if (!novo.length) throw new Erro('Você já fez o check-out de hoje. Valeu!');
-  const [{ meu }] = await db().select({ meu: sql<number>`coalesce(sum(${C.km}), 0)`.mapWith(Number) }).from(C).where(eq(C.instagram, ig));
-  return { ok: true, meuKm: r1(meu), ...(await stats()) };
+  const aviso = carona ? 'Check-out feito: hoje você tá de carona!' : `${String(r1(km)).replace('.', ',')} km somados. Valeu!`;
+  return { ok: true, aviso, ...(await perfil(m)) };
+}
+
+export async function meuCard(d: Record<string, unknown>) {
+  const m = await membroDoToken(d.token);
+  if (!m) return SAIR();
+  const nome = txt(d.nome, 80), funcao = txt(d.funcao, 80);
+  if (!nome) throw new Erro('Coloca seu nome.');
+  let foto = m.foto;
+  if (d.fotoNova) foto = await salvarFoto(String(d.fotoNova), (m.instagram || '').slice(1) || `membro-${m.numero}`);
+  else if (d.removerFoto === true) foto = '';
+  // mudou o que aparece no card: passa por uma conferida do time antes de voltar
+  const mudou = nome !== m.nome || funcao !== m.funcao || foto !== m.foto;
+  const revisar = m.revisar || mudou;
+  const [atual] = await db().update(M).set({ nome, funcao, foto, mostrar: d.mostrar === 'sim', revisar, atualizadoEm: new Date() })
+    .where(eq(M.id, m.id)).returning();
+  if (foto !== m.foto && m.foto) await apagarFoto(m.foto);
+  const aviso = revisar && mudou ? 'Card salvo. Ele aparece depois de uma conferida rápida do time.' : 'Card salvo.';
+  return { ok: true, aviso, ...(await perfil(atual)) };
+}
+
+export async function trocarSenha(d: Record<string, unknown>) {
+  const m = await membroDoToken(d.token);
+  if (!m) return SAIR();
+  const nova = String(d.nova ?? '');
+  if (nova.length < 6 || nova.length > 200) throw new Erro('A senha nova precisa ter pelo menos 6 caracteres.');
+  if (!(await confereSenha(String(d.atual ?? ''), m.senhaHash))) { await espera(800); throw new Erro('A senha atual não confere.'); }
+  await db().update(M).set({ senhaHash: await hashSenha(nova), atualizadoEm: new Date() }).where(eq(M.id, m.id));
+  return { ok: true, aviso: 'Senha trocada.' };
+}
+
+/** Página Conhecer membros: só para quem está logado. */
+export async function membrosLogado(d: Record<string, unknown>) {
+  const m = await membroDoToken(d.token);
+  return m ? { ok: true, membros: await membrosPublicos(true) } : SAIR();
 }
 
 /* ---------------- painel /admin ---------------- */
-const hash = (s: string) => createHash('sha256').update(s).digest();
 export async function senhaOk(s: unknown) {
   const certa = (process.env.ADMIN_SENHA || '').trim();
   if (!certa) throw new Erro('A senha do painel ainda não foi definida (variável ADMIN_SENHA na Vercel).');
-  const ok = timingSafeEqual(hash(String(s ?? '')), hash(certa));
-  if (!ok) await new Promise(r => setTimeout(r, 800)); // atrasa quem tenta adivinhar
+  const ok = iguais(String(s ?? ''), certa);
+  if (!ok) await espera(800); // atrasa quem tenta adivinhar
   return ok;
 }
 
+async function membrosAdmin() {
+  const km = kmPorMembro();
+  const rows = await db().select({ m: M, km: km.km }).from(M).leftJoin(km, eq(km.membroId, M.id)).orderBy(asc(M.numero));
+  return rows.map(({ m, km }) => ({
+    numero: m.numero, nome: m.nome, instagram: m.instagram || '', email: m.email, temSenha: !!m.senhaHash,
+    foto: urlFoto(m.foto), funcao: m.funcao, destaque: m.destaque, desde: m.desde,
+    mostrar: m.mostrar ? 'sim' : 'não', revisar: m.revisar ? 'sim' : '', km: r1(Number(km || 0)),
+  }));
+}
+
 export async function dadosAdmin(aviso = '') {
-  const [cfg, ag, ms, st, [{ n }]] = await Promise.all([
-    config(), agenda(), membros(true), stats(), db().select({ n: count() }).from(CAD),
-  ]);
+  const [cfg, ag, ms, st, [{ n }]] = await Promise.all([config(), agenda(), membrosAdmin(), stats(), db().select({ n: count() }).from(CAD)]);
   return { ok: true, aviso, config: cfg, agenda: ag, membros: ms, stats: st, cadastros: n };
 }
 
 export async function salvarConfig(valores: Record<string, unknown>) {
-  const chaves = [...LINKS, 'diasCheckout'].filter(k => k in valores);
+  const chaves = [...LINKS, ...OBJETIVO, 'diasCheckout'].filter(k => k in valores);
   for (const chave of chaves) {
     const valor = txt(valores[chave], 500);
     await db().insert(CFG).values({ chave, valor }).onConflictDoUpdate({ target: CFG.chave, set: { valor } });
@@ -170,6 +323,8 @@ export async function salvarMembro(m: Record<string, unknown>) {
   if (!Number.isInteger(num) || num < 0 || num > 9999) throw new Erro('Número inválido.');
   const orig = m.numeroOriginal === '' || m.numeroOriginal == null ? null : Number(m.numeroOriginal);
   const ig = normIg(m.instagram) || null;
+  const email = normEmail(m.email);
+  if (email && !emailOk(email)) throw new Erro('Confere o e-mail.');
 
   const [dono] = await db().select({ nome: M.nome, numero: M.numero }).from(M).where(eq(M.numero, num));
   if (dono && dono.numero !== orig) throw new Erro(`O Nº ${cod(num)} já é de ${dono.nome}.`);
@@ -177,20 +332,48 @@ export async function salvarMembro(m: Record<string, unknown>) {
     const [outro] = await db().select({ nome: M.nome, numero: M.numero }).from(M).where(eq(M.instagram, ig));
     if (outro && outro.numero !== orig) throw new Erro(`O ${ig} já é do Nº ${cod(outro.numero)} (${outro.nome}).`);
   }
+  if (email) {
+    const [outro] = await db().select({ nome: M.nome, numero: M.numero }).from(M).where(eq(M.email, email));
+    if (outro && outro.numero !== orig) throw new Erro(`O e-mail ${email} já é do Nº ${cod(outro.numero)} (${outro.nome}).`);
+  }
   const [antes] = orig === null ? [] : await db().select().from(M).where(eq(M.numero, orig));
 
   let foto = chaveFoto(txt(m.foto, 500));
   if (m.fotoNova) foto = (await salvarFoto(String(m.fotoNova), `${(ig || '').slice(1) || 'membro'}-${num}`)) || foto;
   const v = {
-    numero: num, nome, instagram: ig, foto, funcao: txt(m.funcao, 80), destaque: txt(m.destaque, 80),
+    numero: num, nome, instagram: ig, email, foto, funcao: txt(m.funcao, 80), destaque: txt(m.destaque, 80),
     desde: txt(m.desde, 10) || hojeBR().slice(0, 4), mostrar: m.mostrar === 'sim', revisar: m.revisar === 'sim', atualizadoEm: new Date(),
   };
-  if (antes) await db().update(M).set(v).where(eq(M.id, antes.id));
-  else await db().insert(M).values(v);
+  if (antes) {
+    // trocou o e-mail: a senha antiga deixa de valer e as sessões abertas caem
+    const trocouEmail = antes.email !== email;
+    await db().update(M).set({ ...v, ...(trocouEmail && { senhaHash: '', codigoHash: '' }) }).where(eq(M.id, antes.id));
+    if (trocouEmail) await db().delete(S).where(eq(S.membroId, antes.id));
+  } else await db().insert(M).values(v);
   if (antes?.foto && antes.foto !== foto) await apagarFoto(antes.foto);
 }
 
 export async function removerMembro(numero: unknown) {
   const [m] = await db().delete(M).where(eq(M.numero, Number(numero))).returning({ foto: M.foto });
   if (m?.foto) await apagarFoto(m.foto);
+}
+
+/** Tela do objetivo (TV da tenda): km do período e os check-outs mais recentes. */
+export async function objetivo() {
+  const c = await config();
+  const hoje = hojeBR();
+  const inicio = /^\d{4}-\d{2}-\d{2}$/.test(c.objetivoInicio || '') ? c.objetivoInicio : hoje;
+  const fim = /^\d{4}-\d{2}-\d{2}$/.test(c.objetivoFim || '') && c.objetivoFim >= inicio ? c.objetivoFim : inicio;
+  const periodo = and(gte(C.dia, inicio), lte(C.dia, fim));
+  const [[{ km }], feed] = await Promise.all([
+    db().select({ km: kmSql }).from(C).where(periodo),
+    db().select({ nome: M.nome, numero: M.numero, foto: M.foto, km: C.km, carona: C.carona, hora: C.criadoEm })
+      .from(C).innerJoin(M, eq(M.id, C.membroId)).where(periodo).orderBy(desc(C.criadoEm)).limit(40),
+  ]);
+  const curto = (n: string) => { const p = n.trim().split(/\s+/); return p.length > 1 ? `${p[0]} ${p[p.length - 1][0]}.` : n; };
+  return {
+    ok: true, meta: Number(c.objetivoKm) || 300, titulo: c.objetivoTitulo || '', jornada: Number(c.jornadaKm) || 0,
+    inicio, fim, km: r1(km),
+    feed: feed.map(f => ({ nome: curto(f.nome), numero: f.numero, foto: urlFoto(f.foto), km: r1(f.km), carona: f.carona, hora: f.hora.toISOString() })),
+  };
 }

@@ -3,9 +3,10 @@ import { temBanco } from '@/db';
 import * as R from '@/lib/repo';
 
 /*
-  API do site (substitui o app da planilha, com o mesmo contrato):
-  GET  ?action=stats|membros|agenda|config
-  POST {action: 'cadastro' | 'checkin' | 'admin', ...}  (o painel manda {action:'admin', senha, op, ...})
+  API do site (mesmo contrato do antigo app da planilha):
+  GET  ?action=stats|membros|agenda|config            (públicos; membros só com nome, foto e função)
+  POST {action, ...}  cadastro, entrar, codigoSenha, novaSenha, sair, eu, checkin, meuCard, trocarSenha, membros
+       {action:'admin', senha, op, ...}                painel /admin e tela do objetivo
 */
 export const dynamic = 'force-dynamic';
 
@@ -21,7 +22,7 @@ export async function GET(req: Request) {
   const cache = 'public, s-maxage=60, stale-while-revalidate=300';
   try {
     if (a === 'stats') return json(await R.stats(), 200, cache);
-    if (a === 'membros') return json(await R.membros(false), 200, cache);
+    if (a === 'membros') return json(await R.membrosPublicos(false), 200, cache);
     if (a === 'agenda') return json(await R.agenda(), 200, cache);
     if (a === 'config') {
       const c = await R.config();
@@ -34,18 +35,35 @@ export async function GET(req: Request) {
   }
 }
 
+type Acao = (d: Record<string, unknown>) => Promise<Record<string, unknown>>;
+const ACOES: Record<string, { f: Acao; atualiza?: boolean }> = {
+  cadastro: { f: R.cadastro },
+  entrar: { f: R.entrar },
+  codigoSenha: { f: R.codigoSenha },
+  novaSenha: { f: R.novaSenha },
+  sair: { f: R.sair },
+  eu: { f: R.eu },
+  checkin: { f: R.checkin, atualiza: true },
+  meuCard: { f: R.meuCard, atualiza: true },
+  trocarSenha: { f: R.trocarSenha },
+  membros: { f: R.membrosLogado },
+};
+
 export async function POST(req: Request) {
   if (!temBanco) return json({ ok: false, semApi: true, erro: 'Banco não configurado.' }, 503);
   const texto = await req.text();
   if (texto.length > 4_000_000) return json({ ok: false, erro: 'Foto grande demais.' }, 413);
   let d: Record<string, unknown>;
   try { d = JSON.parse(texto); } catch { return json({ ok: false, erro: 'Pedido inválido.' }, 400); }
+  if (!d || typeof d !== 'object') return json({ ok: false, erro: 'Pedido inválido.' }, 400);
 
   try {
-    if (d.action === 'cadastro') return json(await R.cadastro(d));
-    if (d.action === 'checkin') { const r = await R.checkin(d); atualizaSite(); return json(r); }
     if (d.action === 'admin') return json(await admin(d));
-    return json({ ok: false, erro: 'ação desconhecida' }, 400);
+    const a = typeof d.action === 'string' && Object.hasOwn(ACOES, d.action) ? ACOES[d.action] : null;
+    if (!a) return json({ ok: false, erro: 'ação desconhecida' }, 400);
+    const r = await a.f(d);
+    if (a.atualiza && r.ok) atualizaSite();
+    return json(r);
   } catch (e) {
     if (e instanceof R.Erro) return json({ ok: false, erro: e.message });
     console.error('[api/rd] POST', d.action, d.op ?? '', e);
@@ -57,7 +75,8 @@ async function admin(d: Record<string, unknown>) {
   if (!(await R.senhaOk(d.senha))) return { ok: false, auth: false, erro: 'Senha incorreta.' };
   const op = d.op;
   if (op === 'login' || op === 'dados') return R.dadosAdmin();
-  if (op === 'salvarConfig') { await R.salvarConfig((d.valores || {}) as Record<string, unknown>); atualizaSite(); return R.dadosAdmin('Links salvos. O site já está atualizado.'); }
+  if (op === 'objetivo') return R.objetivo();
+  if (op === 'salvarConfig') { await R.salvarConfig((d.valores || {}) as Record<string, unknown>); atualizaSite(); return R.dadosAdmin('Salvo. O site já está atualizado.'); }
   if (op === 'salvarAgenda') { await R.salvarAgenda(d.itens); atualizaSite(); return R.dadosAdmin('Agenda salva. O site já está atualizado.'); }
   if (op === 'salvarMembro') {
     const m = (d.membro || {}) as Record<string, unknown>;

@@ -1,5 +1,5 @@
 {
-  "id": "2b049440-ab18-486f-88d0-e2a3e7e04970",
+  "id": "c5c050e4-17df-4aa8-bf7f-13964fe1c229",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -190,24 +190,32 @@
           "primaryKey": false,
           "notNull": true
         },
-        "instagram": {
-          "name": "instagram",
-          "type": "text",
+        "membro_id": {
+          "name": "membro_id",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true
-        },
-        "nome": {
-          "name": "nome",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "''"
         },
         "km": {
           "name": "km",
           "type": "double precision",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "default": 0
+        },
+        "tempo": {
+          "name": "tempo",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "carona": {
+          "name": "carona",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
         },
         "criado_em": {
           "name": "criado_em",
@@ -218,8 +226,8 @@
         }
       },
       "indexes": {
-        "checkins_dia_instagram": {
-          "name": "checkins_dia_instagram",
+        "checkins_dia_membro": {
+          "name": "checkins_dia_membro",
           "columns": [
             {
               "expression": "dia",
@@ -228,7 +236,7 @@
               "nulls": "last"
             },
             {
-              "expression": "instagram",
+              "expression": "membro_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -239,11 +247,26 @@
           "method": "btree",
           "with": {}
         },
-        "checkins_instagram": {
-          "name": "checkins_instagram",
+        "checkins_membro": {
+          "name": "checkins_membro",
           "columns": [
             {
-              "expression": "instagram",
+              "expression": "membro_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "checkins_dia": {
+          "name": "checkins_dia",
+          "columns": [
+            {
+              "expression": "dia",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -255,7 +278,21 @@
           "with": {}
         }
       },
-      "foreignKeys": {},
+      "foreignKeys": {
+        "checkins_membro_id_membros_id_fk": {
+          "name": "checkins_membro_id_membros_id_fk",
+          "tableFrom": "checkins",
+          "tableTo": "membros",
+          "columnsFrom": [
+            "membro_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
@@ -323,6 +360,39 @@
           "notNull": true,
           "default": "''"
         },
+        "senha_hash": {
+          "name": "senha_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "codigo_hash": {
+          "name": "codigo_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "codigo_expira": {
+          "name": "codigo_expira",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "codigo_tentativas": {
+          "name": "codigo_tentativas",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "codigo_enviado_em": {
+          "name": "codigo_enviado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
         "foto": {
           "name": "foto",
           "type": "text",
@@ -380,7 +450,24 @@
           "default": "now()"
         }
       },
-      "indexes": {},
+      "indexes": {
+        "membros_email": {
+          "name": "membros_email",
+          "columns": [
+            {
+              "expression": "email",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"membros\".\"email\" <> ''",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
@@ -396,6 +483,89 @@
           "nullsNotDistinct": false,
           "columns": [
             "instagram"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.sessoes": {
+      "name": "sessoes",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "token_hash": {
+          "name": "token_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "membro_id": {
+          "name": "membro_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "usado_em": {
+          "name": "usado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "sessoes_membro": {
+          "name": "sessoes_membro",
+          "columns": [
+            {
+              "expression": "membro_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "sessoes_membro_id_membros_id_fk": {
+          "name": "sessoes_membro_id_membros_id_fk",
+          "tableFrom": "sessoes",
+          "tableTo": "membros",
+          "columnsFrom": [
+            "membro_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "sessoes_token_hash_unique": {
+          "name": "sessoes_token_hash_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "token_hash"
           ]
         }
       },

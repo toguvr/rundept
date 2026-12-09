@@ -132,7 +132,7 @@ export default function HeroSlider({ links }: { links: Links }) {
               <li><a href="#membros">Membros</a></li>
             </ul>
           </nav>
-          <a className="cta" href="#membros">Entrar no crew <i aria-hidden="true">↗</i></a>
+          <div className="acts"><a className="cta reg" href="/cadastro/">Fazer cadastro</a><a className="cta in" href="/area/"><span className="lbl-out">Entrar</span><span className="lbl-in">Minha área</span> <i aria-hidden="true">↗</i></a></div>
         </div>
 
         <div className="mq" aria-hidden="true">

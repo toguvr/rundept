@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
+import { SITE } from '@/config/site';
 import { fmt } from '@/lib/crew-client';
 import type { Membro } from '@/lib/types';
 
@@ -17,15 +18,48 @@ function Foto({ m }: { m: Membro }) {
   return <img src={sm || url} srcSet={sm ? `${sm} 416w, ${url} 800w` : undefined} sizes={sm ? '(min-width:700px) 240px, 48vw' : undefined} alt={m.nome} width={416} height={520} loading="lazy" />;
 }
 
-/* Grade de membros: vem renderizada do servidor; aqui só entram a busca e o destaque do "meu card" (#n24). */
-export default function MembersGrid({ membros, intro }: { membros: Membro[]; intro: React.ReactNode }) {
+type Estado = 'carregando' | 'fora' | 'dentro';
+
+function sessao(): { token?: string } {
+  try { return JSON.parse(localStorage.getItem('rd-sessao') || 'null') || {}; } catch { return {}; }
+}
+
+/* Conhecer membros: só para quem está logado. A lista vem de POST /api/rd {action:'membros', token}. */
+export default function MembersGrid() {
+  const [estado, setEstado] = useState<Estado>('carregando');
+  const [membros, setMembros] = useState<Membro[]>([]);
+  const [erro, setErro] = useState('');
   const [q, setQ] = useState('');
   const [mine, setMine] = useState('');
+  const [hash, setHash] = useState('');
 
   useEffect(() => {
+    setHash(location.hash);
+    const token = sessao().token;
+    if (!token || !SITE.api) { setEstado('fora'); return; }
+    setEstado('dentro');
+    fetch(SITE.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'membros', token }) })
+      .then(r => r.json())
+      .then(d => {
+        if (d && d.sair) {
+          try { localStorage.removeItem('rd-sessao'); } catch { /* ignora */ }
+          document.documentElement.classList.remove('logado');
+          setEstado('fora');
+          return;
+        }
+        if (!d || d.ok === false) { setErro((d && d.erro) || 'Não deu para carregar os membros agora.'); return; }
+        const lista: Membro[] = Array.isArray(d) ? d : Array.isArray(d.membros) ? d.membros : [];
+        setMembros(lista.slice().sort((a, b) => (Number(a.numero ?? 9999)) - (Number(b.numero ?? 9999))));
+      })
+      .catch(() => setErro('Não deu para carregar os membros agora.'));
+  }, []);
+
+  useEffect(() => {
+    if (estado !== 'dentro' || !membros.length) return;
     const pick = () => {
+      setHash(location.hash);
       let code = (location.hash.match(/^#n(\d{1,4})$/) || [])[1] || '';
-      if (!code) { try { code = JSON.parse(localStorage.getItem('rd-membro') || '{}').codigo || ''; } catch { /* ignora */ } }
+      if (!code) { try { code = String(JSON.parse(localStorage.getItem('rd-sessao') || '{}').codigo || ''); } catch { /* ignora */ } }
       if (!code) return;
       setMine(cod(code));
       if (location.hash) requestAnimationFrame(() => document.getElementById('n' + cod(code))?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
@@ -33,36 +67,55 @@ export default function MembersGrid({ membros, intro }: { membros: Membro[]; int
     pick();
     addEventListener('hashchange', pick);
     return () => removeEventListener('hashchange', pick);
-  }, []);
+  }, [estado, membros]);
 
   const list = useMemo(() => {
     const t = q.trim().toLowerCase();
     if (!t) return membros;
     const tn0 = t.replace(/^n[ºo°]?\s*/, ''); const tn = /^\d+$/.test(tn0) ? String(Number(tn0)) : '';
-    return membros.filter(m => String(m.nome).toLowerCase().includes(t) || String(m.instagram).toLowerCase().includes(t) || (tn !== '' && String(m.numero) === tn));
+    return membros.filter(m => String(m.nome).toLowerCase().includes(t) || String(m.instagram || '').toLowerCase().includes(t) || (tn !== '' && String(m.numero) === tn));
   }, [q, membros]);
+
+  if (estado === 'carregando') return <p className="empty">Carregando…</p>;
+
+  if (estado === 'fora') return (
+    <>
+      <div className="mgate">
+        <p className="k">Conhecer membros</p>
+        <h1 className="ttl">Só pra quem é do <span className="nw">crew<i className="dot" /></span></h1>
+        <p className="lead2">Entra na sua área para conhecer todo mundo que corre com a gente. Ainda não tem cadastro? Leva um minuto.</p>
+        <div className="gbtn"><a className="go" href={'/area/?volta=membros' + hash}>Entrar <i aria-hidden="true">→</i></a><a className="pill" href="/cadastro/">Fazer cadastro</a></div>
+        <ul className="gfake" aria-hidden="true"><li /><li /><li /><li /></ul>
+      </div>
+      <div className="join"><p>Quer aparecer aqui<i className="dot" style={{ background: 'var(--paper)' }} /></p><span style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}><a className="go" href="/cadastro/">Fazer cadastro <i aria-hidden="true">→</i></a><a className="pill" href="/area/">Entrar</a></span></div>
+    </>
+  );
 
   return (
     <>
       <div className="mtop">
-        {intro}
+        <div>
+          <p className="k">Membros</p>
+          <h1 className="ttl">Quem corre com a <span className="nw">gente<i className="dot" /></span></h1>
+          <p className="lead2">{membros.length ? `${membros.length} ${membros.length === 1 ? 'corredor' : 'corredores'}` : '—'} no crew. Cada um no seu ritmo, todo mundo junto.</p>
+        </div>
         <label className="field search">Buscar<input type="search" placeholder="Nome, @instagram ou Nº" autoComplete="off" value={q} onChange={e => setQ(e.target.value)} /></label>
       </div>
       <ul className="grid" aria-live="polite">
-        {!list.length && <li className="empty">{membros.length ? 'Ninguém encontrado com esse nome ou número.' : 'Os membros aparecem aqui em breve.'}</li>}
+        {erro && <li className="empty">{erro}</li>}
+        {!erro && !list.length && <li className="empty">{membros.length ? 'Ninguém encontrado com esse nome ou número.' : 'Carregando…'}</li>}
         {list.map((m, i) => {
           const nn = temNum(m) ? cod(m.numero) : '';
           const ig = String(m.instagram || '').replace(/^@/, '');
           return (
-            <li key={nn || i} id={nn ? 'n' + nn : undefined} className={`mcard${m.destaque ? ' pro' : ''}${nn && nn === mine ? ' me' : ''}`}>
+            <li key={nn || i} id={nn ? 'n' + nn : undefined} className={`mcard${nn && nn === mine ? ' me' : ''}`}>
               <div className="mph">{nn && <span className="mnum">Nº {nn}</span>}<Foto m={m} /></div>
               <div className="minfo">
                 <b>{m.nome}</b>
                 {ig && <a href={`https://www.instagram.com/${ig}/`} target="_blank" rel="noopener">@{ig}</a>}
                 {m.funcao && <span className="fn">{m.funcao}</span>}
-                {m.destaque && <span className="hl">{m.destaque}</span>}
-                {m.desde && !m.destaque && <small>No crew desde {m.desde}</small>}
-                <span className="mkm"><b>{fmt(Number(m.km) || 0)}</b> km com o crew</span>
+                {m.desde && <small>No crew desde {m.desde}</small>}
+                <span className="mkm"><b>{fmt(Number(m.km) || 0)}</b> km pela tenda</span>
               </div>
             </li>
           );

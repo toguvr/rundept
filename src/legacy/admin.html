@@ -185,8 +185,7 @@ button.kpi{font:inherit;color:inherit;text-align:left;cursor:pointer}
     <button class="btn fill wide" type="submit">Entrar</button>
     <p class="mut" id="loginMsg" role="status"></p>
     <div class="demo-note" id="demoNote" hidden>
-      <p><b style="color:var(--paper)">O banco ainda não está ligado.</b> Quando o banco e a senha (ADMIN_SENHA) estiverem configurados na Vercel, o painel salva de verdade. Por enquanto dá para ver como funciona.</p>
-      <button class="btn sm" type="button" id="btnDemo">Ver demonstração</button>
+      <p><b style="color:var(--paper)">O banco ainda não está ligado.</b> Quando o banco e a senha (<code>ADMIN_SENHA</code>) estiverem configurados na Vercel, o painel salva de verdade.</p>
     </div>
   </form>
 </section>
@@ -203,6 +202,7 @@ button.kpi{font:inherit;color:inherit;text-align:left;cursor:pointer}
       <button role="tab" type="button" data-tab="links" aria-selected="false">Links</button>
       <button role="tab" type="button" data-tab="agenda" aria-selected="false">Agenda</button>
       <button role="tab" type="button" data-tab="membros" aria-selected="false">Membros <span class="cnt" id="cntRev" hidden></span></button>
+      <button role="tab" type="button" data-tab="objetivo" aria-selected="false">Objetivo</button>
     </nav>
   </header>
 
@@ -213,7 +213,8 @@ button.kpi{font:inherit;color:inherit;text-align:left;cursor:pointer}
     <div class="quick">
       <button class="qa" type="button" data-go="links" data-focus="c-fotos"><span>Trocar o link das fotos<small>Foco Radical do evento de hoje</small></span><span aria-hidden="true">→</span></button>
       <button class="qa" type="button" data-go="agenda" data-add="1"><span>Adicionar uma data<small>Tenda, sessão do mês ou prova</small></span><span aria-hidden="true">→</span></button>
-      <button class="qa" type="button" data-go="membros" data-new="1"><span>Adicionar membro<small>Com foto, função e destaque</small></span><span aria-hidden="true">→</span></button>
+      <button class="qa" type="button" data-go="objetivo"><span>Tela do objetivo<small>O jogo do crew, em tempo real</small></span><span aria-hidden="true">→</span></button>
+      <button class="qa" type="button" data-go="membros" data-new="1"><span>Adicionar membro<small>Com foto, Instagram e função</small></span><span aria-hidden="true">→</span></button>
     </div>
   </section>
 
@@ -269,6 +270,29 @@ button.kpi{font:inherit;color:inherit;text-align:left;cursor:pointer}
     <ul class="mlist" id="mlist"></ul>
   </section>
 
+  <!-- OBJETIVO -->
+  <section class="pane" id="p-objetivo" role="tabpanel" hidden>
+    <div class="pane-h">
+      <div><h2 class="h1">Objetivo<i class="dot"></i></h2><p>A tela do copo que enche com os km do crew, em tempo real, para deixar aberta numa TV ou tablet na tenda. Só quem tem a senha do painel abre.</p></div>
+      <a class="btn sm fill" id="abrirTela" href="../objetivo/" target="_blank" rel="noopener">Abrir a tela ↗</a>
+    </div>
+    <form class="stack" id="fObj">
+      <div class="box hl">
+        <h3>Meta</h3>
+        <div class="row2">
+          <label class="f"><span>Meta em km</span><input name="objetivoKm" type="number" min="10" step="10" inputmode="numeric" placeholder="300"><small>Linha de chegada da semana no jogo. O que passar disso vira extra pra próxima semana.</small></label>
+          <label class="f"><span>Nome do objetivo</span><input name="objetivoTitulo" placeholder="Ex.: Fim de semana · 13 e 14.12"></label>
+        </div>
+        <div class="row2">
+          <label class="f"><span>Começa em</span><input name="objetivoInicio" type="date"><small>Vazio = conta só os check-outs de hoje.</small></label>
+          <label class="f"><span>Termina em</span><input name="objetivoFim" type="date"><small>Vazio = mesmo dia do começo.</small></label>
+        </div>
+        <label class="f"><span>Jornada: km onde a semana começa</span><input name="jornadaKm" type="number" min="0" max="1000" step="0.1" inputmode="decimal" placeholder="0"><small>A dupla corre do Barreira Cravo até o sul da Bahia (1.000 km). Na semana seguinte, coloque aqui o total já percorrido (com o extra) pra ela largar de onde parou.</small></label>
+      </div>
+      <p class="mut" style="font-size:12px;margin:0">Cada check-out da área do membro aparece na tela em poucos segundos: foto, nome e "ajudou na corrida com X km". Quem só foi pra tenda aparece como "tá de carona".</p>
+    </form>
+  </section>
+
   <div class="savebar" id="saveBar" hidden><div class="in"><span class="st" id="saveSt">Tudo salvo</span><button class="btn fill" type="button" id="btnSalvar">Salvar</button></div></div>
 </div>
 
@@ -292,8 +316,8 @@ button.kpi{font:inherit;color:inherit;text-align:left;cursor:pointer}
     </div>
     <label class="f"><span>Nome</span><input name="nome" required autocomplete="off"></label>
     <label class="f"><span>Instagram</span><input name="instagram" autocapitalize="off" autocomplete="off" placeholder="@perfil"></label>
+    <label class="f"><span>E-mail (login da área do membro)</span><input name="email" type="email" inputmode="email" autocapitalize="off" autocomplete="off" placeholder="email@exemplo.com"><small id="mAcesso"></small></label>
     <label class="f"><span>Função / sua corrida</span><input name="funcao" maxlength="40" placeholder="Ex.: Atleta endurance, Fotógrafo do time"></label>
-    <label class="f"><span>Destaque</span><input name="destaque" maxlength="60" placeholder="Ex.: 42 km · 2:59:09"></label>
     <div class="sw"><div><b>Aparece no site</b><small>Desligado, o card fica só aqui no painel.</small></div><label class="tg"><input type="checkbox" name="mostrar" aria-label="Aparece no site"><span></span></label></div>
     <p class="mut" id="mKm" style="margin:0;font-size:12px"></p>
     <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap">
@@ -320,6 +344,7 @@ const fmtKm = n => (Number(n) || 0).toLocaleString('pt-BR', { maximumFractionDig
 const DIAS = ['DOM','SEG','TER','QUA','QUI','SEX','SÁB'];
 const TIPOS = { tenda: 'Tenda', sessao: 'Sessão do mês', prova: 'Prova', evento: 'Evento' };
 const LINKS = ['fotos','fotosEvento','whatsappGrupo','loja','doacao','instagram'];
+const OBJ = ['objetivoKm','objetivoTitulo','objetivoInicio','objetivoFim','jornadaKm'];
 
 let DEMO = false, senha = '', D = null, sujo = false, aba = 'resumo';
 
@@ -337,7 +362,7 @@ async function demo(op, d) {
     const j = async u => { try { return await (await fetch(u, { cache: 'no-store' })).json(); } catch (e) { return null; } };
     const [ms, ag, st] = await Promise.all([j('../assets/data/membros.json'), j('../assets/data/agenda.json'), j('../assets/data/stats.json')]);
     MEM = {
-      config: Object.assign({ diasCheckout: '2026-12-12, 2026-12-19' }, Object.fromEntries(LINKS.map(k => [k, C[k] || '']))),
+      config: Object.assign({ diasCheckout: '2026-12-12, 2026-12-19', objetivoKm: '300', objetivoTitulo: 'Fim de semana na tenda', objetivoInicio: '', objetivoFim: '', jornadaKm: '0' }, Object.fromEntries(LINKS.map(k => [k, C[k] || '']))),
       agenda: (ag || []).map(r => ({ data: r.data, hora: r.hora || '', titulo: r.titulo || '', local: r.local || '', tipo: r.tipo || 'evento', link: r.link || '', botao: r.botao || '', obs: r.obs || '' })),
       membros: (ms || []).filter(m => m.nome && m.nome !== 'Nome do membro').map(m => Object.assign({ mostrar: 'sim', revisar: '' }, m)),
       stats: st || { km: 0, checkins: 0, corredores: 0 }
@@ -354,7 +379,7 @@ async function demo(op, d) {
     const m = d.membro, num = Number(m.numero), novo = m.numeroOriginal === '' || m.numeroOriginal == null, orig = novo ? null : Number(m.numeroOriginal);
     const outro = MEM.membros.find(x => x.numero === num && x.numero !== orig);
     if (outro) return { ok: false, erro: 'O Nº ' + cod(num) + ' já é de ' + outro.nome + '.' };
-    const v = { numero: num, nome: m.nome, instagram: normIg(m.instagram), foto: m.fotoNova || m.foto || '', funcao: m.funcao, destaque: m.destaque, desde: m.desde || '2026', mostrar: m.mostrar, revisar: m.revisar, km: (MEM.membros.find(x => x.numero === orig) || {}).km || 0 };
+    const v = { numero: num, nome: m.nome, instagram: normIg(m.instagram), email: String(m.email || '').trim().toLowerCase(), temSenha: (MEM.membros.find(x => x.numero === orig) || {}).temSenha || false, foto: m.fotoNova || m.foto || '', funcao: m.funcao, destaque: m.destaque, desde: m.desde || '2026', mostrar: m.mostrar, revisar: m.revisar, km: (MEM.membros.find(x => x.numero === orig) || {}).km || 0 };
     const i = MEM.membros.findIndex(x => x.numero === orig);
     if (i >= 0) MEM.membros[i] = v; else MEM.membros.push(v);
     return out('Membro Nº ' + cod(num) + ' salvo (demonstração).');
@@ -382,19 +407,23 @@ async function chama(op, extra, msgBusy) {
 if (!C.api) $('demoNote').hidden = false;
 $('fLogin').addEventListener('submit', async e => {
   e.preventDefault();
-  if (!C.api) { $('loginMsg').textContent = 'O banco ainda não está ligado. Use a demonstração abaixo.'; return; }
+  if (!C.api) {
+    if (window.RD_PREVIA && RD_PREVIA.confereSenha($('senha').value)) { RD_PREVIA.setModo('admin'); DEMO = true; const r = await chama('login', null, 'Abrindo…'); if (r) abrir(); return; }
+    $('loginMsg').textContent = 'Senha incorreta.'; return;
+  }
   senha = $('senha').value; $('loginMsg').textContent = 'Entrando…';
   const r = await chama('login', null, 'Entrando…');
   if (r) { try { sessionStorage.setItem('rd-adm', senha); } catch (err) {} abrir(); } else if ($('loginMsg').textContent === 'Entrando…') $('loginMsg').textContent = '';
 });
-$('btnDemo').addEventListener('click', async () => { DEMO = true; const r = await chama('login', null, 'Abrindo…'); if (r) abrir(); });
+// prévia: quem está no modo Admin da barra de prévia entra direto
+if (!C.api && window.RD_PREVIA && RD_PREVIA.modo() === 'admin') { (async () => { DEMO = true; const r = await chama('login', null, 'Abrindo…'); if (r) abrir(); })(); }
 function sair() { senha = ''; DEMO = false; MEM = null; try { sessionStorage.removeItem('rd-adm'); } catch (e) {} $('vApp').hidden = true; $('vLogin').hidden = false; $('saveBar').hidden = true; }
 $('btnSair').addEventListener('click', () => { if (sujo && !confirm('Tem alteração sem salvar. Sair mesmo assim?')) return; sujo = false; sair(); });
 (async () => { try { const s = sessionStorage.getItem('rd-adm'); if (s && C.api) { senha = s; const r = await chama('login', null, 'Entrando…'); if (r) abrir(); } } catch (e) {} })();
 
 function abrir() {
   $('vLogin').hidden = true; $('vApp').hidden = false;
-  $('modo').textContent = DEMO ? 'Demonstração' : 'Banco ligado'; $('modo').className = 'badge ' + (DEMO ? 'demo' : 'on');
+  $('modo').textContent = DEMO ? 'Prévia' : 'Banco ligado'; $('modo').className = 'badge ' + (DEMO ? 'demo' : 'on');
   render(); ir('resumo');
 }
 
@@ -404,8 +433,8 @@ function ir(t) {
   if (t !== aba) { sujo = false; render(); }
   aba = t;
   document.querySelectorAll('.tabs [data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
-  ['resumo','links','agenda','membros'].forEach(k => $('p-' + k).hidden = k !== t);
-  $('saveBar').hidden = !(t === 'links' || t === 'agenda');
+  ['resumo','links','agenda','membros','objetivo'].forEach(k => $('p-' + k).hidden = k !== t);
+  $('saveBar').hidden = !(t === 'links' || t === 'agenda' || t === 'objetivo');
   marca(false); scrollTo({ top: 0 });
   return true;
 }
@@ -419,7 +448,11 @@ document.querySelectorAll('.qa[data-go]').forEach(b => b.addEventListener('click
 function marca(d) { sujo = d; $('saveSt').textContent = d ? 'Alteração não salva' : 'Tudo salvo'; $('saveSt').className = 'st' + (d ? ' dirty' : ''); }
 addEventListener('beforeunload', e => { if (sujo) { e.preventDefault(); e.returnValue = ''; } });
 
-function render() { if (!D) return; rResumo(); rLinks(); rAgenda(); rMembros(); }
+function render() { if (!D) return; rResumo(); rLinks(); rAgenda(); rMembros(); rObj(); }
+function rObj() { const f = $('fObj'); OBJ.forEach(k => f[k].value = D.config[k] || ''); }
+$('fObj').addEventListener('input', () => marca(true));
+// a tela do objetivo abre já logada neste navegador
+$('abrirTela').addEventListener('click', () => { try { localStorage.setItem('rd-tela', JSON.stringify({ senha: DEMO ? '' : senha, previa: DEMO })); } catch (e) {} });
 
 /* ---------- resumo ---------- */
 function rResumo() {
@@ -504,6 +537,11 @@ $('btnSalvar').addEventListener('click', async () => {
     for (const k of LINKS) { const x = f[k].value.trim(); if (x && f[k].type === 'url' && !/^https?:\/\//.test(x)) { toast('O link precisa começar com https://', true); f[k].focus(); return; } v[k] = x; }
     v.diasCheckout = dias.join(', ');
     if (await chama('salvarConfig', { valores: v })) { marca(false); render(); }
+  } else if (aba === 'objetivo') {
+    const f = $('fObj'), v = {}; OBJ.forEach(k => v[k] = f[k].value.trim());
+    if (!(Number(v.objetivoKm) > 0)) { toast('Coloca a meta em km.', true); f.objetivoKm.focus(); return; }
+    if (v.objetivoFim && v.objetivoInicio && v.objetivoFim < v.objetivoInicio) { toast('O fim não pode ser antes do começo.', true); return; }
+    if (await chama('salvarConfig', { valores: v })) { marca(false); render(); }
   } else if (aba === 'agenda') {
     const falta = AG.findIndex(a => !a.data || !a.titulo);
     if (falta >= 0) { toast('Toda data precisa de dia e título.', true); desenhaAgenda(falta); return; }
@@ -530,7 +568,7 @@ function rMembros() {
   $('mlist').innerHTML = ls.length ? ls.map(m => {
     const st = m.revisar === 'sim' ? '<span class="st-p rev">Revisar</span>' : m.mostrar === 'sim' ? '<span class="st-p on">No site</span>' : '<span class="st-p off">Escondido</span>';
     const f = fotoSrc(m.foto);
-    return `<li><button class="mi${m.revisar === 'sim' ? ' rev' : ''}" type="button" data-n="${m.numero}"><span class="ph">${f ? `<img src="${esc(f)}" alt="" loading="lazy">` : esc(ini(m.nome))}</span><span><span class="nm"><i>${cod(m.numero)}</i>${esc(m.nome)}</span><span class="sb">${esc([m.instagram, m.funcao].filter(Boolean).join(' · ') || 'Sem Instagram')}</span><span class="sb">${fmtKm(m.km)} km com o crew</span></span>${st}</button></li>`;
+    return `<li><button class="mi${m.revisar === 'sim' ? ' rev' : ''}" type="button" data-n="${m.numero}"><span class="ph">${f ? `<img src="${esc(f)}" alt="" loading="lazy">` : esc(ini(m.nome))}</span><span><span class="nm"><i>${cod(m.numero)}</i>${esc(m.nome)}</span><span class="sb">${esc([m.instagram, m.funcao].filter(Boolean).join(' · ') || 'Sem Instagram')}</span><span class="sb">${fmtKm(m.km)} km com o crew · ${m.temSenha ? 'entra na área' : m.email ? 'sem senha ainda' : 'sem e-mail'}</span></span>${st}</button></li>`;
   }).join('') : '<li class="empty">Ninguém com esse filtro.</li>';
   $('mlist').querySelectorAll('.mi').forEach(b => b.addEventListener('click', () => editar(D.membros.find(m => String(m.numero) === b.dataset.n))));
 }
@@ -551,11 +589,12 @@ let ED = null, fotoNova = '';
 function editar(m) {
   const novo = !m;
   const prox = D.membros.reduce((mx, x) => Math.max(mx, x.numero ?? -1), -1) + 1;
-  ED = m ? Object.assign({}, m) : { numero: prox, nome: '', instagram: '', foto: '', funcao: '', destaque: '', desde: String(new Date().getFullYear()), mostrar: 'sim', revisar: '', km: 0 };
+  ED = m ? Object.assign({}, m) : { numero: prox, nome: '', instagram: '', email: '', foto: '', funcao: '', destaque: '', desde: String(new Date().getFullYear()), mostrar: 'sim', revisar: '', km: 0 };
   ED.numeroOriginal = novo ? '' : m.numero; fotoNova = '';
   const f = $('fM');
   $('mTitle').textContent = novo ? 'Novo membro' : 'Nº ' + cod(ED.numero);
-  ['numero','nome','instagram','funcao','destaque','desde'].forEach(k => f[k].value = ED[k] ?? '');
+  ['numero','nome','instagram','email','funcao','desde'].forEach(k => f[k].value = ED[k] ?? '');
+  $('mAcesso').textContent = novo ? 'Com o e-mail, a pessoa cria a senha em rundept.com.br/area › Primeiro acesso.' : ED.temSenha ? 'Já criou a senha e entra na área do membro.' : ED.email ? 'Ainda não criou a senha: em rundept.com.br/area › Primeiro acesso.' : 'Sem e-mail, a pessoa não consegue entrar na área do membro.';
   f.mostrar.checked = ED.mostrar === 'sim';
   $('revBox').hidden = ED.revisar !== 'sim';
   $('btnRemover').hidden = novo;
@@ -590,7 +629,7 @@ async function salvaMembro(extra) {
   const f = $('fM');
   if (!f.nome.value.trim()) { toast('Coloca o nome.', true); f.nome.focus(); return; }
   if (f.numero.value === '' || Number(f.numero.value) < 0) { toast('Coloca o número do membro.', true); f.numero.focus(); return; }
-  const membro = Object.assign({ numero: Number(f.numero.value), numeroOriginal: ED.numeroOriginal, nome: f.nome.value.trim(), instagram: f.instagram.value.trim(), funcao: f.funcao.value.trim(), destaque: f.destaque.value.trim(), desde: f.desde.value.trim(),
+  const membro = Object.assign({ numero: Number(f.numero.value), numeroOriginal: ED.numeroOriginal, nome: f.nome.value.trim(), instagram: f.instagram.value.trim(), email: f.email.value.trim(), funcao: f.funcao.value.trim(), desde: f.desde.value.trim(),
     foto: ED.foto || '', fotoNova: fotoNova, mostrar: f.mostrar.checked ? 'sim' : 'não', revisar: ED.revisar || '' }, extra || {});
   if (await chama('salvarMembro', { membro }, fotoNova ? 'Enviando a foto…' : 'Salvando…')) { fechar(); rResumo(); rMembros(); }
 }

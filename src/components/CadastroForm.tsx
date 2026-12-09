@@ -1,15 +1,17 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { send, normIg } from '@/lib/crew-client';
+import { send, normIg, type SendResult } from '@/lib/crew-client';
 
 const ini = (n: string) => String(n || '').trim().split(/\s+/).slice(0, 2).map(p => p[0] || '').join('').toUpperCase() || 'RD';
 
-type Done = { kick: string; titulo: string | null; numero: string; texto: string; codigo: string; grupo: string };
+type Done = { titulo: string | null; numero: string; texto: string; codigo: string; grupo: string };
 
-/* Monte seu card: novos e quem já está no grupo. Prévia ao vivo do card, foto recortada em 4:5 no próprio celular. */
+/* Fazer cadastro: cria a conta (e-mail + senha), o número e o card. Prévia ao vivo do card, foto recortada em 4:5 no próprio celular. */
 export default function CadastroForm({ whatsapp }: { whatsapp: string }) {
   const form = useRef<HTMLFormElement>(null);
-  const [v, setV] = useState({ nome: '', instagram: '', funcao: '', destaque: '' });
+  const [v, setV] = useState({ nome: '', instagram: '', funcao: '' });
+  const [verPw, setVerPw] = useState(false);
+  const [ja, setJa] = useState('');
   const [num, setNum] = useState('Nº ??');
   const [foto, setFoto] = useState('');
   const [errs, setErrs] = useState<Record<string, boolean>>({});
@@ -20,7 +22,7 @@ export default function CadastroForm({ whatsapp }: { whatsapp: string }) {
   const doneRef = useRef<HTMLDivElement>(null);
 
   const el = (n: string) => form.current!.elements.namedItem(n) as HTMLInputElement;
-  const sync = () => setV({ nome: el('nome').value, instagram: el('instagram').value, funcao: el('funcao').value, destaque: el('destaque').value });
+  const sync = () => setV({ nome: el('nome').value, instagram: el('instagram').value, funcao: el('funcao').value });
 
   // quem já tem cadastro neste aparelho chega com os campos preenchidos
   useEffect(() => {
@@ -52,33 +54,38 @@ export default function CadastroForm({ whatsapp }: { whatsapp: string }) {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     const nome = el('nome').value.trim(), email = el('email').value.trim(), igRaw = el('instagram').value.trim();
-    const bad = { nome: !nome, email: !/^\S+@\S+\.\S+$/.test(email), instagram: !igRaw };
-    setErrs(bad);
+    const senha = el('senha').value;
+    const bad = { nome: !nome, email: !/^\S+@\S+\.\S+$/.test(email), instagram: !igRaw, senha: !senha };
+    setErrs(bad); setJa('');
     const first = (Object.keys(bad) as (keyof typeof bad)[]).find(k => bad[k]);
-    if (first) { el(first).focus(); setMsg('Preenche nome, e-mail e Instagram.'); return; }
+    if (first) { el(first).focus(); setMsg('Preenche nome, e-mail, Instagram e senha.'); return; }
+    if (senha.length < 6) { el('senha').focus(); setErrs({ senha: true }); setMsg('A senha precisa ter pelo menos 6 caracteres.'); return; }
     const ig = normIg(igRaw);
     const grupo = (form.current!.elements.namedItem('grupo') as RadioNodeList).value;
-    const funcao = el('funcao').value.trim(), destaque = el('destaque').value.trim();
+    const funcao = el('funcao').value.trim();
     setBusy(true); setMsg('');
     const r = await Promise.race([
-      send({ action: 'cadastro', nome, email, instagram: ig, grupo, funcao, destaque, foto, mostrar: el('mostrar').checked ? 'sim' : 'não' }),
-      new Promise<{ semResposta: true }>(res => setTimeout(() => res({ semResposta: true }), 25000)),
+      send({ action: 'cadastro', nome, email, senha, instagram: ig, grupo, funcao, foto, mostrar: el('mostrar').checked ? 'sim' : 'não' }),
+      new Promise<SendResult>(res => setTimeout(() => res({ semResposta: true }), 25000)),
     ]);
     setBusy(false);
-    if ('ok' in r && r.ok === false && !('semApi' in r && r.semApi)) { setMsg(('erro' in r && r.erro) || 'Não deu pra salvar agora. Tenta de novo.'); return; }
+    if (r.ok === false && !r.semApi) { setMsg(r.erro || 'Não deu pra salvar agora. Tenta de novo.'); setJa(r.ja || ''); return; }
+    // já entra logado neste aparelho (mesma chave da área do membro)
+    if (r.token) {
+      try { localStorage.setItem('rd-sessao', JSON.stringify({ token: r.token, nome, codigo: r.codigo })); document.documentElement.classList.add('logado'); } catch { /* ignora */ }
+    }
     let codigo = '', numero = 'Nº —', titulo: string | null = null;
     if ('numero' in r && r.numero != null) { codigo = String(r.numero).padStart(2, '0'); numero = 'Nº ' + codigo; }
     else if ('semApi' in r && r.semApi) numero = 'Nº 00';
-    else titulo = 'Card enviado';
+    else titulo = 'Cadastro enviado';
     if (codigo) setNum('Nº ' + codigo);
-    const novo = !('novo' in r && r.novo === false);
     const texto = ('semApi' in r && r.semApi)
       ? 'Prévia: o número de verdade sai quando o banco estiver ligado.'
-      : (novo ? 'Guarda esse número: é por ele que você se acha na página de membros. ' : 'Você já estava no crew e manteve seu número. ')
-        + (foto || funcao || destaque ? 'Sua foto e seus dados aparecem no card depois de uma conferida rápida.' : 'Quando quiser, volta aqui pra colocar sua foto.');
+      : 'Guarda esse número: é por ele que você se acha em Conhecer membros. Você já está logado: na sua área faz o check-out dos treinos e soma seus km. '
+        + (foto || funcao ? 'Seu card aparece depois de uma conferida rápida do time.' : 'Quando quiser, coloca sua foto pela sua área.');
     try { localStorage.setItem('rd-membro', JSON.stringify({ nome, ig, codigo })); } catch { /* ignora */ }
     setIntro(`Oi, crew! Sou ${nome.split(' ')[0]} (${ig})${codigo ? ', membro Nº ' + codigo : ''}. Corro há [tempo] e cheguei pela [indicação, Instagram, tenda...]. Bora correr junto!`);
-    setDone({ kick: novo ? 'Card criado' : 'Card atualizado', titulo, numero, texto, codigo, grupo });
+    setDone({ titulo, numero, texto, codigo, grupo });
     requestAnimationFrame(() => doneRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
   }
 
@@ -92,9 +99,9 @@ export default function CadastroForm({ whatsapp }: { whatsapp: string }) {
   return (
     <>
       <div className="prev">
-        <p className="k">Membros</p>
-        <h1 className="ttl">Monte seu <span className="nw">card<i className="dot" /></span></h1>
-        <p className="lead2">Já está no grupo ou acabou de chegar, todo mundo tem número e card na página de membros. Os km do seu check-out somam aqui.</p>
+        <p className="k">Fazer cadastro</p>
+        <h1 className="ttl">Entra pro <span className="nw">crew<i className="dot" /></span></h1>
+        <p className="lead2">Já está no grupo ou acabou de chegar: você ganha seu número, seu card em Conhecer membros e a área do membro, onde faz o check-out dos treinos e soma seus km.</p>
         <div className="mcard" aria-label="Prévia do seu card">
           <div className="mph">
             <span className="num">{num}</span>
@@ -107,11 +114,10 @@ export default function CadastroForm({ whatsapp }: { whatsapp: string }) {
             <b>{v.nome.trim() || 'Seu nome'}</b>
             <span className="ig">{igPv}</span>
             {v.funcao.trim() && <span className="fn">{v.funcao.trim()}</span>}
-            {v.destaque.trim() && <span className="hl">{v.destaque.trim()}</span>}
-            <span className="mkm"><b>0</b> km com o crew</span>
+            <span className="mkm"><b>0</b> km pela tenda</span>
           </div>
         </div>
-        <small>Prévia: é assim que seu card aparece em rundept.com.br/membros.</small>
+        <small>Prévia: é assim que seu card aparece em Conhecer membros.</small>
       </div>
 
       <div>
@@ -124,8 +130,9 @@ export default function CadastroForm({ whatsapp }: { whatsapp: string }) {
               <label><input type="radio" name="grupo" value="não" /><span>Ainda não</span></label>
             </div>
             <label className={`field${errs.nome ? ' err' : ''}`}>Seu nome<input name="nome" autoComplete="name" placeholder="Nome e sobrenome" required /></label>
-            <label className={`field${errs.email ? ' err' : ''}`}>Seu e-mail<input name="email" type="email" inputMode="email" autoComplete="email" placeholder="voce@email.com" required /></label>
+            <label className={`field${errs.email ? ' err' : ''}`}>Seu e-mail<input name="email" type="email" inputMode="email" autoComplete="username" placeholder="voce@email.com" required /></label>
             <label className={`field${errs.instagram ? ' err' : ''}`}>Seu Instagram<input name="instagram" autoComplete="off" autoCapitalize="off" placeholder="@seuperfil" required /></label>
+            <label className={`field${errs.senha ? ' err' : ''}`}>Crie uma senha<span className="pwr"><input name="senha" type={verPw ? 'text' : 'password'} autoComplete="new-password" minLength={6} placeholder="Pelo menos 6 caracteres" required /><button type="button" onClick={() => setVerPw(x => !x)}>{verPw ? 'Ocultar' : 'Ver'}</button></span></label>
 
             <p className="sep">Seu card · opcional</p>
             <label className="drop">
@@ -134,16 +141,15 @@ export default function CadastroForm({ whatsapp }: { whatsapp: string }) {
               <span><b>{foto ? 'Trocar foto' : 'Adicionar foto'}</b><small>Você correndo, de preferência sozinho e em pé. A gente recorta no formato do card.</small></span>
             </label>
             <label className="field">Sua corrida<input name="funcao" maxLength={40} placeholder="Ex.: Atleta endurance, trail, 5 km de domingo" /></label>
-            <label className="field">Uma marca sua<input name="destaque" maxLength={60} placeholder="Ex.: 42 km · 2:59:09" /></label>
-            <label className="chk"><input type="checkbox" name="mostrar" defaultChecked />Quero aparecer na página de membros</label>
+            <label className="chk"><input type="checkbox" name="mostrar" defaultChecked />Quero aparecer em Conhecer membros</label>
 
-            <button className="go" type="submit" disabled={busy}>{busy ? 'Criando seu card… ' : 'Criar meu card '}<i aria-hidden="true">→</i></button>
-            <p className={`msg${msg ? ' bad' : ''}`} role="status">{msg}</p>
-            <p className="note">Já tem cadastro? Usa o mesmo Instagram: você mantém seu número e o card é atualizado. Foto e dados passam por uma conferida antes de aparecer.</p>
+            <button className="go" type="submit" disabled={busy}>{busy ? 'Fazendo seu cadastro… ' : 'Fazer cadastro '}<i aria-hidden="true">→</i></button>
+            <p className={`msg${msg ? ' bad' : ''}`} role="status">{msg}{ja === 'email' && <> <a href="/area/">Entrar</a></>}{ja === 'instagram' && <> <a href="/area/?primeiro">Primeiro acesso</a></>}</p>
+            <p className="note">Já tem cadastro? <a href="/area/">Entrar na minha área</a>. É dos fundadores ou o time já te cadastrou? <a href="/area/?primeiro">Primeiro acesso</a>. Foto e dados passam por uma conferida antes de aparecer em Conhecer membros.</p>
           </form>
         ) : (
           <div className="cform done" ref={doneRef}>
-            <p className="k">{done.kick}</p>
+            <p className="k">Cadastro feito</p>
             <h2>{done.titulo ?? <>Você é o <span>{done.numero}</span><i className="dot" /></>}</h2>
             <p>{done.texto}</p>
             {done.grupo === 'não' && (
@@ -157,8 +163,8 @@ export default function CadastroForm({ whatsapp }: { whatsapp: string }) {
               </div>
             )}
             <div className="row">
-              <a className="pill" href={done.codigo ? `/membros/#n${done.codigo}` : '/membros/'}>Ver meu card</a>
-              <a className="pill" href="/checkin/">Check-out do treino</a>
+              <a className="go" href="/area/">Ir para minha área <i aria-hidden="true">→</i></a>
+              <a className="pill" href={done.codigo ? `/membros/#n${done.codigo}` : '/membros/'}>Conhecer membros</a>
             </div>
           </div>
         )}

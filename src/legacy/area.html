@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Área do membro · Run Dept.</title>
+<meta name="description" content="Área do membro da Run Dept.: check-out do treino, seus km com o crew e o seu card.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://www.rundept.com.br/area/">
+<meta name="theme-color" content="#0B0B0B">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Geist+Mono:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="../assets/css/style.css">
+<style>
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+body{min-height:100svh}
+.h1{font-family:var(--f-d);font-weight:800;letter-spacing:-0.045em;line-height:.95;margin:0}
+.mut{color:#8a877f}
+.k{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#bdb9b0;margin:0}
+
+/* campos e botões */
+.f{display:grid;gap:6px}
+.f>span{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#bdb9b0}
+.f input{width:100%;min-height:50px;padding:12px 14px;border-radius:14px;border:1px solid rgba(237,233,225,.16);background:#0f0f0e;color:var(--paper);font-family:var(--f-m);font-size:16px}
+.f input:focus{outline:none;border-color:var(--paper)}
+.f small{font-size:11px;color:#8a877f}
+.pw{position:relative}.pw input{padding-right:70px}
+.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:38px;padding:0 10px;border:0;background:none;color:#bdb9b0;font-family:var(--f-m);font-size:11px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 22px;border-radius:999px;border:1px solid rgba(237,233,225,.3);background:transparent;color:var(--paper);font-family:var(--f-d);font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--paper)}
+.btn.fill{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.btn.fill:hover{background:var(--red);border-color:var(--red);color:var(--paper)}
+.btn.red{background:var(--red);border-color:var(--red)}
+.btn.sm{min-height:40px;padding:0 16px;font-size:13px}
+.btn.wide{width:100%}
+.btn.link{border:0;padding:0;min-height:40px;color:#bdb9b0;font-family:var(--f-m);font-weight:400;font-size:13px;text-decoration:underline;text-underline-offset:4px}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.msg{margin:0;font-size:13px;min-height:1.3em}.msg.bad{color:#f3a7aa}.msg.ok{color:#9be0ab}
+
+/* entrar */
+.auth{min-height:100svh;display:grid;grid-template-rows:auto 1fr auto}
+.auth-top{display:flex;justify-content:space-between;align-items:center;padding:16px clamp(16px,4vw,40px)}
+.auth-top .logo{width:108px}
+.auth-mid{display:grid;place-items:center;padding:12px 16px 40px}
+.acard{width:min(100%,440px);display:grid;gap:14px;padding:26px 22px;border-radius:26px;background:#121211;border:1px solid var(--line)}
+.acard .h1{font-size:clamp(38px,10vw,52px);margin:6px 0 2px}
+.acard p.lead{margin:0;color:#a8a49b;font-size:13px;line-height:1.6}
+.sep{display:flex;align-items:center;gap:10px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#6d6a64}
+.sep::before,.sep::after{content:"";flex:1;height:1px;background:var(--line)}
+.demo{padding:12px 14px;border-radius:16px;border:1px dashed rgba(237,233,225,.25);display:grid;gap:8px;font-size:12px;color:#a8a49b}
+
+/* área */
+.app{max-width:1080px;margin:0 auto;padding:0 16px 80px}
+.bar{position:sticky;top:0;z-index:20;margin:0 -16px;padding:12px 16px;background:rgba(11,11,11,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bar .logo{width:96px}
+.bar nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.bar nav a{flex:0 0 auto;min-height:36px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;font-size:12px;text-decoration:none;color:#bdb9b0}
+.bar nav a:hover{color:var(--paper);background:rgba(237,233,225,.06)}
+@media (max-width:700px){.bar nav{display:none}}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;background:#3a2a00;border:1px solid #6b5200;color:#ffd977}
+
+.hi{display:grid;gap:18px;padding:28px 0 8px}
+.hi .h1{font-size:clamp(44px,12vw,96px)}
+.hi .num{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;background:var(--red);font-family:var(--f-d);font-weight:800;font-size:15px}
+.grid{display:grid;gap:12px;margin-top:18px}
+@media (min-width:860px){.grid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:start}.col{display:grid;gap:12px}}
+.box{display:grid;gap:14px;padding:20px;border-radius:24px;background:#121211;border:1px solid var(--line);scroll-margin-top:80px}
+.box h2{font-family:var(--f-d);font-weight:800;font-size:24px;letter-spacing:-0.03em;margin:0;display:flex;align-items:center;justify-content:space-between;gap:10px}
+
+/* km */
+.km{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.km .big{font-family:var(--f-d);font-weight:800;font-size:clamp(64px,18vw,120px);letter-spacing:-0.05em;line-height:.85;font-variant-numeric:tabular-nums}
+.km .big small{font-size:.32em;letter-spacing:-0.02em;margin-left:6px}
+.km .k{color:#3d3b37}
+.km .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid rgba(11,11,11,.15);padding-top:12px}
+.km .row b{display:block;font-family:var(--f-d);font-weight:800;font-size:26px;letter-spacing:-0.03em;line-height:1}
+.km .row span{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#5d5b56}
+
+/* check-out */
+.ck.on{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.st{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-m);font-weight:400;font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:5px 10px;border-radius:999px}
+.st.open{background:var(--red);color:var(--paper)}
+.st.done{background:rgba(70,160,90,.18);color:#9be0ab}
+.st.closed{background:rgba(237,233,225,.08);color:#8a877f}
+.kmin{display:flex;align-items:center;gap:10px}
+.kmin input{flex:1;min-height:64px;padding:0 16px;border-radius:16px;border:1px solid rgba(237,233,225,.2);background:#0f0f0e;color:var(--paper);font-family:var(--f-d);font-weight:800;font-size:34px;letter-spacing:-0.03em}
+.kmin span{font-family:var(--f-d);font-weight:800;font-size:22px}
+.quick{display:flex;gap:6px;flex-wrap:wrap}
+.quick button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--paper);font-family:var(--f-m);font-size:13px;cursor:pointer}
+.quick button:hover{border-color:var(--paper)}
+.hist{list-style:none;margin:0;padding:0;display:grid}
+.hist li{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.hist li:last-child{border-bottom:0}
+.hist b{font-family:var(--f-d);font-weight:800;font-size:16px}
+.btn.carona{border-style:dashed;font-size:14px}
+/* stickers pro story (gerados depois do check-out, na ID Run Dept) */
+.stk{display:grid;gap:10px;padding-top:4px}
+.stk-h b{display:block;font-family:var(--f-d);font-weight:800;font-size:18px;letter-spacing:-0.02em}
+.stk-h small{font-size:11px;color:#8a877f}
+.stk-row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:thin}
+.stk-it{flex:0 0 min(46%,220px);scroll-snap-align:start;display:grid;gap:8px;margin:0}
+.stk-it .pv{aspect-ratio:1;border-radius:16px;display:grid;place-items:center;background:conic-gradient(#1c1c1a 0 25%,#232321 0 50%,#1c1c1a 0 75%,#232321 0) 0 0/18px 18px;border:1px solid var(--line)}
+.stk-it img{max-width:86%;max-height:86%;display:block}
+.stk-it button{min-height:40px;border-radius:999px;border:1px solid rgba(237,233,225,.3);background:none;color:var(--paper);font-family:var(--f-d);font-weight:700;font-size:13px;cursor:pointer}
+.stk-it button:hover{background:var(--paper);color:var(--ink)}
+
+/* card */
+.mc{display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;align-items:start}
+.mph{aspect-ratio:4/5;border-radius:16px;overflow:hidden;background:repeating-linear-gradient(135deg,rgba(237,233,225,.04) 0 1px,transparent 1px 14px),#1b1b19;display:grid;place-items:center;position:relative;font-family:var(--f-d);font-weight:800;font-size:34px;color:#3d3c38}
+.mph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mph .n{position:absolute;top:8px;left:8px;z-index:2;padding:3px 8px;border-radius:999px;background:var(--red);color:var(--paper);font-size:11px}
+.cst{font-size:12px;line-height:1.5;padding:10px 12px;border-radius:12px}
+.cst.on{background:rgba(70,160,90,.12);color:#9be0ab}
+.cst.rev{background:rgba(255,217,119,.1);color:#ffd977}
+.cst.off{background:rgba(237,233,225,.06);color:#a8a49b}
+.upl{position:relative;overflow:hidden}
+.upl input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px;border-radius:16px;border:1px solid var(--line)}
+.sw b{font-family:var(--f-d);font-size:15px}
+.sw small{display:block;font-size:11px;color:#8a877f}
+.tg{position:relative;width:52px;height:30px;flex:0 0 auto}
+.tg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:2}
+.tg span{position:absolute;inset:0;border-radius:999px;background:#2b2a28;transition:background .2s}
+.tg span::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--paper);transition:transform .2s}
+.tg input:checked+span{background:var(--red)}
+.tg input:checked+span::after{transform:translateX(22px)}
+.gp{display:grid;gap:8px}
+.gp a{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-radius:16px;border:1px solid var(--line);text-decoration:none;font-family:var(--f-d);font-weight:700;font-size:16px}
+.gp a:hover{border-color:var(--paper)}
+.gp a small{display:block;font-family:var(--f-m);font-weight:400;font-size:11px;color:#8a877f}
+details.conta summary{cursor:pointer;list-style:none;font-family:var(--f-d);font-weight:800;font-size:20px;display:flex;justify-content:space-between}
+details.conta summary::-webkit-details-marker{display:none}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:80;max-width:calc(100% - 32px);padding:12px 18px;border-radius:14px;background:var(--paper);color:var(--ink);font-size:13px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.toast.bad{background:var(--red);color:var(--paper)}
+</style>
+</head>
+<body>
+
+<!-- ============ ENTRAR ============ -->
+<div class="auth" id="vAuth">
+  <header class="auth-top">
+    <a href="../" aria-label="Run Dept., início"><img class="logo" src="../assets/logo/horizontal-creme.svg" alt="Run Dept." width="108" height="27"></a>
+    <a class="back" href="../">← Voltar ao site</a>
+  </header>
+  <main class="auth-mid">
+    <!-- entrar -->
+    <form class="acard" id="fEntrar" autocomplete="on">
+      <p class="k">Área do membro</p>
+      <h1 class="h1">Entrar<i class="dot"></i></h1>
+      <p class="lead">Check-out do treino, seus km com o crew e o seu card. Você entra uma vez e o login fica salvo neste aparelho.</p>
+      <label class="f"><span>E-mail</span><input type="email" name="email" id="eEmail" inputmode="email" autocomplete="username" required></label>
+      <label class="f"><span>Senha</span><span class="pw"><input type="password" name="senha" id="eSenha" autocomplete="current-password" required><button type="button" data-ver>Ver</button></span></label>
+      <button class="btn fill wide" type="submit">Entrar</button>
+      <p class="msg" id="eMsg" role="status"></p>
+      <button class="btn link" type="button" data-view="fCodigo" style="justify-self:start">Primeiro acesso ou esqueci minha senha</button>
+      <div class="sep">Ainda não é do crew</div>
+      <a class="btn wide" href="../cadastro/">Fazer cadastro</a>
+      <div class="demo" id="demoBox" hidden><span><b style="color:var(--paper)">Em breve.</b> A área do membro ainda não está ligada ao banco do site.</span></div>
+    </form>
+
+    <!-- primeiro acesso / nova senha -->
+    <form class="acard" id="fCodigo" hidden autocomplete="on">
+      <p class="k">Primeiro acesso · nova senha</p>
+      <h1 class="h1">Criar senha<i class="dot"></i></h1>
+      <p class="lead">Coloca o e-mail que está no seu cadastro. A gente manda um código de 6 números para você criar a sua senha.</p>
+      <label class="f"><span>E-mail</span><input type="email" id="cEmail" inputmode="email" autocomplete="username" required></label>
+      <button class="btn fill wide" type="button" id="btnCod">Mandar código</button>
+      <div id="passo2" hidden style="display:grid;gap:14px">
+        <label class="f"><span>Código que chegou no e-mail</span><input id="cCod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></label>
+        <label class="f"><span>Nova senha</span><span class="pw"><input type="password" id="cSenha" autocomplete="new-password" minlength="6"><button type="button" data-ver>Ver</button></span><small>Pelo menos 6 caracteres.</small></label>
+        <button class="btn fill wide" type="submit">Criar senha e entrar</button>
+      </div>
+      <p class="msg" id="cMsg" role="status"></p>
+      <button class="btn link" type="button" data-view="fEntrar" style="justify-self:start">← Voltar para entrar</button>
+    </form>
+  </main>
+  <div class="checker" aria-hidden="true"></div>
+</div>
+
+<!-- ============ ÁREA ============ -->
+<div class="app" id="vApp" hidden>
+  <header class="bar">
+    <a href="../" aria-label="Run Dept., início"><img class="logo" src="../assets/logo/horizontal-creme.svg" alt="Run Dept." width="96" height="24"></a>
+    <nav aria-label="Na sua área"><a href="#checkout">Check-out</a><a href="#meus-km">Meus km</a><a href="#meu-card">Meu card</a><a href="../membros/">Conhecer membros</a></nav>
+    <span style="display:flex;gap:8px;align-items:center"><span class="badge" id="demoTag" hidden>Prévia</span><button class="btn sm" type="button" id="btnSair">Sair</button></span>
+  </header>
+
+  <section class="hi">
+    <p class="k">Área do membro</p>
+    <h1 class="h1">Oi, <span id="aNome">—</span><i class="dot"></i></h1>
+    <div><span class="num" id="aNum">Nº —</span></div>
+  </section>
+
+  <div class="grid">
+    <div class="col">
+      <!-- CHECK-OUT -->
+      <section class="box ck" id="checkout" aria-labelledby="h-ck">
+        <h2 id="h-ck">Check-out do treino <span class="st" id="ckSt"></span></h2>
+        <p class="mut" id="ckTxt" style="margin:0;font-size:13px;line-height:1.6"></p>
+        <form id="fCk" class="gp" style="gap:12px" hidden>
+          <label class="kmin"><span class="sr">Quantos km você fez</span><input id="ckKm" inputmode="decimal" placeholder="0" autocomplete="off"><span>km</span></label>
+          <label class="f"><span>Tempo do treino (opcional)</span><input id="ckTempo" inputmode="numeric" placeholder="ex.: 1:05:20 ou 52:10" autocomplete="off"><small>Com o tempo, a gente calcula o seu pace no sticker do card.</small></label>
+          <div class="quick" id="ckQuick"><button type="button">5</button><button type="button">10</button><button type="button">15</button><button type="button">21,1</button><button type="button">42,2</button></div>
+          <button class="btn red wide" type="submit">Fazer check-out</button>
+          <button class="btn wide carona" type="button" id="btnCarona">Hoje só vim pra tenda: tô de carona</button>
+          <small class="mut" style="font-size:11px;line-height:1.5">Não treinou e veio só pela resenha (e pelo bolinho da vovó)? Faz o check-out de carona: você aparece no objetivo do crew com 0 km.</small>
+        </form>
+        <p class="msg" id="ckMsg" role="status"></p>
+        <div class="stk" id="stk" hidden>
+          <div class="stk-h"><b>Stickers pro seu story</b><small>Toca em compartilhar e manda pro Instagram, ou segura a imagem pra salvar. Fundo transparente.</small></div>
+          <div class="stk-row" id="stkRow"></div>
+        </div>
+      </section>
+
+      <!-- KM -->
+      <section class="box km" id="meus-km" aria-labelledby="h-km">
+        <p class="k" id="h-km">Seus km com o crew</p>
+        <div class="big"><span id="kmMeu">0</span><small>km</small></div>
+        <div class="row"><div><b id="kmTreinos">0</b><span>Treinos</span></div><div><b id="kmCrew">0</b><span>km do crew todo</span></div></div>
+      </section>
+      <section class="box" aria-labelledby="h-hist">
+        <h2 id="h-hist">Seus treinos</h2>
+        <ul class="hist" id="hist"></ul>
+      </section>
+    </div>
+
+    <div class="col">
+      <!-- MEU CARD -->
+      <section class="box" id="meu-card" aria-labelledby="h-card">
+        <h2 id="h-card">Meu card</h2>
+        <div class="cst" id="cardSt"></div>
+        <form id="fCard" class="gp" style="gap:12px">
+          <div class="mc">
+            <div class="mph" id="cPv"><span class="n" id="cPvN">Nº —</span><span id="cPvIni">RD</span><img id="cPvImg" alt="" hidden></div>
+            <div style="display:grid;gap:8px">
+              <span class="btn sm upl">Trocar foto<input type="file" accept="image/*" id="cFoto" aria-label="Escolher foto do card"></span>
+              <small class="mut" style="font-size:11px;line-height:1.5">Você correndo, de preferência sozinho. A gente recorta no formato do card.</small>
+            </div>
+          </div>
+          <label class="f"><span>Nome</span><input id="cNome" autocomplete="name"></label>
+          <label class="f"><span>Sua corrida</span><input id="cFuncao" maxlength="40" placeholder="Ex.: Atleta endurance, trail, 5 km"></label>
+          <div class="sw"><div><b>Aparecer em Conhecer membros</b><small>Desligado, seu card fica só aqui.</small></div><label class="tg"><input type="checkbox" id="cMostrar" aria-label="Aparecer em Conhecer membros"><span></span></label></div>
+          <button class="btn fill wide" type="submit">Salvar meu card</button>
+          <a class="btn wide" id="verCard" href="../membros/">Ver meu card em Conhecer membros</a>
+        </form>
+      </section>
+
+      <section class="box" aria-label="Atalhos">
+        <div class="gp">
+          <a href="../membros/"><span>Conhecer membros<small>Todo mundo do crew</small></span><span aria-hidden="true">→</span></a>
+          <a href="../#agenda"><span>Agenda<small>Tenda, sessões e provas</small></span><span aria-hidden="true">→</span></a>
+          <a href="#" data-link="whatsappGrupo" data-fallback="instagram" target="_blank" rel="noopener"><span>Grupo do WhatsApp<small>Onde o crew combina tudo</small></span><span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+
+      <section class="box">
+        <details class="conta">
+          <summary>Conta <span aria-hidden="true">+</span></summary>
+          <form id="fSenha" class="gp" style="gap:12px;margin-top:14px" autocomplete="on">
+            <p class="mut" style="margin:0;font-size:12px">E-mail: <b id="aEmail" style="color:var(--paper)"></b></p>
+            <input type="email" id="aUser" autocomplete="username" hidden>
+            <label class="f"><span>Senha atual</span><input type="password" id="sAtual" autocomplete="current-password"></label>
+            <label class="f"><span>Nova senha</span><input type="password" id="sNova" autocomplete="new-password" minlength="6"></label>
+            <button class="btn wide" type="submit">Trocar senha</button>
+          </form>
+        </details>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/crew.js"></script>
+<script>
+{
+const C = window.RD_CONFIG || {}, $ = id => document.getElementById(id);
+const fmt = n => (Number(n) || 0).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+const ini = n => String(n || '').trim().split(/\s+/).slice(0, 2).map(p => p[0] || '').join('').toUpperCase() || 'RD';
+const fotoSrc = f => !f ? '' : /^(https?:|data:)/.test(f) || f.startsWith('/') ? f : '../' + f;
+const DIAS = ['DOM','SEG','TER','QUA','QUI','SEX','SÁB'];
+let DEMO = false, P = null, CREW = null, fotoNova = '', removerFoto = false;
+
+let tT; function toast(m, bad) { const t = $('toast'); t.textContent = m; t.className = 'toast' + (bad ? ' bad' : ''); t.hidden = false; clearTimeout(tT); tT = setTimeout(() => t.hidden = true, 3600); }
+const S = RD_CREW.sessao;
+
+/* ---------- demonstração (sem banco) ---------- */
+const MEMO = { perfil: null, crew: { km: 1284.6 } };
+async function demo(d) {
+  await new Promise(r => setTimeout(r, 300));
+  if (!MEMO.perfil) {
+    let caio = null; try { caio = (await (await fetch('../assets/data/membros.json')).json()).find(m => m.numero === 1); } catch (e) {}
+    MEMO.perfil = Object.assign({ numero: 1, codigo: '01', nome: 'Caio Motta', instagram: '@caiomottar', email: 'demo@rundept.com.br', foto: '', funcao: 'Fotógrafo do time', destaque: '', mostrar: 'sim', revisar: '' }, caio || {},
+      { codigo: '01', email: 'demo@rundept.com.br', km: 63.4, treinos: 6, historico: [{ dia: '2026-12-06', km: 12 }, { dia: '2026-11-29', km: 10 }, { dia: '2026-11-22', km: 21.1 }, { dia: '2026-11-15', km: 8 }, { dia: '2026-11-08', km: 7.3 }, { dia: '2026-11-01', km: 5 }],
+        checkoutHoje: false, checkoutAberto: true, kmMax: 60, mostrar: 'sim', revisar: '' });
+  }
+  const p = MEMO.perfil, ok = x => Object.assign({ ok: true, perfil: JSON.parse(JSON.stringify(p)), crew: MEMO.crew, demo: true }, x || {});
+  if (d.action === 'eu' || d.action === 'entrar') return ok({ token: 'previa' });
+  if (d.action === 'checkin' && d.carona) { p.historico.unshift({ dia: hoje(), km: 0, carona: true }); p.checkoutHoje = true; return ok({ aviso: 'Check-out feito: hoje você tá de carona! (prévia)' }); }
+  if (d.action === 'checkin') { const km = parseFloat(String(d.km).replace(',', '.')); if (!(km > 0 && km <= 60)) return { ok: false, erro: 'Coloca uma distância entre 0,1 e 60 km.' }; p.km = Math.round((p.km + km) * 10) / 10; p.treinos++; const tt = String(d.tempo || ''); const tempo = /^\d+$/.test(tt) ? +tt : /^\d{1,2}(:\d{1,2}){1,2}$/.test(tt) ? tt.split(':').reduce((a, b) => a * 60 + Number(b), 0) : 0; p.historico.unshift({ dia: hoje(), km, tempo }); p.checkoutHoje = true; MEMO.crew.km = Math.round((MEMO.crew.km + km) * 10) / 10; return ok({ aviso: fmt(km) + ' km somados (demonstração).' }); }
+  if (d.action === 'meuCard') { Object.assign(p, { nome: d.nome, funcao: d.funcao, destaque: d.destaque, mostrar: d.mostrar }); if (d.fotoNova) p.foto = d.fotoNova; if (d.removerFoto) p.foto = ''; return ok({ aviso: 'Card salvo (demonstração).' }); }
+  if (d.action === 'trocarSenha') return { ok: true, aviso: 'Na demonstração a senha não muda.' };
+  return { ok: true };
+}
+async function chama(data) {
+  if (DEMO) return demo(data);
+  if (!C.api) return { ok: false, erro: 'A área do membro ainda não está ligada.' };
+  try { const r = await fetch(C.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) }); return await r.json(); }
+  catch (e) { return { ok: false, erro: 'Sem conexão. Confere a internet e tenta de novo.' }; }
+}
+const comToken = d => Object.assign({ token: (S.get() || {}).token }, d);
+function sessaoAcabou(r) { if (r && r.sair) { S.clear(); mostra('auth'); $('eMsg').className = 'msg bad'; $('eMsg').textContent = r.erro || 'Entra de novo.'; return true; } return false; }
+const hoje = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+
+/* ---------- telas ---------- */
+function mostra(v) { $('vAuth').hidden = v !== 'auth'; $('vApp').hidden = v !== 'app'; scrollTo(0, 0); }
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { ['fEntrar','fCodigo'].forEach(id => $(id).hidden = id !== b.dataset.view); if (b.dataset.view === 'fCodigo' && $('eEmail').value) $('cEmail').value = $('eEmail').value; }));
+document.querySelectorAll('[data-ver]').forEach(b => b.addEventListener('click', () => { const i = b.parentNode.querySelector('input'); i.type = i.type === 'password' ? 'text' : 'password'; b.textContent = i.type === 'password' ? 'Ver' : 'Ocultar'; }));
+if (!C.api) $('demoBox').hidden = false;
+if (location.search.includes('primeiro')) $('fEntrar').querySelector('[data-view]').click();
+
+function entrou(r) {
+  S.set({ token: r.token || (S.get() || {}).token, nome: r.perfil.nome, codigo: r.perfil.codigo });
+  P = r.perfil; CREW = r.crew;
+  const volta = new URLSearchParams(location.search).get('volta');
+  if (volta === 'membros') { location.href = '../membros/' + location.hash; return; }
+  render(); mostra('app');
+  if (location.hash) setTimeout(() => { const el = document.querySelector(location.hash); if (el) el.scrollIntoView(); }, 60);
+}
+
+/* entrar */
+$('fEntrar').addEventListener('submit', async e => {
+  e.preventDefault(); const m = $('eMsg');
+  if (!C.api) {
+    if (window.RD_PREVIA && RD_PREVIA.confere($('eEmail').value, $('eSenha').value)) { RD_PREVIA.setModo('admin'); location.reload(); return; }
+    m.className = 'msg bad'; m.textContent = 'A área do membro ainda não está ligada.'; return;
+  }
+  const b = e.target.querySelector('[type=submit]'); b.disabled = true; m.className = 'msg'; m.textContent = 'Entrando…';
+  const r = await chama({ action: 'entrar', email: $('eEmail').value, senha: $('eSenha').value });
+  b.disabled = false;
+  if (r.ok) { m.textContent = ''; entrou(r); return; }
+  m.className = 'msg bad'; m.textContent = r.erro || 'Não deu pra entrar.';
+  if (r.primeiro) { $('cEmail').value = $('eEmail').value; }
+});
+
+/* primeiro acesso / esqueci */
+$('btnCod').addEventListener('click', async () => {
+  const m = $('cMsg'), b = $('btnCod');
+  if (!/^\S+@\S+\.\S+$/.test($('cEmail').value)) { m.className = 'msg bad'; m.textContent = 'Coloca um e-mail válido.'; return; }
+  if (!C.api) { m.className = 'msg bad'; m.textContent = 'A área do membro ainda não está ligada.'; return; }
+  b.disabled = true; m.className = 'msg'; m.textContent = 'Mandando…';
+  const r = await chama({ action: 'codigoSenha', email: $('cEmail').value });
+  b.disabled = false;
+  if (!r.ok) { m.className = 'msg bad'; m.textContent = r.erro; if (!/já mandamos/i.test(r.erro || '')) return; }
+  else { m.className = 'msg ok'; m.textContent = 'Código enviado. Confere a caixa de entrada (e o spam).'; }
+  $('passo2').hidden = false; b.textContent = 'Mandar de novo'; $('cCod').focus();
+});
+$('fCodigo').addEventListener('submit', async e => {
+  e.preventDefault(); const m = $('cMsg');
+  if ($('cSenha').value.length < 6) { m.className = 'msg bad'; m.textContent = 'A senha precisa ter pelo menos 6 caracteres.'; return; }
+  m.className = 'msg'; m.textContent = 'Criando…';
+  const r = await chama({ action: 'novaSenha', email: $('cEmail').value, codigo: $('cCod').value, senha: $('cSenha').value });
+  if (r.ok) { m.textContent = ''; entrou(r); } else { m.className = 'msg bad'; m.textContent = r.erro; }
+});
+
+/* sair */
+$('btnSair').addEventListener('click', async () => {
+  if (!DEMO) chama({ action: 'sair', token: (S.get() || {}).token });
+  S.clear(); DEMO = false; P = null; $('demoTag').hidden = true;
+  if (window.RD_PREVIA && RD_PREVIA.modo()) { RD_PREVIA.setModo('visitante'); location.reload(); return; }
+  mostra('auth');
+});
+
+/* ---------- área ---------- */
+function render() {
+  $('aNome').textContent = (P.nome || '').split(' ')[0] || 'crew';
+  $('aNum').textContent = 'Membro Nº ' + (P.codigo || '—');
+  $('aEmail').textContent = P.email; $('aUser').value = P.email;
+  // km
+  $('kmMeu').textContent = fmt(P.km); $('kmTreinos').textContent = P.treinos || 0; $('kmCrew').textContent = fmt(CREW && CREW.km);
+  $('hist').innerHTML = (P.historico || []).length ? P.historico.map(h => { const [y, m, d] = h.dia.split('-').map(Number); return `<li><span>${DIAS[new Date(y, m - 1, d).getDay()]} · ${String(d).padStart(2, '0')}.${String(m).padStart(2, '0')}.${String(y).slice(2)}</span><b>${h.carona ? 'de carona' : fmt(h.km) + ' km'}</b></li>`; }).join('') : '<li><span class="mut">Seu primeiro check-out aparece aqui.</span></li>';
+  // check-out
+  const st = $('ckSt'), box = $('checkout');
+  $('stk').hidden = !P.checkoutHoje; if (P.checkoutHoje) stickers();
+  if (P.checkoutHoje) { st.className = 'st done'; st.textContent = 'Feito hoje'; $('ckTxt').textContent = (P.historico[0] || {}).carona ? 'Hoje você tá de carona. Valeu pela presença na tenda! O próximo check-out abre no domingo.' : 'Check-out de hoje feito: ' + fmt((P.historico[0] || {}).km) + ' km. Valeu! O próximo abre no domingo da tenda.'; $('fCk').hidden = true; box.classList.remove('on'); }
+  else if (P.checkoutAberto) { st.className = 'st open'; st.textContent = 'Aberto hoje'; $('ckTxt').textContent = 'Terminou o treino? Coloca quantos km você fez. Soma nos seus km e na conta do crew.'; $('fCk').hidden = false; box.classList.add('on'); }
+  else { st.className = 'st closed'; st.textContent = 'Fechado'; $('ckTxt').textContent = 'O check-out abre no domingo da tenda (a partir das 07h00, no Barreira Cravo) e nos dias de sessão do crew.'; $('fCk').hidden = true; box.classList.remove('on'); }
+  // card
+  $('cNome').value = P.nome || ''; $('cFuncao').value = P.funcao || ''; $('cMostrar').checked = P.mostrar === 'sim' || P.revisar === 'sim';
+  fotoNova = ''; removerFoto = false; pv();
+  const cs = $('cardSt');
+  if (P.revisar === 'sim') { cs.className = 'cst rev'; cs.textContent = 'Esperando uma conferida do time. Seu card aparece em Conhecer membros assim que for liberado.'; }
+  else if (P.mostrar === 'sim') { cs.className = 'cst on'; cs.textContent = 'Seu card está em Conhecer membros.'; }
+  else { cs.className = 'cst off'; cs.textContent = 'Seu card não aparece em Conhecer membros.'; }
+  $('verCard').href = '../membros/#n' + (P.codigo || ''); $('verCard').hidden = P.mostrar !== 'sim';
+}
+function pv() {
+  const src = fotoNova || (removerFoto ? '' : fotoSrc(P.foto));
+  $('cPvN').textContent = 'Nº ' + (P.codigo || '—'); $('cPvIni').textContent = ini($('cNome').value); $('cPvIni').hidden = !!src;
+  $('cPvImg').hidden = !src; if (src) $('cPvImg').src = src;
+}
+$('cNome').addEventListener('input', pv);
+
+/* ---------- stickers do check-out (canvas → PNG transparente, na ID Run Dept) ---------- */
+const ID = { preto: '#0B0B0B', creme: '#EDE9E1', verm: '#E11D24' };
+let stkChave = '';
+const carregaImg = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+function rr(x, X, Y, W, H, R) { x.beginPath(); x.moveTo(X + R, Y); x.arcTo(X + W, Y, X + W, Y + H, R); x.arcTo(X + W, Y + H, X, Y + H, R); x.arcTo(X, Y + H, X, Y, R); x.arcTo(X, Y, X + W, Y, R); x.closePath(); }
+function fonte(x, peso, tam, fam, esp) { x.font = `${peso} ${tam}px ${fam}`; try { x.letterSpacing = (esp || 0) + 'px'; } catch (e) {} }
+const D = "'Bricolage Grotesque', sans-serif", M = "'Geist Mono', monospace";
+function xadrez(x, X, Y, W, q, linhas = 2) { for (let j = 0; j < linhas; j++) for (let i = 0; i * q < W; i++) { x.fillStyle = (i + j) % 2 ? ID.preto : ID.creme; x.fillRect(X + i * q, Y + j * q, q, q); } }
+function ponto(x, X, Y, t) { x.fillStyle = ID.verm; x.fillRect(X, Y - t, t, t); }
+async function stickers() {
+  const h = (P.historico || [])[0] || {}, chave = [h.dia, h.km, h.carona, P.codigo, P.foto, CREW && CREW.km].join('|');
+  if (chave === stkChave) return; stkChave = chave;
+  try { await Promise.all([document.fonts.load(`800 100px 'Bricolage Grotesque'`), document.fonts.load(`500 30px 'Geist Mono'`)]); } catch (e) {}
+  const logo = await carregaImg('../assets/logo/horizontal-creme.svg');
+  const foto = fotoSrc(P.foto) ? await carregaImg(fotoSrc(P.foto)) : null;
+  const num = String(P.codigo ?? '').padStart(2, '0'), nome = (P.nome || '').toUpperCase(), km = fmt(h.km || 0);
+  const [y, m, d] = String(h.dia || '').split('-'); const dia = d ? d + '.' + m + '.' + String(y).slice(2) : '';
+  const lista = [];
+  const novo = (W, H) => { const c = document.createElement('canvas'); c.width = W; c.height = H; return [c, c.getContext('2d')]; };
+  const logoEm = (x, X, Y, W) => { if (logo) x.drawImage(logo, X, Y, W, W / 4); };
+
+  // 1) km do dia (ou carona): bloco preto com lâmina vermelha e xadrez
+  { const [c, x] = novo(1000, 620);
+    rr(x, 20, 20, 960, 580, 60); x.save(); x.clip();
+    x.fillStyle = ID.preto; x.fillRect(0, 0, 1000, 620);
+    x.fillStyle = ID.verm; x.beginPath(); x.moveTo(0, 528); x.lineTo(1000, 452); x.lineTo(1000, 486); x.lineTo(0, 562); x.fill();
+    xadrez(x, 20, 552, 960, 24);
+    x.restore();
+    fonte(x, 500, 30, M, 4); x.fillStyle = 'rgba(237,233,225,.7)'; x.textBaseline = 'top'; x.fillText(h.carona ? 'VEIO PELA RESENHA' : 'MANDOU BEM NO TREINO', 70, 70);
+    logoEm(x, 690, 58, 240);
+    x.fillStyle = ID.creme; x.textBaseline = 'alphabetic';
+    if (h.carona) { fonte(x, 800, 150, D, -6); x.fillText('tô de carona', 66, 300); ponto(x, 66 + x.measureText('tô de carona').width + 14, 290, 30);
+      fonte(x, 500, 30, M, 3); x.fillStyle = 'rgba(237,233,225,.8)'; x.fillText('O CREW AGRADECE A PRESENÇA NA TENDA', 70, 380); }
+    else { fonte(x, 800, 250, D, -12); x.fillText(km, 60, 360); const w = x.measureText(km).width; fonte(x, 800, 110, D, -4); x.fillText('km', 60 + w + 16, 360); ponto(x, 60 + w + 16 + x.measureText('km').width + 12, 350, 32);
+      fonte(x, 500, 30, M, 3); x.fillStyle = 'rgba(237,233,225,.85)'; x.fillText('VOCÊ AJUDOU O CREW COM ' + km + ' KM', 70, 440); }
+    lista.push({ c, nome: h.carona ? 'carona' : 'km-do-dia' }); }
+
+  // 0) card do treino, no formato do card de membro: foto, Nº, nome, km, pace e quanto ajudou o crew
+  { const [c, x] = novo(900, 1300);
+    rr(x, 10, 10, 880, 1280, 56); x.save(); x.clip();
+    x.fillStyle = ID.preto; x.fillRect(0, 0, 900, 1300);
+    // foto (ou iniciais) em cima, no corte 4:5 do card
+    if (foto) { x.save(); x.beginPath(); x.rect(0, 0, 900, 790); x.clip(); const k = Math.max(880 / foto.width, 780 / foto.height); x.drawImage(foto, 450 - foto.width * k / 2, 10 + Math.min(0, (780 - foto.height * k) * .3), foto.width * k, foto.height * k); x.restore(); }
+    else { x.fillStyle = '#1b1b19'; x.fillRect(10, 10, 880, 760); fonte(x, 800, 260, D, -10); x.fillStyle = '#3d3c38'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(((P.nome || 'R D').trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('') || 'RD').toUpperCase(), 450, 400); x.textAlign = 'left'; }
+    const gd = x.createLinearGradient(0, 560, 0, 790); gd.addColorStop(0, 'rgba(11,11,11,0)'); gd.addColorStop(1, 'rgba(11,11,11,1)'); x.fillStyle = gd; x.fillRect(0, 540, 900, 260);
+    // Nº e selo
+    fonte(x, 800, 44, D, -1); const tn = 'Nº ' + (num || '—'); const wn = x.measureText(tn).width;
+    rr(x, 44, 44, wn + 48, 76, 38); x.fillStyle = ID.verm; x.fill(); x.fillStyle = ID.creme; x.textBaseline = 'middle'; x.fillText(tn, 68, 84);
+    rr(x, 856 - 300, 44, 300, 76, 38); x.fillStyle = 'rgba(11,11,11,.78)'; x.fill(); fonte(x, 500, 24, M, 4); x.fillStyle = ID.creme; x.textAlign = 'center'; x.fillText(h.carona ? 'NA RESENHA' : 'TREINO PAGO', 706, 84); x.textAlign = 'left';
+    // nome e função
+    x.textBaseline = 'alphabetic'; x.fillStyle = ID.creme; fonte(x, 800, 84, D, -3); x.fillText((P.nome || '').split(' ').slice(0, 2).join(' ') || 'Crew', 50, 760); ponto(x, 50 + x.measureText((P.nome || '').split(' ').slice(0, 2).join(' ') || 'Crew').width + 10, 752, 18);
+    fonte(x, 500, 26, M, 3); x.fillStyle = 'rgba(237,233,225,.7)'; x.fillText(((P.funcao || 'Run Dept.') + ' · ' + dia).toUpperCase().slice(0, 44), 52, 812);
+    // números do treino
+    const pace = !h.carona && h.tempo > 0 && h.km > 0 ? (() => { const sk = Math.round(h.tempo / h.km); return Math.floor(sk / 60) + "'" + String(sk % 60).padStart(2, '0') + '"'; })() : '—';
+    const tempoTx = h.tempo > 0 ? (h.tempo >= 3600 ? Math.floor(h.tempo / 3600) + 'h' + String(Math.floor(h.tempo % 3600 / 60)).padStart(2, '0') : Math.floor(h.tempo / 60) + 'min') : '—';
+    x.fillStyle = 'rgba(237,233,225,.14)'; x.fillRect(50, 850, 800, 2);
+    const cols = h.carona ? [['RESENHA', 'tô de carona', '']] : [['DISTÂNCIA', km, 'km'], ['PACE', pace, '/km'], ['TEMPO', tempoTx, '']];
+    cols.forEach(([rot, val, un], i) => { const X = 50 + i * 280; fonte(x, 500, 22, M, 4); x.fillStyle = 'rgba(237,233,225,.6)'; x.fillText(rot, X, 900);
+      fonte(x, 800, h.carona ? 92 : 78, D, -3); x.fillStyle = ID.creme; x.fillText(val, X, 990); if (un) { const w = x.measureText(val).width; fonte(x, 800, 34, D, -1); x.fillText(un, X + w + 8, 990); } });
+    // quanto ajudou o crew
+    rr(x, 50, 1030, 800, 120, 24); x.fillStyle = ID.verm; x.fill();
+    x.fillStyle = ID.creme; fonte(x, 800, 44, D, -1.5); x.fillText(h.carona ? 'Presença que conta pro crew' : 'Você ajudou o crew com ' + km + ' km', 80, 1090);
+    fonte(x, 500, 22, M, 3); x.fillStyle = 'rgba(237,233,225,.85)'; x.fillText('JUNTOS JÁ SOMAMOS ' + fmt((CREW && CREW.km) || 0) + ' KM', 82, 1128);
+    xadrez(x, 10, 1234, 880, 28, 2);
+    logoEm(x, 640, 1172, 200);
+    x.restore();
+    lista.push({ c, nome: 'card' }); }
+
+  // 2) foto em círculo com o km (só se tiver foto)
+  if (foto) { const [c, x] = novo(800, 860);
+    x.save(); x.beginPath(); x.arc(400, 400, 360, 0, Math.PI * 2); x.clip();
+    const k = Math.max(720 / foto.width, 720 / foto.height); x.drawImage(foto, 400 - foto.width * k / 2, 40 + Math.min(0, (720 - foto.height * k) * .3), foto.width * k, foto.height * k); x.restore();
+    x.lineWidth = 22; x.strokeStyle = ID.creme; x.beginPath(); x.arc(400, 400, 360, 0, Math.PI * 2); x.stroke();
+    x.lineWidth = 10; x.strokeStyle = ID.verm; x.beginPath(); x.arc(400, 400, 378, 0, Math.PI * 2); x.stroke();
+    rr(x, 230, 6, 340, 74, 37); x.fillStyle = ID.preto; x.fill(); fonte(x, 500, 26, M, 4); x.fillStyle = ID.creme; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(h.carona ? 'NA RESENHA' : 'TREINO PAGO', 400, 44); x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+    const tag = h.carona ? 'de carona' : '+' + km + ' km pro crew'; fonte(x, 800, h.carona ? 96 : 78, D, -3); const tw = x.measureText(tag).width;
+    rr(x, 400 - tw / 2 - 50, 680, tw + 100, 150, 75); x.fillStyle = ID.verm; x.fill();
+    x.fillStyle = ID.creme; x.textBaseline = 'middle'; x.textAlign = 'center'; x.fillText(tag, 400, 760); x.textAlign = 'left';
+    lista.push({ c, nome: 'foto' }); }
+
+  // 3) número do membro
+  { const [c, x] = novo(700, 700);
+    x.fillStyle = ID.preto; x.beginPath(); x.arc(350, 350, 330, 0, Math.PI * 2); x.fill();
+    x.lineWidth = 18; x.strokeStyle = ID.verm; x.beginPath(); x.arc(350, 350, 318, 0, Math.PI * 2); x.stroke();
+    x.textAlign = 'center'; x.fillStyle = ID.creme; fonte(x, 500, 34, M, 6); x.fillText('MEMBRO Nº', 350, 210);
+    fonte(x, 800, 300, D, -14); x.fillText(num || 'RD', 350, 470); ponto(x, 350 + x.measureText(num || 'RD').width / 2 + 6, 455, 30);
+    fonte(x, 500, 28, M, 3); x.fillStyle = 'rgba(237,233,225,.8)'; x.fillText(nome.slice(0, 22), 350, 540); fonte(x, 500, 24, M, 4); x.fillStyle = ID.verm; x.fillText('FAZ PARTE DO CREW', 350, 588); x.textAlign = 'left';
+    lista.push({ c, nome: 'numero' }); }
+
+  // 4) logo em faixa vermelha com xadrez
+  { const [c, x] = novo(1000, 320);
+    rr(x, 20, 20, 960, 280, 140); x.save(); x.clip(); x.fillStyle = ID.verm; x.fillRect(0, 0, 1000, 320);
+    xadrez(x, 20, 262, 960, 19, 2); x.restore();
+    logoEm(x, 84, 104, 300);
+    x.fillStyle = 'rgba(237,233,225,.55)'; x.fillRect(412, 92, 4, 120);
+    x.fillStyle = ID.creme; fonte(x, 800, 92, D, -4); x.textBaseline = 'alphabetic'; const tp = h.carona ? 'resenha paga' : 'treino pago'; x.fillText(tp, 448, 180); ponto(x, 448 + x.measureText(tp).width + 10, 172, 20);
+    lista.push({ c, nome: h.carona ? 'resenha-paga' : 'treino-pago' }); }
+
+  // 5) somando com o crew
+  { const [c, x] = novo(1000, 440);
+    rr(x, 20, 20, 960, 400, 56); x.fillStyle = ID.creme; x.fill();
+    x.fillStyle = ID.verm; x.fillRect(20, 70, 16, 300);
+    fonte(x, 500, 30, M, 4); x.fillStyle = '#5d5b56'; x.textBaseline = 'top'; x.fillText('JUNTOS O CREW JÁ SOMA', 80, 70);
+    x.textBaseline = 'alphabetic'; x.fillStyle = ID.preto; const tot = fmt((CREW && CREW.km) || 0);
+    fonte(x, 800, 190, D, -9); x.fillText(tot, 74, 300); const w = x.measureText(tot).width; fonte(x, 800, 90, D, -3); x.fillText('km', 74 + w + 14, 300); ponto(x, 74 + w + 14 + x.measureText('km').width + 10, 292, 26);
+    fonte(x, 500, 28, M, 3); x.fillStyle = ID.verm; x.fillText(h.carona ? 'E A RESENHA TAMBÉM CONTA' : 'E HOJE TEM ' + km + ' KM SEUS AÍ DENTRO', 80, 370);
+    lista.push({ c, nome: 'crew' }); }
+
+  const row = $('stkRow'); row.innerHTML = '';
+  lista.forEach(({ c, nome: n }) => {
+    const url = c.toDataURL('image/png'), fig = document.createElement('figure'); fig.className = 'stk-it';
+    fig.innerHTML = '<div class="pv"><img alt=""></div><button type="button">Compartilhar</button>';
+    fig.querySelector('img').src = url; fig.querySelector('img').alt = 'Sticker ' + n;
+    fig.querySelector('button').addEventListener('click', async () => {
+      const blob = await new Promise(r => c.toBlob(r, 'image/png')), arq = new File([blob], `rundept-${n}.png`, { type: 'image/png' });
+      try { if (navigator.canShare && navigator.canShare({ files: [arq] })) { await navigator.share({ files: [arq], title: 'Run Dept.' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = arq.name; document.body.appendChild(a); a.click(); a.remove(); toast('Sticker salvo.');
+    });
+    row.appendChild(fig);
+  });
+}
+
+$('ckQuick').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { $('ckKm').value = b.textContent; $('ckKm').focus(); }));
+$('fCk').addEventListener('submit', async e => {
+  e.preventDefault(); const m = $('ckMsg'), v = $('ckKm').value.trim();
+  const km = parseFloat(v.replace(',', '.'));
+  if (!(km > 0 && km <= (P.kmMax || 60))) { m.className = 'msg bad'; m.textContent = 'Coloca quantos km você fez (até ' + (P.kmMax || 60) + ').'; return; }
+  const b = e.target.querySelector('[type=submit]'); b.disabled = true; m.className = 'msg'; m.textContent = 'Somando…';
+  const r = await chama(comToken({ action: 'checkin', km: v, tempo: $('ckTempo').value.trim() }));
+  b.disabled = false; if (sessaoAcabou(r)) return;
+  if (!r.ok) { m.className = 'msg bad'; m.textContent = r.erro; return; }
+  m.textContent = ''; P = r.perfil; CREW = r.crew; render(); RD_CREW.countUp($('kmMeu'), P.km, 900); toast(r.aviso || 'Check-out feito.'); $('ckKm').value = ''; $('ckTempo').value = '';
+});
+$('btnCarona').addEventListener('click', async () => {
+  const m = $('ckMsg'), b = $('btnCarona'); b.disabled = true; m.className = 'msg'; m.textContent = 'Subindo na carona…';
+  const r = await chama(comToken({ action: 'checkin', carona: true }));
+  b.disabled = false; if (sessaoAcabou(r)) return;
+  if (!r.ok) { m.className = 'msg bad'; m.textContent = r.erro; return; }
+  m.textContent = ''; P = r.perfil; CREW = r.crew; render(); toast(r.aviso || 'Check-out de carona feito.');
+});
+
+$('cFoto').addEventListener('change', async () => {
+  const file = $('cFoto').files[0]; if (!file) return;
+  try {
+    const bmp = await createImageBitmap(file);
+    const W = 800, H = 1000, k = Math.max(W / bmp.width, H / bmp.height), w = bmp.width * k, h = bmp.height * k;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    cv.getContext('2d').drawImage(bmp, (W - w) / 2, Math.min(0, (H - h) * 0.35), w, h);
+    fotoNova = cv.toDataURL('image/jpeg', 0.85); removerFoto = false; pv();
+  } catch (e) { toast('Não deu pra ler essa imagem. Tenta um JPG ou PNG.', true); }
+  $('cFoto').value = '';
+});
+$('fCard').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!$('cNome').value.trim()) { toast('Coloca seu nome.', true); return; }
+  const b = e.target.querySelector('[type=submit]'); b.disabled = true; b.textContent = fotoNova ? 'Enviando a foto…' : 'Salvando…';
+  const r = await chama(comToken({ action: 'meuCard', nome: $('cNome').value.trim(), funcao: $('cFuncao').value.trim(), fotoNova, removerFoto, mostrar: $('cMostrar').checked ? 'sim' : 'não' }));
+  b.disabled = false; b.textContent = 'Salvar meu card'; if (sessaoAcabou(r)) return;
+  if (!r.ok) { toast(r.erro, true); return; }
+  P = r.perfil; CREW = r.crew; render(); toast(r.aviso || 'Card salvo.');
+});
+$('fSenha').addEventListener('submit', async e => {
+  e.preventDefault();
+  if ($('sNova').value.length < 6) { toast('A senha nova precisa ter pelo menos 6 caracteres.', true); return; }
+  const r = await chama(comToken({ action: 'trocarSenha', atual: $('sAtual').value, nova: $('sNova').value }));
+  if (sessaoAcabou(r)) return; toast(r.ok ? (r.aviso || 'Senha trocada.') : r.erro, !r.ok); if (r.ok) { $('sAtual').value = ''; $('sNova').value = ''; }
+});
+
+/* links do painel (WhatsApp) */
+const links = () => document.querySelectorAll('[data-link]').forEach(a => { const u = C[a.dataset.link] || C[a.dataset.fallback]; if (u) a.href = u; });
+links(); if (window.RD_CONFIG_READY) RD_CONFIG_READY.then(links);
+
+/* ---------- já logado neste aparelho? ---------- */
+(async () => {
+  const s = S.get();
+  // prévia (sem planilha): logado como membro de exemplo pela barra de prévia
+  if (!C.api && s && s.token === 'previa') { DEMO = true; $('demoTag').hidden = false; entrou(await demo({ action: 'entrar' })); return; }
+  if (!s || !s.token || !C.api) { mostra('auth'); return; }
+  $('aNome').textContent = (s.nome || '').split(' ')[0] || '…'; $('aNum').textContent = 'Membro Nº ' + (s.codigo || '—'); mostra('app');
+  const r = await chama({ action: 'eu', token: s.token });
+  if (sessaoAcabou(r)) return;
+  if (r.ok) entrou(r); else toast(r.erro || 'Não deu pra carregar seus dados.', true);
+})();
+}
+</script>
+</body>
+</html>

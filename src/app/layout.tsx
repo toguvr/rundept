@@ -30,7 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="pt-BR" className={`${bricolage.variable} ${geistMono.variable} ${contorno.variable}`} suppressHydrationWarning>
       <body>
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js');try{if((JSON.parse(localStorage.getItem('rd-sessao')||'null')||{}).token)document.documentElement.classList.add('logado')}catch(e){}" }} />
         {children}
       </body>
     </html>

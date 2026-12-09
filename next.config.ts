@@ -20,6 +20,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     // rundept.com.br -> www.rundept.com.br (canonical único)
     return [
+      // o check-out agora fica na área do membro (QR codes antigos continuam valendo)
+      { source: '/checkin', destination: '/area/#checkout', permanent: false },
       {
         source: '/:path*',
         has: [{ type: 'host', value: 'rundept.com.br' }],

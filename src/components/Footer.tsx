@@ -15,8 +15,9 @@ export default function Footer() {
           <li><a href="/#agenda">Agenda</a></li>
           <li><a href="/#acoes">Ações</a></li>
           <li><a href="/fotos/">Fotos</a></li>
-          <li><a href="/membros/">Membros</a></li>
-          <li><a href="/checkin/">Check-out</a></li>
+          <li><a href="/#membros">Membros</a></li>
+          <li><a href="/cadastro/">Fazer cadastro</a></li>
+          <li><a href="/area/">Área do membro</a></li>
           <li><a href={SITE.instagram} target="_blank" rel="noopener me">Instagram</a></li>
         </ul>
       </nav>

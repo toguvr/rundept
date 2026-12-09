@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Objetivo do crew · Run Dept.</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0B0B0B">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Geist+Mono:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="../assets/css/style.css">
+<style>
+/* ===== Tela do objetivo · feita para TV/tablet na tenda (16:9), funciona no celular ===== */
+html,body{height:100%}
+body{overflow-x:hidden;background:radial-gradient(120% 90% at 20% 100%,#2a0507 0%,#0B0B0B 55%)}
+.h1{font-family:var(--f-d);font-weight:800;letter-spacing:-0.045em;line-height:.92;margin:0}
+.k{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#bdb9b0;margin:0}
+.mut{color:#8a877f}
+
+/* login */
+.login{min-height:100svh;display:grid;place-items:center;padding:20px}
+.lcard{width:min(100%,420px);display:grid;gap:14px;padding:28px 22px;border-radius:26px;background:#121211;border:1px solid var(--line)}
+.lcard .h1{font-size:44px}
+.lcard p{margin:0;font-size:13px;color:#a8a49b;line-height:1.6}
+.f{display:grid;gap:6px}
+.f span{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#bdb9b0}
+.f input{min-height:50px;padding:12px 14px;border-radius:14px;border:1px solid rgba(237,233,225,.16);background:#0f0f0e;color:var(--paper);font-family:var(--f-m);font-size:16px}
+.f input:focus{outline:none;border-color:var(--paper)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(237,233,225,.3);background:transparent;color:var(--paper);font-family:var(--f-d);font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--paper)}
+.btn.fill{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.btn.sm{min-height:36px;padding:0 14px;font-size:12px}
+.msg{margin:0;font-size:13px;min-height:1.3em;color:#f3a7aa}
+
+/* tela */
+.tela{min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;gap:clamp(10px,1.6vh,22px);padding:clamp(12px,2vh,26px) clamp(14px,2.4vw,40px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top .logo{width:clamp(96px,8vw,140px)}
+.top .mid{display:flex;align-items:center;gap:12px;min-width:0}
+.live{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(225,29,36,.14);border:1px solid rgba(225,29,36,.5);font-size:11px;letter-spacing:.18em;text-transform:uppercase}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 0 rgba(225,29,36,.7)}
+.live.sim{background:#3a2a00;border-color:#6b5200;color:#ffd977}.live.sim i{background:#ffd977}
+.top .acts{display:flex;gap:6px}
+@media (max-width:640px){.top .acts .opt{display:none}}
+
+.main{display:grid;gap:clamp(14px,2vw,30px);min-height:0}
+@media (min-width:980px){.main{grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);align-items:start}}
+
+/* TV com o jogo */
+.placar{display:grid;place-items:center;min-height:0}
+.tv{position:relative;width:min(100%,calc((100svh - 330px) * 4 / 3));min-width:min(100%,520px);aspect-ratio:4/3;filter:drop-shadow(0 26px 40px rgba(0,0,0,.6))}
+.tv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:transparent;color-scheme:normal}
+/* quem ajudou */
+.feed{display:grid;grid-template-rows:auto 1fr;gap:10px;min-height:0;padding:clamp(14px,1.6vw,22px);border-radius:24px;background:rgba(18,18,17,.8);border:1px solid var(--line)}
+.feed h2{font-family:var(--f-d);font-weight:800;font-size:clamp(20px,1.8vw,28px);letter-spacing:-0.03em;margin:0;display:flex;justify-content:space-between;align-items:baseline}
+.feed h2 small{font-family:var(--f-m);font-weight:400;font-size:11px;color:#8a877f;letter-spacing:.1em;text-transform:uppercase}
+.fl{list-style:none;margin:0;padding:0;display:grid;gap:8px;align-content:start;overflow:hidden;max-height:min(64vh,640px)}
+.it{display:grid;grid-template-columns:clamp(46px,4.2vw,62px) minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px;border-radius:16px;background:#151514;border:1px solid rgba(237,233,225,.06)}
+.it.novo{animation:entra .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes entra{from{opacity:0;transform:translateY(-14px) scale(.98)}to{opacity:1;transform:none}}
+.ph{aspect-ratio:4/5;border-radius:10px;overflow:hidden;background:#232321;display:grid;place-items:center;font-family:var(--f-d);font-weight:800;color:#55534e;position:relative}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.it b{display:block;font-family:var(--f-d);font-weight:700;font-size:clamp(15px,1.25vw,19px);line-height:1.1}
+.it b i{font-style:normal;color:var(--red);margin-right:6px;font-size:.8em}
+.it span{font-size:clamp(11px,.9vw,13px);color:#a8a49b}
+.it .q{font-family:var(--f-d);font-weight:800;font-size:clamp(20px,1.9vw,30px);letter-spacing:-0.03em;white-space:nowrap}
+.it .q small{font-size:.5em;margin-left:2px}
+.it.car .q{font-size:clamp(11px,.9vw,13px);font-family:var(--f-m);font-weight:500;letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:999px;background:#3a2a00;color:#ffd977;display:flex;gap:6px;align-items:center}
+.it.car .q svg{width:18px;height:18px}
+.vazio{padding:30px 10px;text-align:center;color:#8a877f;font-size:13px}
+
+/* rota: até onde a gente chegou */
+.rota{padding:clamp(14px,1.6vw,22px) clamp(16px,2vw,28px) clamp(16px,1.8vw,24px);border-radius:24px;background:rgba(18,18,17,.8);border:1px solid var(--line)}
+.rota-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:clamp(14px,2vh,22px)}
+.rota-h h2{font-family:var(--f-d);font-weight:800;font-size:clamp(18px,1.6vw,24px);letter-spacing:-0.02em;margin:0}
+.rota-h small{font-size:11px;color:#8a877f}
+.rtrack{position:relative;margin:0 clamp(44px,6%,90px);padding-bottom:clamp(58px,7vh,76px)}
+.trilho{position:relative;height:6px;border-radius:9px;background:rgba(237,233,225,.12)}
+.trilho .ok{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:inherit;background:var(--red);transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
+.runner{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--paper);box-shadow:0 0 0 5px rgba(225,29,36,.6);transition:left 1.2s cubic-bezier(.2,.7,.2,1);z-index:2}
+.metas{list-style:none;margin:0;padding:0;position:absolute;left:0;right:0;top:-6px}
+.metas li{position:absolute;top:0;width:150px;margin-left:-75px;display:grid;justify-items:center;gap:6px;text-align:center}
+.metas .pt{width:18px;height:18px;border-radius:50%;background:#1b1b19;border:2px solid rgba(237,233,225,.3);display:grid;place-items:center;font-size:10px;color:var(--ink)}
+.metas li.on .pt{background:var(--red);border-color:var(--red);color:var(--paper)}
+.metas b{font-family:var(--f-d);font-weight:800;font-size:clamp(13px,1.25vw,20px);letter-spacing:-0.02em;line-height:1.05}
+.metas span{font-size:clamp(9px,.75vw,11px);color:#8a877f;letter-spacing:.06em}
+.metas li.on b{color:var(--paper)} .metas li:not(.on) b{color:#8a877f}
+.metas li.prox b{color:var(--paper)}
+.metas .tag{font-size:9px;letter-spacing:.14em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--red)}
+@media (max-width:760px){.rtrack{margin:0;padding-bottom:0}.trilho{margin-bottom:16px}.metas{position:static;display:grid;gap:8px}.metas li{position:static;width:auto;margin:0;grid-template-columns:18px 1fr auto;justify-items:start;text-align:left;align-items:center;column-gap:10px}.metas li span:not(.pt):not(.tag){grid-column:2}.metas li .tag{grid-column:3;grid-row:1}}
+
+</style>
+</head>
+<body>
+
+<!-- ============ ENTRAR (só admin) ============ -->
+<section class="login" id="vLogin">
+  <form class="lcard" id="fLogin" autocomplete="on">
+    <img src="../assets/logo/horizontal-creme.svg" alt="Run Dept." width="120" height="30" style="width:120px">
+    <p class="k" style="margin-top:8px">Tela da tenda</p>
+    <h1 class="h1">Objetivo<i class="dot"></i></h1>
+    <p>O copo do crew enchendo com os check-outs, em tempo real. Abra numa TV ou tablet e deixe na tenda. Só com a senha do painel.</p>
+    <input type="text" name="username" value="admin" autocomplete="username" hidden>
+    <label class="f"><span>Senha do painel</span><input type="password" id="senha" autocomplete="current-password" required></label>
+    <button class="btn fill" type="submit" style="min-height:50px">Abrir a tela</button>
+    <p class="msg" id="lMsg" role="status"></p>
+  </form>
+</section>
+
+<!-- ============ TELA ============ -->
+<div class="tela" id="vTela" hidden>
+  <header class="top">
+    <img class="logo" src="../assets/logo/horizontal-creme.svg" alt="Run Dept." width="140" height="35">
+    <div class="mid"><span class="live" id="live"><i></i><span id="liveTxt">Ao vivo</span></span></div>
+    <div class="acts"><button class="btn sm opt" type="button" id="btnFull">Tela cheia</button><button class="btn sm" type="button" id="btnSair">Sair</button></div>
+  </header>
+
+  <main class="main">
+    <section class="placar" aria-label="Jogo do objetivo">
+      <div class="tv"><iframe id="jogo" src="jogo/?embed" title="Jogo: a dupla Run Dept correndo com os km do crew" allow="fullscreen"></iframe></div>
+    </section>
+
+    <section class="feed" aria-label="Quem ajudou">
+      <h2>Quem ajudou <small id="periodo"></small></h2>
+      <ul class="fl" id="fl"><li class="vazio">Os check-outs aparecem aqui assim que a galera terminar o treino.</li></ul>
+    </section>
+  </main>
+
+  <section class="rota" aria-label="Até onde a gente chegou">
+    <div class="rota-h"><h2>Até onde a gente chegou saindo do Barreira Cravo</h2><small id="jorTxt">Jornada pelo litoral até o sul da Bahia · distâncias aproximadas pela estrada</small></div>
+    <div class="rtrack"><div class="trilho"><span class="ok" id="trOk"></span><span class="runner" id="runner" style="left:0"></span></div>
+    <ol class="metas" id="metas"></ol></div>
+  </section>
+</div>
+
+
+<script src="../assets/js/config.js"></script>
+<script>
+{
+const C = window.RD_CONFIG || {}, $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = n => (Number(n) || 0).toLocaleString('pt-BR', { minimumFractionDigits: n % 1 ? 1 : 0, maximumFractionDigits: 1 });
+const ini = n => String(n || '').trim().split(/\s+/).slice(0, 2).map(p => p[0] || '').join('').toUpperCase() || 'RD';
+const fotoSrc = f => !f ? '' : /^(https?:|data:)/.test(f) || f.startsWith('/') ? f : '../' + f.replace(/\.webp$/, '-sm.webp');
+const CARRO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14l2-5a2 2 0 0 1 2-1.3h10A2 2 0 0 1 19 9l2 5v4h-2"/><path d="M3 14v4h2M9 18h6"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/><path d="M3 14h18"/></svg>';
+
+// Jornada de ~1.000 km: Barreira Cravo (VR) → Rio → litoral norte pela BR-101 → sul da Bahia (estrada, aproximado)
+const CIDADES = [
+  { nome: 'Piraí', km: 35 }, { nome: 'Nova Iguaçu', km: 93 }, { nome: 'Rio de Janeiro', km: 130 }, { nome: 'Niterói', km: 140 },
+  { nome: 'Rio Bonito', km: 207 }, { nome: 'Cabo Frio', km: 272 }, { nome: 'Búzios', km: 306 }, { nome: 'Macaé', km: 340 },
+  { nome: 'Campos', km: 420 }, { nome: 'Guarapari', km: 605 }, { nome: 'Vitória', km: 660 }, { nome: 'São Mateus', km: 860 },
+  { nome: 'Divisa ES/BA', km: 920 }, { nome: 'Sul da Bahia', km: 1000 }
+];
+const jogo = () => document.getElementById('jogo').contentWindow;
+const manda = m => { try { jogo().postMessage(Object.assign({ rd: m.rd }, m), '*'); } catch (e) {} };
+let jogoPronto = false, estadoInicial = null;
+addEventListener('message', e => { const m = e.data || {};
+  if (m.rd === 'pronto'){ jogoPronto = true; if (estadoInicial) manda(estadoInicial); }
+  if (m.rd === 'mostrando' && D){ desenha(D, [m.chave]); } });
+
+let SIM = false, senha = '', D = null, visto = new Set(), fila = [], timer = null;
+
+/* ---------- entrar ---------- */
+async function pede() {
+  if (SIM) return sim.estado();
+  const r = await fetch(C.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'admin', senha, op: 'objetivo' }) });
+  return r.json();
+}
+function abre() { $('vLogin').hidden = true; $('vTela').hidden = false; $('live').classList.toggle('sim', SIM); $('liveTxt').textContent = SIM ? 'Simulação' : 'Ao vivo'; tick(true); clearInterval(timer); timer = setInterval(tick, SIM ? 2500 : 6000); acorda(); }
+$('fLogin').addEventListener('submit', async e => {
+  e.preventDefault(); const m = $('lMsg'); m.textContent = '';
+  if (!C.api) { if (window.RD_PREVIA && RD_PREVIA.confereSenha($('senha').value)) { RD_PREVIA.setModo('admin'); SIM = true; await sim.inicia(); abre(); } else m.textContent = 'Senha incorreta.'; return; }
+  senha = $('senha').value; m.style.color = '#a8a49b'; m.textContent = 'Abrindo…';
+  try { const r = await pede(); if (r && r.ok) { m.textContent = ''; guarda(); D = r; abre(); } else { m.style.color = ''; m.textContent = (r && r.erro) || 'Senha incorreta.'; } }
+  catch (err) { m.style.color = ''; m.textContent = 'Sem conexão com o site.'; }
+});
+const guarda = () => { try { localStorage.setItem('rd-tela', JSON.stringify({ senha })); } catch (e) {} };
+$('btnSair').addEventListener('click', () => { try { localStorage.removeItem('rd-tela'); } catch (e) {} clearInterval(timer); location.reload(); });
+$('btnFull').addEventListener('click', () => { const d = document.documentElement; (document.fullscreenElement ? document.exitFullscreen() : d.requestFullscreen && d.requestFullscreen()); });
+// mantém a tela acesa na TV/tablet
+let lock = null; async function acorda() { try { if ('wakeLock' in navigator) lock = await navigator.wakeLock.request('screen'); } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !$('vTela').hidden) acorda(); });
+
+setTimeout(async () => {
+  let t = null; try { t = JSON.parse(localStorage.getItem('rd-tela') || 'null'); } catch (e) {}
+  if (!C.api) { if ((window.RD_PREVIA && RD_PREVIA.modo() === 'admin') || (t && t.previa)) { SIM = true; await sim.inicia(); abre(); } return; }
+  const s = (t && t.senha) || (() => { try { return sessionStorage.getItem('rd-adm'); } catch (e) { return ''; } })();
+  if (s) { senha = s; try { const r = await pede(); if (r && r.ok) { guarda(); D = r; abre(); } } catch (e) {} }
+}, 0);
+
+/* ---------- atualização ---------- */
+const chave = r => [r.hora, r.nome, r.km, r.carona].join('|');
+async function tick(primeira) {
+  let r; try { r = await pede(); } catch (e) { $('liveTxt').textContent = 'Reconectando…'; return; }
+  if (!r || !r.ok) { if (r && r.auth === false) { try { localStorage.removeItem('rd-tela'); } catch (e) {} location.reload(); } return; }
+  $('liveTxt').textContent = SIM ? 'Simulação' : 'Ao vivo';
+  const novos = r.feed.filter(x => !visto.has(chave(x)));
+  r.feed.forEach(x => visto.add(chave(x)));
+  D = r;
+  manda({ rd: 'estado', meta: r.meta, jornada: r.jornada || 0, semana: r.inicio === r.fim ? dataBr(r.inicio) : dataBr(r.inicio) + ' a ' + dataBr(r.fim) });
+  if (primeira) { kmEnviado = Number(r.km) || 0; estadoInicial = { rd: 'estado', inicial: true, meta: r.meta, km: kmEnviado, jornada: r.jornada || 0, semana: r.inicio === r.fim ? dataBr(r.inicio) : dataBr(r.inicio) + ' a ' + dataBr(r.fim) }; if (jogoPronto) manda(estadoInicial); desenha(r, []); return; }
+  if (novos.length) { novos.reverse().forEach(n => fila.push(n)); proximo(); }
+}
+// cada check-out novo vai para o jogo (placa passando, ~8 s) e entra na lista com a foto quando aparece lá
+let kmEnviado = 0;
+function proximo() {
+  while (fila.length) {
+    const n = fila.shift(); kmEnviado = Math.round((kmEnviado + (n.carona ? 0 : Number(n.km) || 0)) * 10) / 10;
+    manda({ rd: 'checkout', nome: n.nome, numero: n.numero, km: n.km, carona: n.carona, total: kmEnviado, chave: chave(n) });
+  }
+}
+
+/* ---------- desenho ---------- */
+function desenha(r, destaque) {
+  const meta = Number(r.meta) || 300, km = Number(r.km) || 0, jor = Number(r.jornada) || 0, pos = jor + km;
+  $('periodo').textContent = r.inicio === r.fim ? dataBr(r.inicio) : dataBr(r.inicio) + ' a ' + dataBr(r.fim);
+  // rota: largada + as próximas 6 cidades da jornada a partir de onde a semana começou
+  const prox6 = CIDADES.filter(c => c.km > jor).slice(0, 6);
+  const nos = [{ nome: jor > 0 ? 'Largada da semana' : 'Barreira Cravo', km: jor }].concat(prox6);
+  const fr = i => i / (nos.length - 1);
+  let p = 1; for (let i = 0; i < nos.length - 1; i++) if (pos < nos[i + 1].km) { p = fr(i) + (pos - nos[i].km) / (nos[i + 1].km - nos[i].km) * (fr(i + 1) - fr(i)); break; }
+  const prox = nos.findIndex(n => pos < n.km);
+  $('metas').innerHTML = nos.map((n, i) => i === 0 ? `<li class="on" style="left:0%"><span class="pt">✓</span><b>${esc(n.nome)}</b><span>${jor > 0 ? 'KM ' + fmt(jor) + ' DA JORNADA' : 'LARGADA'}</span></li>`
+    : `<li style="left:${fr(i) * 100}%" class="${pos >= n.km ? 'on' : ''}${i === prox ? ' prox' : ''}"><span class="pt">${pos >= n.km ? '✓' : ''}</span><b>${esc(n.nome)}</b><span>≈${n.km} KM DE VR</span>${i === prox ? '<span class="tag">Próxima</span>' : ''}</li>`).join('');
+  $('trOk').style.width = (p * 100) + '%'; $('runner').style.left = (p * 100) + '%';
+  $('jorTxt').textContent = `Semana: ${fmt(km)} de ${fmt(meta)} km · jornada ${fmt(pos)} de 1.000 km pelo litoral até o sul da Bahia (distâncias aproximadas)`;
+  // quem ajudou
+  const fl = $('fl');
+  fl.innerHTML = r.feed.length ? r.feed.slice(0, 9).map(x => {
+    const f = fotoSrc(x.foto), novo = destaque.includes(chave(x));
+    return `<li class="it${x.carona ? ' car' : ''}${novo ? ' novo' : ''}"><span class="ph">${f ? `<img src="${esc(f)}" alt="" loading="lazy">` : esc(ini(x.nome))}</span><span><b>${x.numero != null ? `<i>${String(x.numero).padStart(2, '0')}</i>` : ''}${esc(x.nome)}</b><span>${x.carona ? 'veio pela resenha' : 'ajudou na corrida com'}</span></span><span class="q">${x.carona ? CARRO + 'tá de carona' : fmt(x.km) + '<small>km</small>'}</span></li>`;
+  }).join('') : '<li class="vazio">Os check-outs aparecem aqui assim que a galera terminar o treino.</li>';
+}
+const dataBr = iso => { const [y, m, d] = String(iso || '').split('-'); return d ? d + '.' + m : ''; };
+
+/* ---------- simulação (prévia, sem planilha): números fictícios ---------- */
+const sim = (() => {
+  const EXTRAS = ['Rafael Souza', 'Juliana Martins', 'Pedro Henrique', 'Bruna Carvalho', 'Thiago Rocha', 'Larissa Pires', 'Marcos Vieira', 'Camila Freitas', 'Diego Alves', 'Fernanda Lima', 'Gustavo Reis', 'Patrícia Nunes'];
+  const KMS = [5, 6, 8, 10, 10, 12, 14, 15, 16, 18, 21.1];
+  let pessoas = [], feed = [], meta = 300, t0 = Date.now() - 7000;
+  const curto = n => { const p = n.split(' '); return p.length > 1 ? p[0] + ' ' + p[p.length - 1][0] + '.' : n; };
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  let recentes = [];
+  const evento = (h, carona) => { let p = pick(pessoas), n = 0; while (recentes.includes(p.nome) && n++ < 20) p = pick(pessoas); recentes = [p.nome].concat(recentes).slice(0, 8); return { nome: p.nome, numero: p.numero, foto: p.foto, km: carona ? 0 : pick(KMS), carona: !!carona, hora: h }; };
+  // a semana começa zerada: a dupla larga da tenda no Barreira Cravo
+  function base() { feed = []; }
+  return {
+    async inicia() {
+      let ms = []; try { ms = await (await fetch('../assets/data/membros.json')).json(); } catch (e) {}
+      pessoas = ms.filter(m => m.nome && m.nome !== 'Nome do membro').map(m => ({ nome: curto(m.nome), numero: m.numero, foto: m.foto }))
+        .concat(EXTRAS.map((n, i) => ({ nome: curto(n), numero: 10 + i * 3, foto: '' })));
+      base();
+    },
+    estado() {
+      // um check-out novo a cada ~5 s; depois da meta, recomeça
+      const km = feed.reduce((s, x) => s + x.km, 0);
+      if (Date.now() - t0 > 12000) { t0 = Date.now(); if (km >= meta + 15) base(); else feed.unshift(evento(Date.now(), Math.random() < .2)); }
+      const tot = Math.round(feed.reduce((s, x) => s + x.km, 0) * 10) / 10, hoje = new Date().toISOString().slice(0, 10);
+      return { ok: true, titulo: 'Fim de semana na tenda (simulação)', meta, jornada: 0, inicio: hoje, fim: hoje, km: tot, pessoas: feed.filter(x => !x.carona).length, caronas: feed.filter(x => x.carona).length, feed: feed.slice(0, 80) };
+    }
+  };
+})();
+}
+</script>
+</body>
+</html>

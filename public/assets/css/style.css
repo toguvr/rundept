@@ -24,6 +24,7 @@ img{display:block;max-width:100%;height:auto}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--red);outline-offset:3px}
 [hidden]{display:none!important}
+html:not(.logado) [data-so-logado]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.intro{display:none!important}.rv{opacity:1!important;transform:none!important}}
 
 .wrap{max-width:var(--wrap);margin:0 auto;padding-inline:clamp(20px,4vw,48px)}

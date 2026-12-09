@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Run Dept · Objetivo</title>
+<meta name="claude:search" content="Tela de objetivo em estilo videogame pixel art 4:3, com uma dupla de corredores saindo de uma tenda e correndo por cenários do litoral brasileiro em esteira. Mostra estamina, quilômetros da semana, minimapa, faixa de cidades e placas de check-out com foto de quem correu. Parece um jogo retrô de plataforma lateral numa TV antiga.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/silkscreen@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/silkscreen@5/700.css">
+<style>
+  :root{--preto:#0B0B0B;--creme:#EDE9E1;--verm:#E11D24;--ouro:#ffd23f;--px:'Silkscreen',ui-monospace,monospace}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#07080c;overflow:hidden}
+  body{display:grid;place-items:center;font-family:var(--px);color:var(--creme)}
+  /* moldura de TV antiga em volta da tela 4:3 */
+  /* monitor CRT: moldura bege grossa, aro escuro, vidro curvo com reflexo e vinheta */
+  #tv{position:relative;width:min(100vw,133.33vh);aspect-ratio:4/3;padding:2.4% 4.2% 3.9%;border-radius:4.6%/6.2%;
+    background:linear-gradient(165deg,#e3dac8 0%,#cfc4ae 38%,#b8ac95 78%,#a3967e 100%);
+    box-shadow:inset 0 .5vmin .3vmin rgba(255,255,255,.55),inset 0 -.8vmin 1vmin rgba(0,0,0,.28),inset .6vmin 0 .8vmin rgba(255,255,255,.18),0 2vmin 6vmin rgba(0,0,0,.6)}
+  #tv::after{content:'';position:absolute;right:5.2%;bottom:1.25%;width:1.1%;aspect-ratio:1;border-radius:50%;background:#7dff8a;box-shadow:0 0 .8vmin #7dff8a,inset 0 0 .2vmin rgba(0,0,0,.4)}
+  #tv::before{content:'RUN DEPT.';position:absolute;left:50%;bottom:.9%;transform:translateX(-50%);font:700 1.15vmin/1 var(--px);letter-spacing:.35em;color:#8f846f;text-shadow:0 1px 0 rgba(255,255,255,.4)}
+  #tela{position:relative;width:100%;height:100%;container-type:inline-size;overflow:hidden;border-radius:5.5%/7.5%;background:#000;
+    box-shadow:0 0 0 .9vmin #2b2721,0 0 0 1.3vmin #8e826c,inset 0 0 3cqw rgba(0,0,0,.55)}
+  #vidro{position:absolute;inset:0;pointer-events:none;z-index:20;border-radius:inherit;
+    background:linear-gradient(118deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.07) 22%,rgba(255,255,255,0) 23%),
+      radial-gradient(ellipse 75% 70% at 50% 48%,rgba(0,0,0,0) 62%,rgba(0,0,0,.42) 100%);
+    box-shadow:inset 0 0 2.5cqw rgba(0,0,0,.6),inset 0 .6cqw 1.2cqw rgba(255,255,255,.06)}
+  #jogo{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+  /* linhas de varredura leves */
+  #tela::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 3px,rgba(0,0,0,.07) 3px 4px);mix-blend-mode:multiply}
+  .hud{position:absolute;pointer-events:none}
+  .pix{background:rgba(11,11,11,.78);border:.3cqw solid var(--creme);box-shadow:0 0 0 .3cqw var(--preto)}
+  .rot{font-size:1.25cqw;letter-spacing:.06em;color:#cfc8bb;text-transform:uppercase}
+  /* estamina (canto superior esquerdo) */
+  #est{left:2.4cqw;top:2.4cqw;padding:.8cqw 1cqw;display:grid;gap:.6cqw}
+  .linha{display:flex;align-items:center;gap:.8cqw}
+  .linha img{width:3.6cqw;height:3.6cqw;image-rendering:pixelated;background:#2a2d38;border:.25cqw solid var(--creme)}
+  .barra{display:flex;gap:.25cqw}
+  .barra i{width:1.45cqw;height:2cqw;background:#2a2d38;display:block}
+  .barra i.on{background:var(--verm);box-shadow:inset 0 -.4cqw 0 #9c0f15}
+  .barra i.on.ok{background:#ff5a5f}
+  /* km (canto superior direito) */
+  #km{right:2.4cqw;top:2.4cqw;padding:.8cqw 1.4cqw;text-align:right}
+  #km .num{font-size:5.2cqw;font-weight:700;line-height:1;display:flex;align-items:center;gap:1cqw;justify-content:flex-end;color:#fff}
+  #km .num b{display:inline-block;width:2cqw;height:2cqw;background:var(--verm);box-shadow:inset -.4cqw -.4cqw 0 #9c0f15}
+  #km .de{font-size:1.35cqw;margin-top:.5cqw;color:#cfc8bb}
+  #km .extra{font-size:1.25cqw;color:var(--ouro);margin-top:.35cqw}
+  #mapa{right:2.4cqw;top:15.6cqw;padding:.5cqw}
+  #mapa canvas{display:block;width:15cqw;height:15cqw;image-rendering:pixelated}
+  /* aviso do check-out */
+  #aviso{left:50%;top:2.4cqw;transform:translate(-50%,-140%);padding:.8cqw 1.6cqw .8cqw .8cqw;display:flex;align-items:center;gap:1.2cqw;transition:transform .35s cubic-bezier(.2,1.4,.4,1)}
+  #aviso.on{transform:translate(-50%,0)}
+  #aviso canvas{width:5.6cqw;height:5.6cqw;border-radius:50%;image-rendering:pixelated;border:.3cqw solid var(--creme)}
+  #aviso .q{font-size:2cqw;font-weight:700;color:#fff;white-space:nowrap}
+  #aviso .k{font-size:1.5cqw;color:var(--ouro);margin-top:.2cqw;white-space:nowrap}
+  #banner{left:50%;top:27%;transform:translate(-50%,-50%) scale(.85);padding:1.4cqw 3.4cqw;text-align:center;opacity:0;transition:opacity .3s,transform .3s}
+  #banner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  #banner .t{font-size:1.4cqw;color:var(--ouro)}
+  #banner .n{font-size:4.4cqw;font-weight:700;color:#fff;margin-top:.4cqw;white-space:nowrap}
+  #acao{left:50%;top:22cqw;transform:translateX(-50%);font-size:1.45cqw;padding:.6cqw 1.4cqw;opacity:0;transition:opacity .3s;white-space:nowrap}
+  #acao.on{opacity:1}
+  /* faixa das cidades (embaixo) */
+  #rota{left:2.4cqw;right:2.4cqw;bottom:2.2cqw;padding:1cqw 1.6cqw 1.2cqw}
+  #rota .topo{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2.4cqw}
+  #rota .agora{font-size:1.9cqw;font-weight:700;color:#fff}
+  #rota .prox{font-size:1.4cqw;color:var(--ouro)}
+  #rota .pista{position:relative;height:1.3cqw;background:#2a2d38}
+  #rota .feito{position:absolute;left:0;top:0;bottom:0;background:var(--verm);box-shadow:inset 0 -.35cqw 0 #9c0f15}
+  #rota .cid{position:absolute;top:50%;width:1cqw;height:1cqw;transform:translate(-50%,-50%);background:#2a2d38;border:.22cqw solid var(--creme)}
+  #rota .cid.ok{background:var(--ouro)}
+  #rota .flag{position:absolute;top:50%;width:2cqw;height:2.6cqw;transform:translate(-50%,-80%);
+    background:conic-gradient(#fff 0 25%,#0B0B0B 0 50%,#fff 0 75%,#0B0B0B 0) 0 0/1cqw 1cqw;border:.22cqw solid var(--creme)}
+  #rota .eu{position:absolute;top:-2.4cqw;width:3cqw;height:3cqw;transform:translateX(-50%);image-rendering:pixelated}
+  #rota .rodape{display:flex;justify-content:space-between;font-size:1.1cqw;color:#cfc8bb;margin-top:.9cqw}
+  #ctl{position:absolute;right:2.4cqw;bottom:13.2cqw;display:flex;gap:.6cqw;pointer-events:auto}
+  #ctl button{font-family:var(--px);font-size:1.15cqw;padding:.5cqw .9cqw;background:var(--ouro);color:#0B0B0B;border:.25cqw solid #0B0B0B;cursor:pointer}
+  body.emb{background:transparent}body.emb #tv{width:100vw;height:100vh;aspect-ratio:auto;border-radius:3.2%/4.4%}
+  /* logo da Run Dept sempre visível (vetor, não pixel), pra aparecer em qualquer print */
+  #marca{position:absolute;left:50%;top:2.6cqw;transform:translateX(-50%);width:18cqw;height:auto;pointer-events:none;filter:drop-shadow(0 .25cqw .5cqw rgba(0,0,0,.7)) drop-shadow(0 0 1.2cqw rgba(0,0,0,.35));z-index:5}
+  #carregando{position:absolute;inset:0;display:grid;place-items:center;background:#0b0b0b;font-size:2cqw;letter-spacing:.1em;transition:opacity .5s}
+  #carregando.fora{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="tv"><div id="tela">
+  <canvas id="jogo" width="1024" height="768"></canvas>
+  <img id="marca" src="../../assets/logo/horizontal-creme.svg" alt="Run Dept." width="220" height="55">
+
+  <div class="hud pix" id="est">
+    <div class="rot">Estamina</div>
+    <div class="linha"><img src="sprites/ela_rosto.png" alt=""><div class="barra" id="barA"></div></div>
+    <div class="linha"><img src="sprites/ele_rosto.png" alt=""><div class="barra" id="barB"></div></div>
+  </div>
+
+  <div class="hud pix" id="km">
+    <div class="rot">Km da semana</div>
+    <div class="num"><b></b><span id="kmNum">0</span></div>
+    <div class="de" id="kmDe">de 300 km</div>
+    <div class="extra" id="kmExtra"></div>
+  </div>
+  <div class="hud pix" id="mapa"><canvas id="mini" width="96" height="96"></canvas></div>
+
+  <div class="hud pix" id="banner"><div class="t" id="bnT">Chegamos em</div><div class="n" id="bnN">—</div></div>
+  <div class="hud pix" id="acao"></div>
+
+  <div class="hud pix" id="rota">
+    <div class="topo"><span class="agora" id="agora">Barreira Cravo</span><span class="prox" id="prox">—</span></div>
+    <div class="pista" id="pista"><div class="feito" id="feito"></div></div>
+    <div class="rodape"><span>Barreira Cravo</span><span id="jornada">Jornada 0 de 1.000 km</span><span>Sul da Bahia</span></div>
+  </div>
+
+  <div id="vidro"></div>
+  <div id="carregando">Carregando…</div>
+</div></div>
+
+<script>
+/* =====================================================================
+   RUN DEPT · TELA DO OBJETIVO (4:3)
+   Dupla sai da tenda e corre pelo litoral, de Volta Redonda ao sul da Bahia.
+   Cenários: faixas longas em pixel art rodando como esteira.
+   ===================================================================== */
+const W = 1024, H = 768;
+const cv = document.getElementById('jogo'), g = cv.getContext('2d');
+const $ = s => document.getElementById(s);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const lerp = (a,b,t) => a + (b - a) * t;
+const fmt = n => (Math.round(n * 10) / 10).toLocaleString('pt-BR');
+
+/* ---------------- rota (km a partir de Volta Redonda) ---------------- */
+const CIDADES = [
+  { km: 0,    nome: 'Barreira Cravo',    lat: -22.52, lon: -44.10 },
+  { km: 35,   nome: 'Piraí',             lat: -22.63, lon: -43.90 },
+  { km: 93,   nome: 'Nova Iguaçu',       lat: -22.76, lon: -43.45 },
+  { km: 130,  nome: 'Rio de Janeiro',    lat: -22.91, lon: -43.17 },
+  { km: 140,  nome: 'Niterói',           lat: -22.88, lon: -43.10 },
+  { km: 207,  nome: 'Rio Bonito',        lat: -22.71, lon: -42.62 },
+  { km: 272,  nome: 'Cabo Frio',         lat: -22.88, lon: -42.02 },
+  { km: 306,  nome: 'Búzios',            lat: -22.75, lon: -41.88 },
+  { km: 340,  nome: 'Macaé',             lat: -22.37, lon: -41.79 },
+  { km: 420,  nome: 'Campos',            lat: -21.75, lon: -41.32 },
+  { km: 605,  nome: 'Guarapari',         lat: -20.67, lon: -40.50 },
+  { km: 660,  nome: 'Vitória',           lat: -20.32, lon: -40.34 },
+  { km: 860,  nome: 'São Mateus',        lat: -18.72, lon: -39.86 },
+  { km: 920,  nome: 'Divisa ES/BA',      lat: -18.30, lon: -39.75 },
+  { km: 1000, nome: 'Sul da Bahia',      lat: -17.54, lon: -39.74 },
+];
+const TOTAL = 1000;
+/* cada trecho usa uma faixa de cenário; pe = altura do pé (fração da altura) */
+const FAIXAS = [
+  { de: 0,   img: 'cenarios/1_largada_laco.webp', pe: 0.925 },
+  { de: 130, img: 'cenarios/2_rio_laco.webp',     pe: 0.94 },
+  { de: 260, img: 'cenarios/3_lagos_laco.webp',   pe: 0.95 },
+  { de: 560, img: 'cenarios/4_es_bahia_laco.webp',pe: 0.94 },
+];
+const INTRO = { img: 'cenarios/1_largada_intro.webp', pe: 0.925, x0: 640, corte: 200 };  // tenda no começo
+const faixaDe = km => { let i = 0; FAIXAS.forEach((f, k) => { if (km >= f.de) i = k; }); return i; };
+const cidadeAtual = km => { let i = 0; CIDADES.forEach((c, k) => { if (km >= c.km) i = k; }); return i; };
+
+const MEMBROS = [
+  { nome: 'Luccas M.',  foto: 'fotos/luccas-menozzi-sm.webp' },
+  { nome: 'Caio M.',    foto: 'fotos/caio-motta-sm.webp' },
+  { nome: 'Aline M.',   foto: 'fotos/aline-marah-sm.webp' },
+  { nome: 'Ana L.',     foto: 'fotos/ana-laura-sm.webp' },
+  { nome: 'Augusto T.', foto: 'fotos/augusto-telles-sm.webp' },
+];
+/* semana = etapa da jornada: começa onde a anterior parou (já com o extra) */
+const ESTADO = { meta: 300, inicio: 0, km: 0, kmVisto: 0, semana: '' };
+
+/* ---------------- imagens ---------------- */
+const IMG = {};
+function carregar(src){ return new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; IMG[src] = i; }); }
+const QUADROS = ['corre1','corre2','corre3','corre4','corre5','corre6','parado','agua','cadarco','gel'];
+const SPR = { ela: {}, ele: {} };
+
+/* ===================================================================
+   FUNDO: esteira com a faixa da vez
+   =================================================================== */
+const HF = 636;                            // altura da faixa na tela; embaixo fica a base com o HUD
+const ESC = HF / 512;                      // faixas têm 512 px de altura
+let camX = 0;                              // quanto o chão já andou (px da tela)
+let fundoAtual = null, fundoAnterior = null, fade = 1, fundoX0 = 0;
+let naIntro = true;
+
+function desenharFaixa(img, x0, alpha){
+  if (!img) return;
+  const w = img.width * ESC; let off = ((camX - x0) % w + w) % w;
+  g.globalAlpha = alpha;
+  for (let x = -off; x < W; x += w){ g.drawImage(img, Math.round(x), 0, Math.ceil(w) + 1, HF); g.drawImage(img, 0, 478, img.width, 34, Math.round(x), HF, Math.ceil(w) + 1, H - HF); }
+  g.globalAlpha = 1;
+}
+function desenharFundo(){
+  g.imageSmoothingEnabled = false;
+  requestAnimationFrame(() => {});
+  if (naIntro){
+    const ii = IMG[INTRO.img], laco = IMG[FAIXAS[0].img];
+    const wi = ii.width * ESC, inicioLaco = (ii.width - INTRO.corte) * ESC;
+    if (camX < wi){ g.drawImage(ii, -Math.round(camX), 0, Math.ceil(wi), HF); g.drawImage(ii, 0, 478, ii.width, 34, -Math.round(camX), HF, Math.ceil(wi), H - HF); }
+    const wl = laco.width * ESC;
+    for (let x = inicioLaco - camX; x < W; x += wl) if (x + wl > 0){ g.drawImage(laco, Math.round(x), 0, Math.ceil(wl) + 1, HF); g.drawImage(laco, 0, 478, laco.width, 34, Math.round(x), HF, Math.ceil(wl) + 1, H - HF); }
+    if (camX > wi){ naIntro = false; fundoAtual = { img: laco, x0: inicioLaco, pe: FAIXAS[0].pe }; }
+    return;
+  }
+  desenharFaixa(fundoAtual.img, fundoAtual.x0, 1);
+  if (fundoAnterior && fade < 1) desenharFaixa(fundoAnterior.img, fundoAnterior.x0, 1 - fade);
+}
+function trocarFaixa(i){
+  const nova = { img: IMG[FAIXAS[i].img], x0: camX, pe: FAIXAS[i].pe, i };
+  if (naIntro){ return; }
+  if (fundoAtual && fundoAtual.i === i) return;
+  fundoAnterior = fundoAtual; fundoAtual = nova; fade = 0;
+}
+const peY = () => {
+  const p = naIntro ? INTRO.pe : (fundoAnterior && fade < 1 ? lerp(fundoAnterior.pe, fundoAtual.pe, fade) : fundoAtual.pe);
+  return Math.round(HF * p);
+};
+
+/* ===================================================================
+   CORREDORES
+   =================================================================== */
+const S = 0.56;                                   // escala do sprite (240×400)
+const DUPLA = [
+  { id: 'ela', x: 430, dy: 0,  fase: 0,   ritmo: 1, est: 1, acao: null },
+  { id: 'ele', x: 560, dy: 14, fase: 2.7, ritmo: 1, est: 1, acao: null },
+];
+function desenharCorredor(r, quadro, bob = 0){
+  const im = SPR[r.id][quadro]; if (!im) return;
+  const y = peY() + r.dy;
+  g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(r.x, y - 2, 50 * S * 1.6, 9, 0, 0, Math.PI * 2); g.fill();
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(im, Math.round(r.x - 120 * S), Math.round(y - 400 * S + bob), Math.round(240 * S), Math.round(400 * S));
+}
+
+/* ===================================================================
+   PLACA DE CHECK-OUT (com a foto pixelada do membro) e CHEGADA
+   =================================================================== */
+const OBJ = [];
+const FOTOPX = {};
+function fotoPixel(src, n){ const k = src + n; if (FOTOPX[k]) return FOTOPX[k];
+  const c = document.createElement('canvas'); c.width = c.height = n; FOTOPX[k] = c;
+  const im = new Image(); im.onload = () => { const x = c.getContext('2d'); const s = Math.min(im.width, im.height);
+    x.drawImage(im, (im.width - s) / 2, (im.height - s) * 0.12, s, s, 0, 0, n, n); }; im.src = src; return c; }
+function px(x, y, w, h, c){ g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
+function textoPx(t, x, y, tam, cor, al = 'left'){ g.font = `700 ${tam}px Silkscreen, monospace`; g.fillStyle = cor; g.textAlign = al; g.textBaseline = 'top'; g.fillText(t, Math.round(x), Math.round(y)); }
+function desenharPlaca(o){
+  const x = Math.round(o.wx - camX); if (x < -320 || x > W + 40) return;
+  const base = peY() - 46, w = 270, h = 132, y = base - 120 - h;
+  px(x + w / 2 - 6, y + h, 12, base - (y + h), '#2b2b2b'); px(x + w / 2 - 6, y + h, 4, base - (y + h), '#444');
+  px(x - 6, y - 6, w + 12, h + 12, '#0b0b0b'); px(x, y, w, h, '#e11d24'); px(x + 8, y + 8, w - 16, h - 16, '#f4efe6');
+  const nome = o.it.nome.toUpperCase().slice(0, 12);
+  textoPx(o.it.numero != null ? 'Nº ' + String(o.it.numero).padStart(2, '0') : 'RUN DEPT', x + 20, y + 18, 14, '#e11d24');
+  textoPx(nome, x + 20, y + 38, 22, '#0b0b0b');
+  if (o.it.carona) textoPx('TÁ DE CARONA', x + 20, y + 76, 24, '#e11d24');
+  else { textoPx('+' + fmt(o.it.km) + ' KM', x + 20, y + 70, 34, '#e11d24'); }
+  px(x + w - 24, y + 96, 10, 10, '#e11d24');
+}
+let CHEGADA = null;
+function desenharChegada(){ if (!CHEGADA) return; const x = Math.round(CHEGADA.wx - camX); if (x < -400 || x > W + 50) return;
+  const base = peY() + 30, topo = base - 380;
+  px(x, topo, 22, base - topo, '#e11d24'); px(x + 340, topo, 22, base - topo, '#e11d24');
+  px(x - 6, topo - 10, 374, 70, '#0b0b0b');
+  for (let k = 0; k < 23; k++) for (let j = 0; j < 2; j++) px(x + 6 + k * 15, topo + 60 + j * 15, 15, 15, (k + j) % 2 ? '#0b0b0b' : '#ffffff');
+  textoPx('CHEGADA DA SEMANA', x + 181, topo + 12, 22, '#f4efe6', 'center'); px(x + 300, topo + 26, 8, 8, '#e11d24');
+  for (let k = 0; k < 24; k++) px(x + k * 15, base - 34, 15, 8, k % 2 ? '#0b0b0b' : '#ffffff'); }
+const CONFETE = [];
+function confete(){ for (let i = 0; i < 160; i++) CONFETE.push({ x: Math.random() * W, y: -Math.random() * 300, vy: 120 + Math.random() * 160, vx: -40 + Math.random() * 80, c: ['#e11d24','#ffd23f','#f4efe6','#7ed9b0','#7cc4ff'][i % 5] }); }
+
+/* ===================================================================
+   ESTADOS: largada (na tenda) → trote → momento (check-out ≥ 7 s) → pausa
+   =================================================================== */
+const FILA = [];
+let modo = 'largada', modoT = 0, momento = null, ocioso = 0, vel = 0;
+const MOMENTO = 8200, PAUSA = 7000;
+const ACOES = { agua: 'gole d’água', gel: 'carbo gel', cadarco: 'amarrando o cadarço' };
+function novoCheckout(it){ FILA.push(it); }
+function iniciarMomento(){
+  const it = FILA.shift();
+  momento = { it, k0: ESTADO.kmVisto, k1: it.total }; modo = 'momento'; modoT = 0; ocioso = 0;
+  OBJ.push({ wx: camX + W + 60, it });
+  DUPLA.forEach(r => r.acao = null);
+  try { parent.postMessage({ rd: 'mostrando', chave: it.chave }, '*'); } catch (e) {}
+}
+function iniciarPausa(){
+  modo = 'pausa'; modoT = 0; ocioso = 0;
+  const l = Object.keys(ACOES).sort(() => Math.random() - .5);
+  DUPLA[0].acao = l[0]; DUPLA[1].acao = l[1];
+  legenda('Pausa: ela no ' + ACOES[l[0]] + ', ele no ' + ACOES[l[1]] + ' · estamina +', PAUSA - 500);
+}
+let ultimaCidade = 0;
+function passo(dt){
+  modoT += dt * 1000; ocioso += dt;
+  const alvo = { largada: 0, trote: 95, momento: 230, pausa: 0, festa: 60 }[modo];
+  vel = lerp(vel, alvo, 1 - Math.exp(-dt * 2.4));
+  camX += vel * dt;
+  if (fade < 1) fade = Math.min(1, fade + dt / 1.6);
+
+  if (modo === 'largada'){ if (FILA.length) iniciarMomento(); }
+  else if (modo === 'trote'){
+    if (FILA.length) iniciarMomento();
+    else if (Math.min(DUPLA[0].est, DUPLA[1].est) < 0.3 || ocioso > 32) iniciarPausa();
+  } else if (modo === 'momento'){
+    const t = clamp(modoT / (MOMENTO - 1500), 0, 1);
+    ESTADO.kmVisto = lerp(momento.k0, momento.k1, t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+    if (modoT > MOMENTO){ ESTADO.kmVisto = momento.k1; momento = null; modo = 'trote'; modoT = 0; }
+  } else if (modo === 'pausa'){
+    DUPLA.forEach(r => r.est = clamp(r.est + dt * 0.13, 0, 1));
+    if (modoT > PAUSA || (FILA.length && modoT > 1800)){ DUPLA.forEach(r => r.acao = null); modo = 'trote'; modoT = 0; }
+  }
+
+  // ritmo e posição de cada um: revezam quem vai na frente
+  const tt = performance.now() / 1000;
+  DUPLA.forEach((r, i) => {
+    if (modo === 'trote' || modo === 'momento') r.est = clamp(r.est - dt * (modo === 'momento' ? 0.028 : 0.01) * (i ? 1.12 : 0.92), 0, 1);
+    r.ritmo = 1 + 0.12 * Math.sin(tt * (i ? 0.23 : 0.19) + i * 2);
+    const alvoX = modo === 'largada' ? (i ? 600 : 470) : 500 + 90 * Math.sin(tt * (i ? 0.11 : 0.09) + i * 3.1) + (i ? 40 : -40);
+    r.x = lerp(r.x, alvoX, 1 - Math.exp(-dt * 0.9));
+    r.fase += dt * (6 + vel / 22) * r.ritmo; });
+
+  // posição na jornada → cidade e faixa de cenário
+  const pos = ESTADO.inicio + ESTADO.kmVisto;
+  const c = cidadeAtual(pos);
+  if (c !== ultimaCidade){ if (c > ultimaCidade) banner(CIDADES[c].nome); ultimaCidade = c; }
+  const fx = faixaDe(pos);
+  if (!naIntro && (!fundoAtual || fundoAtual.i !== fx)) trocarFaixa(fx);
+  if (!naIntro && fundoAtual && fundoAtual.i === undefined) fundoAtual.i = 0;
+
+  // chegada da semana
+  if (!CHEGADA && ESTADO.kmVisto >= ESTADO.meta) CHEGADA = { wx: camX + W + 40 };
+  if (CHEGADA && !CHEGADA.ok && CHEGADA.wx - camX < 420){ CHEGADA.ok = true; confete(); banner('Objetivo batido!', 'Chegada da semana'); }
+
+  CONFETE.forEach(k => { k.y += k.vy * dt; k.x += (k.vx - vel * 0.4) * dt; });
+  while (CONFETE.length && CONFETE[0].y > H) CONFETE.shift();
+  for (let i = OBJ.length - 1; i >= 0; i--) if (OBJ[i].wx - camX < -400) OBJ.splice(i, 1);
+}
+function desenhar(){
+  desenharFundo();
+  const gr = g.createLinearGradient(0, HF, 0, H); gr.addColorStop(0, 'rgba(0,0,0,.15)'); gr.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = gr; g.fillRect(0, HF, W, H - HF);
+  OBJ.forEach(desenharPlaca);
+  desenharChegada();
+  [...DUPLA].sort((a, b) => a.dy - b.dy).forEach((r, i) => {
+    let q, bob = 0;
+    if (modo === 'pausa' && r.acao){ q = r.acao; bob = Math.sin(modoT / 300 + i) * 1.5; }
+    else if (modo === 'largada' || vel < 12){ q = 'parado'; bob = Math.sin(performance.now() / 500 + i) * 1.2; }
+    else q = 'corre' + (1 + (Math.floor(r.fase) % 6));
+    desenharCorredor(r, q, bob); });
+  CONFETE.forEach(k => px(k.x, k.y, 8, 8, k.c));
+}
+
+/* ===================================================================
+   HUD
+   =================================================================== */
+function barra(el, v){ const n = 10, on = Math.round(v * n); let h = ''; for (let i = 0; i < n; i++) h += '<i class="' + (i < on ? 'on' + (on > 3 ? ' ok' : '') : '') + '"></i>'; el.innerHTML = h; }
+function montarRota(){
+  const p = $('pista');
+  CIDADES.slice(1, -1).forEach(c => { const d = document.createElement('div'); d.className = 'cid'; d.style.left = c.km / TOTAL * 100 + '%'; p.appendChild(d); });
+  const f = document.createElement('div'); f.className = 'flag'; f.id = 'flag'; p.appendChild(f);
+  const eu = document.createElement('img'); eu.className = 'eu'; eu.id = 'eu'; eu.src = 'sprites/ela_rosto.png'; p.appendChild(eu);
+}
+function hud(){
+  barra($('barA'), DUPLA[0].est); barra($('barB'), DUPLA[1].est);
+  const k = ESTADO.kmVisto, meta = ESTADO.meta, pos = ESTADO.inicio + k;
+  $('kmNum').textContent = Math.floor(k).toLocaleString('pt-BR');
+  const extra = Math.max(0, k - meta);
+  $('kmDe').textContent = 'de ' + meta + ' km' + (ESTADO.semana ? ' · ' + ESTADO.semana : '');
+  $('kmExtra').textContent = extra > 0 ? '+' + fmt(extra) + ' km pra próxima semana' : 'Faltam ' + fmt(meta - k) + ' km pra chegada';
+  const i = cidadeAtual(pos), prox = CIDADES[Math.min(i + 1, CIDADES.length - 1)];
+  $('agora').textContent = CIDADES[i].nome;
+  $('prox').textContent = i < CIDADES.length - 1 ? 'Próxima: ' + prox.nome + ' · ' + fmt(prox.km - pos) + ' km' : 'Fim da jornada!';
+  $('feito').style.width = clamp(pos / TOTAL, 0, 1) * 100 + '%';
+  $('eu').style.left = clamp(pos / TOTAL, 0, 1) * 100 + '%';
+  $('flag').style.left = clamp((ESTADO.inicio + meta) / TOTAL, 0, 1) * 100 + '%';
+  document.querySelectorAll('#pista .cid').forEach((el, j) => el.classList.toggle('ok', pos >= CIDADES[j + 1].km));
+  $('jornada').textContent = 'Jornada ' + fmt(pos) + ' de 1.000 km';
+  minimapa(pos);
+}
+/* minimapa: litoral do RJ ao sul da Bahia, com a rota */
+function minimapa(pos){
+  const x = $('mini').getContext('2d'), N = 96; x.imageSmoothingEnabled = false;
+  const lo0 = -44.6, lo1 = -38.9, la0 = -17.1, la1 = -23.3;
+  const P = c => [Math.round((c.lon - lo0) / (lo1 - lo0) * (N - 8)) + 4, Math.round((c.lat - la0) / (la1 - la0) * (N - 8)) + 4];
+  x.fillStyle = '#1e7fc6'; x.fillRect(0, 0, N, N);
+  // terra: tudo a oeste do litoral (aproximação pelos pontos da rota)
+  x.fillStyle = '#2e8f5a'; x.beginPath(); x.moveTo(0, 0); CIDADES.forEach(c => { const [a, b] = P(c); x.lineTo(a + 5, b); }); x.lineTo(0, N); x.closePath();
+  x.beginPath(); x.moveTo(0, 0); x.lineTo(N * 0.62, 0);
+  [...CIDADES].reverse().forEach(c => { const [a, b] = P(c); x.lineTo(a + 6, b + 2); }); x.lineTo(0, N); x.closePath(); x.fill();
+  x.fillStyle = '#3aa166'; for (let i = 0; i < 30; i++) x.fillRect((i * 29) % 50, (i * 17) % 96, 2, 2);
+  // rota
+  for (let s = 0; s < CIDADES.length - 1; s++){ const [a, b] = P(CIDADES[s]), [c, d] = P(CIDADES[s + 1]);
+    const n = Math.max(2, Math.hypot(c - a, d - b));
+    for (let k = 0; k <= n; k++){ const t = k / n, kmk = lerp(CIDADES[s].km, CIDADES[s + 1].km, t);
+      x.fillStyle = kmk <= pos ? '#e11d24' : (k % 3 ? '#f4efe6' : 'transparent'); if (x.fillStyle !== 'transparent') x.fillRect(Math.round(a + (c - a) * t), Math.round(b + (d - b) * t), 2, 2); } }
+  CIDADES.forEach(c => { const [a, b] = P(c); x.fillStyle = '#0b0b0b'; x.fillRect(a - 1, b - 1, 4, 4); x.fillStyle = pos >= c.km ? '#ffd23f' : '#f4efe6'; x.fillRect(a, b, 2, 2); });
+  // onde a dupla está
+  let s = 0; while (s < CIDADES.length - 2 && pos > CIDADES[s + 1].km) s++;
+  const t = clamp((pos - CIDADES[s].km) / (CIDADES[s + 1].km - CIDADES[s].km), 0, 1);
+  const [a, b] = P(CIDADES[s]), [c, d] = P(CIDADES[s + 1]); const px0 = Math.round(lerp(a, c, t)), py0 = Math.round(lerp(b, d, t));
+  const pisca = Math.floor(performance.now() / 300) % 2;
+  x.fillStyle = '#0b0b0b'; x.fillRect(px0 - 3, py0 - 3, 7, 7); x.fillStyle = pisca ? '#e11d24' : '#fff'; x.fillRect(px0 - 2, py0 - 2, 5, 5);
+}
+function fotoCirculo(canvas, src, nome){ const x = canvas.getContext('2d'); x.imageSmoothingEnabled = false; const n = canvas.width;
+  x.fillStyle = '#e11d24'; x.fillRect(0, 0, n, n);
+  if (src){ const p = fotoPixel(src, n); const pinta = () => x.drawImage(p, 0, 0); pinta(); setTimeout(pinta, 250); setTimeout(pinta, 900); } }
+function aviso(it){ fotoCirculo($('avFoto'), it.foto, it.nome); $('avNome').textContent = it.nome;
+  $('avKm').textContent = it.carona ? 'tá de carona' : 'ajudou na corrida com ' + fmt(it.km) + ' km'; $('aviso').classList.add('on'); }
+let tB, tL;
+function banner(n, t = 'Chegamos em'){ $('bnT').textContent = t; $('bnN').textContent = n; $('banner').classList.add('on'); clearTimeout(tB); tB = setTimeout(() => $('banner').classList.remove('on'), 3400); }
+function legenda(t, ms){ $('acao').textContent = t; $('acao').classList.add('on'); clearTimeout(tL); tL = setTimeout(() => $('acao').classList.remove('on'), ms); }
+
+/* ===================================================================
+   DADOS: simulação na prévia
+   =================================================================== */
+const EMBUTIDO = new URLSearchParams(location.search).has('embed');
+if (EMBUTIDO){ document.body.classList.add('emb'); document.documentElement.style.background = 'transparent'; }
+const SIM = !EMBUTIDO;
+function simular(carona){
+  const m = MEMBROS[Math.floor(Math.random() * MEMBROS.length)];
+  const km = carona ? 0 : Math.round((4 + Math.random() * 21) * 10) / 10;
+  ESTADO.km += km; novoCheckout({ nome: m.nome, km, carona, total: ESTADO.km }); }
+function pular(){ ESTADO.km += 50; ESTADO.kmVisto += 50; if (momento){ momento.k0 += 50; momento.k1 += 50; } FILA.forEach(f => f.total += 50); }
+
+/* ---------------- início ---------------- */
+(async () => {
+  const lista = [INTRO.img, ...FAIXAS.map(f => f.img)];
+  for (const id of ['ela', 'ele']) for (const q of QUADROS) lista.push('sprites/' + id + '_' + q + '.png');
+  await Promise.all(lista.map(carregar));
+  for (const id of ['ela', 'ele']) for (const q of QUADROS) SPR[id][q] = IMG['sprites/' + id + '_' + q + '.png'];
+  try { await document.fonts.load('700 20px Silkscreen'); } catch (e) {}
+  montarRota(); $('carregando').classList.add('fora');
+  legenda('Largada na tenda Run Dept · esperando o primeiro check-out', 6000);
+  addEventListener('message', e => { const m = e.data || {};
+    if (m.rd === 'estado'){ ESTADO.meta = Number(m.meta) || 300; ESTADO.inicio = Number(m.jornada) || 0; ESTADO.semana = m.semana || '';
+      if (m.inicial){ ESTADO.km = ESTADO.kmVisto = Number(m.km) || 0; } }
+    if (m.rd === 'checkout'){ ESTADO.km = Number(m.total) || ESTADO.km; novoCheckout({ nome: m.nome, numero: m.numero, km: Number(m.km) || 0, carona: !!m.carona, total: Number(m.total) || ESTADO.km, chave: m.chave }); } });
+  try { parent.postMessage({ rd: 'pronto' }, '*'); } catch (e) {}
+  if (SIM){
+    const agenda = () => { simular(Math.random() < 0.15); setTimeout(agenda, 12000 + Math.random() * 8000); };
+    setTimeout(agenda, 4000);
+    addEventListener('keydown', e => { if (e.key === 'c') simular(false); if (e.key === 'p' && modo === 'trote') iniciarPausa();
+      if (e.key === 'ArrowRight') pular(); if (e.key === 'f') document.documentElement.requestFullscreen?.(); });
+  }
+  let ant = performance.now(), acc = 0;
+  const quadro = t => { const dt = Math.min(0.05, (t - ant) / 1000); ant = t; passo(dt); desenhar(); acc += dt; if (acc > 0.1){ hud(); acc = 0; } requestAnimationFrame(quadro); };
+  requestAnimationFrame(quadro);
+})();
+</script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 // Estrutura do banco (Postgres padrão: Neon hoje, RDS ou qualquer outro amanhã).
 // Mudou algo aqui? Rode `npm run db:generate` para criar a migração em drizzle/.
+import { sql } from 'drizzle-orm';
 import { boolean, doublePrecision, index, integer, pgTable, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 
 export const membros = pgTable('membros', {
@@ -7,7 +8,12 @@ export const membros = pgTable('membros', {
   numero: integer('numero').notNull().unique(),
   nome: text('nome').notNull(),
   instagram: text('instagram').unique(),            // "@perfil" em minúsculas; null para quem não tem
-  email: text('email').notNull().default(''),
+  email: text('email').notNull().default(''),        // login da área do membro (minúsculas)
+  senhaHash: text('senha_hash').notNull().default(''), // scrypt; vazio = ainda não criou a senha
+  codigoHash: text('codigo_hash').notNull().default(''), // código de primeiro acesso / esqueci a senha
+  codigoExpira: timestamp('codigo_expira', { withTimezone: true }),
+  codigoTentativas: integer('codigo_tentativas').notNull().default(0),
+  codigoEnviadoEm: timestamp('codigo_enviado_em', { withTimezone: true }),
   foto: text('foto').notNull().default(''),          // caminho no storage ("membros/x.jpg") ou "assets/img/..."
   funcao: text('funcao').notNull().default(''),
   destaque: text('destaque').notNull().default(''),
@@ -16,16 +22,26 @@ export const membros = pgTable('membros', {
   revisar: boolean('revisar').notNull().default(false),
   criadoEm: timestamp('criado_em', { withTimezone: true }).notNull().defaultNow(),
   atualizadoEm: timestamp('atualizado_em', { withTimezone: true }).notNull().defaultNow(),
-});
+}, t => [uniqueIndex('membros_email').on(t.email).where(sql`${t.email} <> ''`)]);
+
+// login da área do membro: guarda só o hash do token (o token fica no aparelho da pessoa)
+export const sessoes = pgTable('sessoes', {
+  id: serial('id').primaryKey(),
+  tokenHash: text('token_hash').notNull().unique(),
+  membroId: integer('membro_id').notNull().references(() => membros.id, { onDelete: 'cascade' }),
+  criadoEm: timestamp('criado_em', { withTimezone: true }).notNull().defaultNow(),
+  usadoEm: timestamp('usado_em', { withTimezone: true }).notNull().defaultNow(),
+}, t => [index('sessoes_membro').on(t.membroId)]);
 
 export const checkins = pgTable('checkins', {
   id: serial('id').primaryKey(),
   dia: text('dia').notNull(),                         // AAAA-MM-DD no fuso de Brasília
-  instagram: text('instagram').notNull(),
-  nome: text('nome').notNull().default(''),
-  km: doublePrecision('km').notNull(),
+  membroId: integer('membro_id').notNull().references(() => membros.id, { onDelete: 'cascade' }),
+  km: doublePrecision('km').notNull().default(0),
+  tempo: integer('tempo').notNull().default(0),       // segundos (0 = não informou)
+  carona: boolean('carona').notNull().default(false), // foi pra tenda sem correr
   criadoEm: timestamp('criado_em', { withTimezone: true }).notNull().defaultNow(),
-}, t => [uniqueIndex('checkins_dia_instagram').on(t.dia, t.instagram), index('checkins_instagram').on(t.instagram)]);
+}, t => [uniqueIndex('checkins_dia_membro').on(t.dia, t.membroId), index('checkins_membro').on(t.membroId), index('checkins_dia').on(t.dia)]);
 
 // histórico de tudo o que chega pelos formulários (nada é apagado daqui)
 export const cadastros = pgTable('cadastros', {
@@ -53,7 +69,8 @@ export const agenda = pgTable('agenda', {
   obs: text('obs').notNull().default(''),
 }, t => [index('agenda_data').on(t.data)]);
 
-// links do site e outras chaves do painel (fotos, fotosEvento, whatsappGrupo, loja, doacao, instagram, diasCheckout)
+// links do site e outras chaves do painel (fotos, fotosEvento, whatsappGrupo, loja, doacao, instagram, diasCheckout,
+// objetivoKm, objetivoTitulo, objetivoInicio, objetivoFim, jornadaKm)
 export const config = pgTable('config', {
   chave: text('chave').primaryKey(),
   valor: text('valor').notNull().default(''),

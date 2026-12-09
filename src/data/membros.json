@@ -5,7 +5,6 @@
   "instagram": "@luccasmenozzi",
   "foto": "assets/img/membros/luccas-menozzi.webp",
   "funcao": "Atleta endurance",
-  "destaque": "42 km · 2:59:09",
   "desde": "2026",
   "km": 0
  },
@@ -15,7 +14,6 @@
   "instagram": "@caiomottar",
   "foto": "assets/img/membros/caio-motta.webp",
   "funcao": "Fotógrafo do time",
-  "destaque": "",
   "desde": "2026",
   "km": 0
  },
@@ -25,7 +23,6 @@
   "instagram": "@_alinemarah_",
   "foto": "assets/img/membros/aline-marah.webp",
   "funcao": "Atleta Hyrox e corrida",
-  "destaque": "Campeã faixa etária · Hyrox SP e RJ",
   "desde": "2026",
   "km": 0
  },
@@ -35,7 +32,6 @@
   "instagram": "",
   "foto": "assets/img/membros/ana-laura.webp",
   "funcao": "Nutricionista e corredora",
-  "destaque": "Organizadora do Nutriday",
   "desde": "2026",
   "km": 0
  },
@@ -45,77 +41,6 @@
   "instagram": "",
   "foto": "assets/img/membros/augusto-telles.webp",
   "funcao": "Patrocinador master",
-  "destaque": "Stridex",
-  "desde": "2026",
-  "km": 0
- },
- {
-  "numero": 5,
-  "nome": "Nome do membro",
-  "instagram": "@instagram",
-  "foto": "",
-  "funcao": "",
-  "destaque": "",
-  "desde": "2026",
-  "km": 0
- },
- {
-  "numero": 6,
-  "nome": "Nome do membro",
-  "instagram": "@instagram",
-  "foto": "",
-  "funcao": "",
-  "destaque": "",
-  "desde": "2026",
-  "km": 0
- },
- {
-  "numero": 7,
-  "nome": "Nome do membro",
-  "instagram": "@instagram",
-  "foto": "",
-  "funcao": "",
-  "destaque": "",
-  "desde": "2026",
-  "km": 0
- },
- {
-  "numero": 8,
-  "nome": "Nome do membro",
-  "instagram": "@instagram",
-  "foto": "",
-  "funcao": "",
-  "destaque": "",
-  "desde": "2026",
-  "km": 0
- },
- {
-  "numero": 9,
-  "nome": "Nome do membro",
-  "instagram": "@instagram",
-  "foto": "",
-  "funcao": "",
-  "destaque": "",
-  "desde": "2026",
-  "km": 0
- },
- {
-  "numero": 10,
-  "nome": "Nome do membro",
-  "instagram": "@instagram",
-  "foto": "",
-  "funcao": "",
-  "destaque": "",
-  "desde": "2026",
-  "km": 0
- },
- {
-  "numero": 11,
-  "nome": "Nome do membro",
-  "instagram": "@instagram",
-  "foto": "",
-  "funcao": "",
-  "destaque": "",
   "desde": "2026",
   "km": 0
  }
