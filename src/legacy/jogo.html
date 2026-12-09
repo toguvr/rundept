@@ -204,6 +204,7 @@ function desenharFundo(){
     const sx = Math.max(0, -x / sc), ex = Math.min(CEN.larg, (W - x) / sc);   // só o pedaço visível
     const k = im.width / CEN.larg;
     g.drawImage(im, sx * k, 0, (ex - sx) * k, im.height, x + sx * sc, 0, (ex - sx) * sc, yb); });
+  desenharOutdoors();
   const ch = IMG[CEN.chao]; if (!ch) return;
   const hs = HF / CEN.alt, wc = ch.width * hs, y = CEN.chaoY0 * hs, hc = ch.height * hs;
   const off = ((camX % wc) + wc) % wc;
@@ -217,8 +218,20 @@ const peY = () => Math.round(HF * CEN.pe);
 
 /* wind banners dos parceiros: aparecem ao longo da passarela e ao lado da tenda */
 const PARCEIROS = ['stridex', 'bt', 'life', 'mova', 'nirvana'];
+const RODIZIO_BANDEIRA = ['stridex', 'bt', 'anuncie', 'life', 'mova', 'anuncie', 'nirvana'];
+const RODIZIO_OUTDOOR = ['stridex', 'anuncie', 'bt', 'life', 'anuncie', 'mova', 'nirvana', 'anuncie'];
+/* outdoors na beira da estrada: atrás da grade, de tempo em tempo */
+const OUTDOORS = []; let proxOutdoor = 1400, qualOutdoor = 0;
+function novoOutdoor(wx){ OUTDOORS.push({ wx, n: RODIZIO_OUTDOOR[qualOutdoor++ % RODIZIO_OUTDOOR.length] }); }
+function desenharOutdoors(){
+  const yb = CEN.base * HF / CEN.alt;
+  OUTDOORS.forEach(o => { const im = IMG['sprites/outdoor_' + o.n + '.png']; if (!im) return;
+    const h = 300, w = im.width * h / im.height, x = Math.round(o.wx - camX); if (x > W || x + w < 0) return;
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.drawImage(im, x, Math.round(yb - h + 6), Math.round(w), h); });
+}
 const BANDEIRAS = []; let proxBandeira = 900, qualBandeira = 0;
-function novaBandeira(wx){ BANDEIRAS.push({ wx, n: PARCEIROS[qualBandeira++ % PARCEIROS.length] }); }
+function novaBandeira(wx){ BANDEIRAS.push({ wx, n: RODIZIO_BANDEIRA[qualBandeira++ % RODIZIO_BANDEIRA.length] }); }
 function desenharBandeiras(){
   BANDEIRAS.forEach(b => { const im = IMG['sprites/flag_' + b.n + '.png']; if (!im) return;
     const h = 330, w = im.width * h / im.height, x = Math.round(b.wx - camX); if (x > W || x + w < 0) return;
@@ -312,7 +325,9 @@ function iniciarMomento(){
 let rumo = null;
 function rumoTenda(){
   modo = 'rumo'; modoT = 0;
-  rumo = { wx: camX + W + 40 }; TENDAS.push(rumo); novaBandeira(rumo.wx + 560); proxBandeira = camX + 1700;
+  let wx = camX + W + 40;
+  OUTDOORS.forEach(o => { if (o.wx + 560 > wx - 620 && o.wx < wx + 640) wx = o.wx + 560 + 620; });   // tenda nunca na frente de outdoor
+  rumo = { wx }; TENDAS.push(rumo); novaBandeira(rumo.wx + 560); proxBandeira = camX + 1700;
   legenda('Tenda de apoio Run Dept logo ali na frente', 3500);
 }
 function iniciarPausa(){
@@ -375,6 +390,10 @@ function passo(dt){
   for (let i = OBJ.length - 1; i >= 0; i--) if (OBJ[i].wx - camX < -400) OBJ.splice(i, 1);
   for (let i = TENDAS.length - 1; i >= 0; i--) if (TENDAS[i].wx - camX < -700) TENDAS.splice(i, 1);
   for (let i = BANDEIRAS.length - 1; i >= 0; i--) if (BANDEIRAS[i].wx - camX < -300) BANDEIRAS.splice(i, 1);
+  for (let i = OUTDOORS.length - 1; i >= 0; i--) if (OUTDOORS[i].wx - camX < -700) OUTDOORS.splice(i, 1);
+  if (camX > proxOutdoor){ const wx = camX + W + 60;
+    const livre = !TENDAS.some(t => Math.abs(t.wx - wx) < 700);   // não esconde a tenda
+    if (livre && modo !== 'rumo' && modo !== 'pausa') novoOutdoor(wx); proxOutdoor = camX + 2200 + Math.random() * 1600; }
   if (modo !== 'rumo' && modo !== 'pausa' && camX > proxBandeira){ novaBandeira(camX + W + 40); proxBandeira = camX + 750 + Math.random() * 650; }
 }
 function desenhar(){
@@ -467,7 +486,7 @@ function pular(){ ESTADO.km += 50; ESTADO.kmVisto += 50; if (momento){ momento.k
 
 /* ---------------- início ---------------- */
 (async () => {
-  const lista = [...CEN.trechos.map(t => t.img), CEN.chao, TENDA.img, ...PARCEIROS.map(n => 'sprites/flag_' + n + '.png')];
+  const lista = [...CEN.trechos.map(t => t.img), CEN.chao, TENDA.img, ...[...PARCEIROS, 'anuncie'].map(n => 'sprites/flag_' + n + '.png'), ...[...PARCEIROS, 'anuncie'].map(n => 'sprites/outdoor_' + n + '.png')];
   for (const id of ['ela', 'ele']) for (const q of QUADROS) lista.push('sprites/' + id + '_' + q + '.png');
   await Promise.all(lista.map(carregar));
   for (const id of ['ela', 'ele']) for (const q of QUADROS) SPR[id][q] = IMG['sprites/' + id + '_' + q + '.png'];
