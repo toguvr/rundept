@@ -48,8 +48,8 @@
   #km .num b{display:inline-block;width:2cqw;height:2cqw;background:var(--verm);box-shadow:inset -.4cqw -.4cqw 0 #9c0f15}
   #km .de{font-size:1.35cqw;margin-top:.5cqw;color:#cfc8bb}
   #km .extra{font-size:1.25cqw;color:var(--ouro);margin-top:.35cqw}
-  #mapa{right:2.4cqw;top:15.6cqw;padding:.5cqw}
-  #mapa canvas{display:block;width:15cqw;height:15cqw;image-rendering:pixelated}
+  #mapa{right:2.4cqw;top:15.2cqw;padding:.4cqw}
+  #mapa canvas{display:block;width:10cqw;height:10cqw;image-rendering:pixelated}
   /* aviso do check-out */
   #aviso{left:50%;top:2.4cqw;transform:translate(-50%,-140%);padding:.8cqw 1.6cqw .8cqw .8cqw;display:flex;align-items:center;gap:1.2cqw;transition:transform .35s cubic-bezier(.2,1.4,.4,1)}
   #aviso.on{transform:translate(-50%,0)}
@@ -60,7 +60,7 @@
   #banner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
   #banner .t{font-size:1.4cqw;color:var(--ouro)}
   #banner .n{font-size:4.4cqw;font-weight:700;color:#fff;margin-top:.4cqw;white-space:nowrap}
-  #acao{left:50%;top:33cqw;transform:translateX(-50%);font-size:1.45cqw;padding:.6cqw 1.4cqw;opacity:0;transition:opacity .3s;white-space:nowrap}
+  #acao{left:50%;top:10.5cqw;transform:translateX(-50%);font-size:1.35cqw;line-height:1.4;padding:.6cqw 1.4cqw;opacity:0;transition:opacity .3s;width:max-content;max-width:40cqw;text-align:center}
   #acao.on{opacity:1}
   /* faixa das cidades (embaixo) */
   #rota{left:2.4cqw;right:2.4cqw;bottom:2.2cqw;padding:1cqw 1.6cqw 1.2cqw}
@@ -334,7 +334,7 @@ function rumoTenda(){
   rumo = { wx }; TENDAS.push(rumo); novaBandeira(rumo.wx + 560); proxBandeira = camX + 1700;
   legenda('Tenda de apoio Run Dept logo ali na frente', 3500);
 }
-function iniciarPausa(){
+function iniciarPausa(seguindo){
   modo = 'pausa'; modoT = 0; ocioso = 0; desdePausa = 0; alvoCheckouts = Math.ceil(sorteia(1, 3)); trotePausa = sorteia(4, 11);
   pausaDur = sorteia(6000, 9000);
   DUPLA[0].acao = null; DUPLA[1].acao = null;
@@ -343,7 +343,7 @@ function iniciarPausa(){
   quem.forEach(i => DUPLA[i].acao = proximaAcao(i));
   DUPLA.forEach(r => { if (!r.acao) r.acao = 'parado'; });
   const fala = (r, q) => r.acao === 'parado' ? q + ' recuperando o fôlego' : q + ' ' + ACOES[r.acao];
-  legenda('Pausa: ' + fala(DUPLA[0], 'ela') + ', ' + fala(DUPLA[1], 'ele'), pausaDur - 500);
+  if (!seguindo) legenda('Pausa: ' + fala(DUPLA[0], 'ela') + ', ' + fala(DUPLA[1], 'ele') + (FILA.length ? '' : ' · esperando o próximo check-out'), pausaDur - 500);
 }
 let ultimaCidade = 0;
 function passo(dt){
@@ -358,17 +358,19 @@ function passo(dt){
     // a cada 1 a 3 check-outs (ou cansados, ou depois de um tempo trotando) tem pausa antes do próximo momento
     if ((cansou || desdePausa >= alvoCheckouts) && modoT > 900) rumoTenda();
     else if (FILA.length) iniciarMomento();
-    else if (ocioso > trotePausa) rumoTenda();
+    else rumoTenda();   // sem km novo: volta pra tenda
   } else if (modo === 'rumo'){
     // segue trotando até a tenda chegar no meio da tela e para nela
     if (rumo && rumo.wx - camX <= 250 + vel / 2.4) { rumo = null; iniciarPausa(); }
   } else if (modo === 'momento'){
     const t = clamp(modoT / (MOMENTO - 1500), 0, 1);
     ESTADO.kmVisto = lerp(momento.k0, momento.k1, t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
-    if (modoT > MOMENTO){ ESTADO.kmVisto = momento.k1; momento = null; modo = 'trote'; modoT = 0; }
+    if (modoT > MOMENTO){ ESTADO.kmVisto = momento.k1; momento = null; modo = 'trote'; modoT = 0; if (!FILA.length) rumoTenda(); }
   } else if (modo === 'pausa'){
     DUPLA.forEach(r => r.est = clamp(r.est + dt * 0.13, 0, 1));
-    if (modoT > pausaDur || (FILA.length && modoT > 5200)){ DUPLA.forEach(r => r.acao = null); modo = 'trote'; modoT = 0; ocioso = 0; }
+    // só sai da tenda quando chega km novo; enquanto isso vão trocando o que fazem
+    if (FILA.length && modoT > 3000){ DUPLA.forEach(r => r.acao = null); modo = 'trote'; modoT = 0; ocioso = 0; }
+    else if (!FILA.length && modoT > pausaDur) iniciarPausa(true);
   }
 
   // ritmo e posição de cada um: revezam quem vai na frente
@@ -403,7 +405,6 @@ function passo(dt){
 function desenhar(){
   desenharFundo();
   const gr = g.createLinearGradient(0, HF, 0, H); gr.addColorStop(0, 'rgba(0,0,0,.15)'); gr.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = gr; g.fillRect(0, HF, W, H - HF);
-  desenharBandeiras();
   desenharTendas();
   OBJ.forEach(desenharPlaca);
   desenharChegada();
@@ -414,6 +415,7 @@ function desenhar(){
     else q = CICLO[Math.floor(r.fase) % NCICLO];   // só poses desenhadas, ~11 quadros/s
     desenharCorredor(r, q, bob); });
   CONFETE.forEach(k => px(k.x, k.y, 8, 8, k.c));
+  desenharBandeiras();   // por último: nada passa na frente do nome dos patrocinadores
 }
 
 /* ===================================================================
