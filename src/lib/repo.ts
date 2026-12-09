@@ -325,6 +325,9 @@ export async function salvarMembro(m: Record<string, unknown>) {
   const ig = normIg(m.instagram) || null;
   const email = normEmail(m.email);
   if (email && !emailOk(email)) throw new Erro('Confere o e-mail.');
+  const senhaNova = String(m.senhaNova ?? '');
+  if (senhaNova && senhaNova.length < 6) throw new Erro('A senha precisa ter pelo menos 6 caracteres.');
+  if (senhaNova && !email) throw new Erro('Coloca o e-mail antes: é com ele que a pessoa entra.');
 
   const [dono] = await db().select({ nome: M.nome, numero: M.numero }).from(M).where(eq(M.numero, num));
   if (dono && dono.numero !== orig) throw new Erro(`O Nº ${cod(num)} já é de ${dono.nome}.`);
@@ -350,6 +353,12 @@ export async function salvarMembro(m: Record<string, unknown>) {
     await db().update(M).set({ ...v, ...(trocouEmail && { senhaHash: '', codigoHash: '' }) }).where(eq(M.id, antes.id));
     if (trocouEmail) await db().delete(S).where(eq(S.membroId, antes.id));
   } else await db().insert(M).values(v);
+  // senha definida pelo painel: vale na hora e derruba as sessões abertas
+  if (senhaNova) {
+    const [alvo] = await db().select({ id: M.id }).from(M).where(eq(M.numero, num));
+    await db().update(M).set({ senhaHash: await hashSenha(senhaNova), codigoHash: '', codigoTentativas: 0 }).where(eq(M.id, alvo.id));
+    await db().delete(S).where(eq(S.membroId, alvo.id));
+  }
   if (antes?.foto && antes.foto !== foto) await apagarFoto(antes.foto);
 }
 
