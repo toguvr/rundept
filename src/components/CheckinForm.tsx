@@ -31,7 +31,7 @@ export default function CheckinForm() {
     setBusy(true); setMsg({ cls: 'msg', text: 'Enviando…' });
     const r = await send({ action: 'checkin', instagram: ig, nome, km });
     setBusy(false);
-    if (r.semApi) { setMsg({ cls: 'msg bad', text: 'Prévia: o check-out vai funcionar quando a planilha estiver ligada.' }); return; }
+    if (r.semApi) { setMsg({ cls: 'msg bad', text: 'Prévia: o check-out vai funcionar quando o banco estiver ligado.' }); return; }
     if (r.ok === false) { setMsg({ cls: 'msg bad', text: r.erro || 'Não deu pra registrar agora. Tenta de novo.' }); return; }
     setMsg({ cls: 'msg ok', text: `Valeu! ${fmt(km)} km somados.` + (r.meuKm != null ? ` Você já tem ${fmt(r.meuKm)} km com o crew.` : '') });
     el('km').value = '';

@@ -1,5 +1,7 @@
 import 'server-only';
 import { SITE, REVALIDATE } from '@/config/site';
+import { temBanco } from '@/db';
+import * as R from './repo';
 import local from '@/data/agenda.json';
 import type { AgendaItem, AgendaRow } from './types';
 
@@ -31,12 +33,9 @@ function hojeBR() {
 }
 
 async function rows(): Promise<AgendaRow[]> {
-  // 1) painel /admin (app da planilha)
-  if (SITE.api) {
-    try {
-      const r = await fetch(SITE.api + '?action=agenda', { next: { revalidate: REVALIDATE } });
-      if (r.ok) { const j = await r.json(); if (Array.isArray(j)) return j as AgendaRow[]; }
-    } catch { /* tenta o CSV ou o arquivo local */ }
+  // 1) painel /admin (banco)
+  if (temBanco) {
+    try { return await R.agenda(); } catch (e) { console.error('[agenda]', e); /* tenta o CSV ou o arquivo local */ }
   }
   // 2) CSV publicado do Google Sheets
   if (SITE.agendaCSV) {

@@ -25,9 +25,9 @@ export const SITE = {
   // Vazio = usa src/data/agenda.json.
   agendaCSV: env('RD_AGENDA_CSV', ''),
 
-  // App da planilha (Google Apps Script, código em backend/apps-script.gs), URL terminada em /exec.
-  // Vazio = o site usa os dados de exemplo em src/data/.
-  api: env('NEXT_PUBLIC_RD_API', ''),
+  // API dos formulários e do painel. Com banco (DATABASE_URL) é a do próprio site, /api/rd/,
+  // preenchida sozinha em next.config.ts. Sem banco = o site usa os dados de exemplo em src/data/.
+  api: (process.env.NEXT_PUBLIC_RD_API ?? '').trim(),
 
   // Loja da camisa Collab 001. Vazio = Instagram.
   loja: env('NEXT_PUBLIC_RD_LOJA', 'https://www.nmteam.com.br/produtos/camiseta-collab-rundeptxnormamendes/'),
@@ -39,5 +39,7 @@ export const SITE = {
   instagramHandle: '@rundepart',
 } as const;
 
-// Quanto tempo (s) as páginas guardam agenda, km e membros antes de buscar de novo na planilha.
-export const REVALIDATE = 600;
+// Quanto tempo (s) as páginas guardam agenda, km e membros antes de ler o banco de novo.
+// Qualquer gravação (check-out, painel) já atualiza as páginas na hora; isto é só a rede de segurança
+// (e o que faz a agenda virar o dia). Longo de propósito: o banco do Neon dorme quando ninguém grava.
+export const REVALIDATE = 3600;

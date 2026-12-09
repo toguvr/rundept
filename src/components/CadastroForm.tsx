@@ -73,7 +73,7 @@ export default function CadastroForm({ whatsapp }: { whatsapp: string }) {
     if (codigo) setNum('Nº ' + codigo);
     const novo = !('novo' in r && r.novo === false);
     const texto = ('semApi' in r && r.semApi)
-      ? 'Prévia: o número de verdade sai quando a planilha estiver ligada.'
+      ? 'Prévia: o número de verdade sai quando o banco estiver ligado.'
       : (novo ? 'Guarda esse número: é por ele que você se acha na página de membros. ' : 'Você já estava no crew e manteve seu número. ')
         + (foto || funcao || destaque ? 'Sua foto e seus dados aparecem no card depois de uma conferida rápida.' : 'Quando quiser, volta aqui pra colocar sua foto.');
     try { localStorage.setItem('rd-membro', JSON.stringify({ nome, ig, codigo })); } catch { /* ignora */ }

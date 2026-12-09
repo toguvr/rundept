@@ -185,7 +185,7 @@ button.kpi{font:inherit;color:inherit;text-align:left;cursor:pointer}
     <button class="btn fill wide" type="submit">Entrar</button>
     <p class="mut" id="loginMsg" role="status"></p>
     <div class="demo-note" id="demoNote" hidden>
-      <p><b style="color:var(--paper)">A planilha ainda não está ligada.</b> Quando o dev colar o endereço do app em <code>config.js</code> e definir a senha, o painel salva de verdade. Por enquanto dá para ver como funciona.</p>
+      <p><b style="color:var(--paper)">O banco ainda não está ligado.</b> Quando o banco e a senha (ADMIN_SENHA) estiverem configurados na Vercel, o painel salva de verdade. Por enquanto dá para ver como funciona.</p>
       <button class="btn sm" type="button" id="btnDemo">Ver demonstração</button>
     </div>
   </form>
@@ -323,14 +323,14 @@ const LINKS = ['fotos','fotosEvento','whatsappGrupo','loja','doacao','instagram'
 
 let DEMO = false, senha = '', D = null, sujo = false, aba = 'resumo';
 
-/* ---------- conversa com a planilha ---------- */
+/* ---------- conversa com a API do site (/api/rd/) ---------- */
 async function api(op, extra) {
   if (DEMO) return demo(op, extra || {});
   const r = await fetch(C.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action: 'admin', senha, op }, extra || {})) });
   return r.json();
 }
 
-/* ---------- demonstração: mesmas regras da planilha, só na memória ---------- */
+/* ---------- demonstração: mesmas regras do banco, só na memória ---------- */
 let MEM = null;
 async function demo(op, d) {
   if (!MEM) {
@@ -374,7 +374,7 @@ async function chama(op, extra, msgBusy) {
     if (!r || !r.ok) { toast((r && r.erro) || 'Não deu pra salvar. Tenta de novo.', true); return null; }
     D = r; if (r.aviso) toast(r.aviso);
     return r;
-  } catch (e) { toast('Sem conexão com a planilha. Confere a internet e tenta de novo.', true); return null; }
+  } catch (e) { toast('Sem conexão com o site. Confere a internet e tenta de novo.', true); return null; }
   finally { $('busy').hidden = true; }
 }
 
@@ -382,7 +382,7 @@ async function chama(op, extra, msgBusy) {
 if (!C.api) $('demoNote').hidden = false;
 $('fLogin').addEventListener('submit', async e => {
   e.preventDefault();
-  if (!C.api) { $('loginMsg').textContent = 'A planilha ainda não está ligada. Use a demonstração abaixo.'; return; }
+  if (!C.api) { $('loginMsg').textContent = 'O banco ainda não está ligado. Use a demonstração abaixo.'; return; }
   senha = $('senha').value; $('loginMsg').textContent = 'Entrando…';
   const r = await chama('login', null, 'Entrando…');
   if (r) { try { sessionStorage.setItem('rd-adm', senha); } catch (err) {} abrir(); } else if ($('loginMsg').textContent === 'Entrando…') $('loginMsg').textContent = '';
@@ -394,7 +394,7 @@ $('btnSair').addEventListener('click', () => { if (sujo && !confirm('Tem altera�
 
 function abrir() {
   $('vLogin').hidden = true; $('vApp').hidden = false;
-  $('modo').textContent = DEMO ? 'Demonstração' : 'Planilha ligada'; $('modo').className = 'badge ' + (DEMO ? 'demo' : 'on');
+  $('modo').textContent = DEMO ? 'Demonstração' : 'Banco ligado'; $('modo').className = 'badge ' + (DEMO ? 'demo' : 'on');
   render(); ir('resumo');
 }
 
@@ -524,7 +524,7 @@ function rMembros() {
   const rev = D.membros.filter(m => m.revisar === 'sim').length;
   document.querySelector('.filt [data-f=rev]').textContent = 'Para revisar' + (rev ? ' (' + rev + ')' : '');
   if (!D.membros.length) {
-    $('mlist').innerHTML = `<li class="empty">Ninguém na planilha ainda.<button class="btn sm fill" type="button" id="impM">Importar os membros que já estão no site</button></li>`;
+    $('mlist').innerHTML = `<li class="empty">Ninguém cadastrado ainda.<button class="btn sm fill" type="button" id="impM">Importar os membros que já estão no site</button></li>`;
     $('impM').addEventListener('click', importarMembros); return;
   }
   $('mlist').innerHTML = ls.length ? ls.map(m => {
@@ -537,7 +537,7 @@ function rMembros() {
 async function importarMembros() {
   try {
     const ms = (await (await fetch('../assets/data/membros.json', { cache: 'no-store' })).json()).filter(m => m.nome && m.nome !== 'Nome do membro');
-    if (!confirm('Importar ' + ms.length + ' membros (' + ms.map(m => m.nome.split(' ')[0]).join(', ') + ') para a planilha?')) return;
+    if (!confirm('Importar ' + ms.length + ' membros (' + ms.map(m => m.nome.split(' ')[0]).join(', ') + ') para o banco?')) return;
     for (const m of ms) {
       const foto = m.foto ? new URL('../' + m.foto, location.href).href : '';
       if (!(await chama('salvarMembro', { membro: Object.assign({}, m, { foto, mostrar: 'sim', revisar: '' }) }, 'Importando ' + m.nome + '…'))) return;

@@ -5,7 +5,7 @@ import JsonLd from '@/components/JsonLd';
 import SubShell from '@/components/SubShell';
 import MembersGrid from '@/components/MembersGrid';
 
-export const revalidate = 600;
+export const revalidate = 3600; // gravações atualizam na hora (revalidatePath em /api/rd)
 
 export const metadata: Metadata = pageMetadata({
   title: 'Membros · Run Dept. · Crew de corrida de rua de Volta Redonda',
@@ -47,7 +47,7 @@ export default async function Membros() {
             <p className="k">Membros</p>
             <h1 className="ttl">Quem corre com a <span className="nw">gente<i className="dot" /></span></h1>
             <p className="lead2">{membros.length} {membros.length === 1 ? 'corredor' : 'corredores'} no crew. Cada um no seu ritmo, todo mundo junto.</p>
-            {exemplo && <span className="sample">Exemplo de estrutura: as fotos e os nomes reais entram pela planilha de membros.</span>}
+            {exemplo && <span className="sample">Exemplo de estrutura: as fotos e os nomes reais entram pelo painel.</span>}
           </div>
         }
       />

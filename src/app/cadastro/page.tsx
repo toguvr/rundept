@@ -6,7 +6,7 @@ import JsonLd from '@/components/JsonLd';
 import Checker from '@/components/Checker';
 import CadastroForm from '@/components/CadastroForm';
 
-export const revalidate = 60;
+export const revalidate = 3600; // gravações atualizam na hora (revalidatePath em /api/rd)
 
 export const metadata: Metadata = pageMetadata({
   title: 'Monte seu card de membro · Run Dept. · Crew de corrida em Volta Redonda',

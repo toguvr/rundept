@@ -16,8 +16,8 @@ import Checker from '@/components/Checker';
 import Reveal from '@/components/Reveal';
 import JsonLd from '@/components/JsonLd';
 
-// agenda, km e links do painel atualizados da planilha (ISR), sem rebuild
-export const revalidate = 60;
+// agenda, km e links vêm do banco; o painel e os check-outs atualizam a página na hora
+export const revalidate = 3600; // gravações atualizam na hora (revalidatePath em /api/rd)
 
 export const metadata: Metadata = {
   ...pageMetadata({

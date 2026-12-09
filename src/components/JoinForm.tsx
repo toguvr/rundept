@@ -37,7 +37,7 @@ export default function JoinForm({ whatsapp }: { whatsapp: string }) {
       numero = 'Nº ' + codigo;
       note = r.novo === false ? 'Você já estava no crew. Esse é o seu número.' : 'Guarda esse número: é por ele que você se acha na página de membros.';
     } else if ('semApi' in r && r.semApi) {
-      numero = 'Nº 00'; note = 'Prévia: o número de verdade sai quando a planilha estiver ligada.';
+      numero = 'Nº 00'; note = 'Prévia: o número de verdade sai quando o banco estiver ligado.';
     }
     try { localStorage.setItem('rd-membro', JSON.stringify({ nome, ig, codigo })); } catch { /* ignora */ }
     setIntro(`Oi, crew! Sou ${nome.split(' ')[0]} (${ig})${codigo ? ', membro Nº ' + codigo : ''}. Corro há [tempo] e cheguei pela [indicação, Instagram, tenda...]. Bora correr junto!`);

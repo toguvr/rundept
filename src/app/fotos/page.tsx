@@ -17,7 +17,7 @@ export const metadata: Metadata = pageMetadata({
 
 /* Página que vai para os clientes (rundept.com.br/fotos): um botão só, que leva ao evento no Foco Radical. */
 // o link do evento vem do painel /admin e muda a cada evento
-export const revalidate = 60;
+export const revalidate = 3600; // gravações atualizam na hora (revalidatePath em /api/rd)
 
 export default async function Fotos() {
   const L = await getLinks();

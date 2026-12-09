@@ -45,7 +45,7 @@ export default function KmCounter({ stats, variant }: { stats: Stats | null; var
         <span><b data-km-checkins>{stats ? fmt(stats.checkins) : '—'}</b> treinos</span>
         <span><b data-km-corredores>{stats ? fmt(stats.corredores) : '—'}</b> corredores</span>
       </div>
-      {stats?.exemplo && <span className="sample">Começa do zero quando a planilha for ligada.</span>}
+      {stats?.exemplo && <span className="sample">Começa do zero quando o banco for ligado.</span>}
     </div>
   );
 }

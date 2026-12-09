@@ -6,7 +6,7 @@ import SubShell from '@/components/SubShell';
 import KmCounter from '@/components/KmCounter';
 import CheckinForm from '@/components/CheckinForm';
 
-export const revalidate = 600;
+export const revalidate = 3600; // gravações atualizam na hora (revalidatePath em /api/rd)
 
 export const metadata: Metadata = pageMetadata({
   title: 'Check-out do treino · Run Dept. · Corrida de rua em Volta Redonda',

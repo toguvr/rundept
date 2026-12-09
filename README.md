@@ -18,28 +18,50 @@ npm run build && npm start
 | `/checkin/` | Check-out do treino: Instagram + km |
 | `/admin/` | Painel (senha): links do site, agenda e membros. Fora do Google (`noindex` + `robots.txt`) |
 
-## Configuração
-**Desde a v8, os links (fotos, WhatsApp, loja, doação) são trocados no painel `/admin/`**, e o site lê de lá em até 1 minuto, sem publicar de novo. Um campo vazio no painel usa o padrão de `src/config/site.ts` (exceto `fotos`, que vazio desativa o botão).
+## Backend: Vercel + Postgres + Blob
+Não há servidor à parte: a API é a rota **`/api/rd/`** do próprio Next (funções da Vercel).
 
-`src/config/site.ts` guarda os padrões. Cada campo também pode vir de uma **variável de ambiente** no painel da hospedagem (assim não precisa mexer no código):
+| Peça | Onde | Arquivo |
+|---|---|---|
+| Banco (membros, check-outs, cadastros, agenda, links) | **Neon Postgres** (Vercel › Storage) | `src/db/schema.ts`, migrações em `drizzle/` |
+| Fotos dos cards | **Vercel Blob** (Vercel › Storage) | `src/lib/storage.ts` (único arquivo que conhece o provedor) |
+| Regras (número do membro, check-out só no domingo, limite de km, revisão de cards) | | `src/lib/repo.ts` |
+| API dos formulários e do painel | | `src/app/api/rd/route.ts` |
+
+**Variáveis na Vercel**
+
+| Variável | Quem cria | Para quê |
+|---|---|---|
+| `DATABASE_URL` | integração do Neon | Conexão com o Postgres. Sem ela, o site mostra os dados de exemplo de `src/data/` e os formulários ficam em modo prévia |
+| `BLOB_READ_WRITE_TOKEN` | Blob conectado ao projeto | Envio das fotos |
+| `ADMIN_SENHA` | **você** (marque como *Sensitive*) | Senha do painel `/admin/` |
+| `STORAGE_PUBLIC_URL` | opcional | Endereço público das fotos, ao trocar de provedor (ex.: CloudFront) |
+
+- **Build:** `npm run build` roda `scripts/migrate.mjs` antes do `next build`: cria/atualiza as tabelas e, só na primeira vez, importa `src/data/membros.json` e `src/data/agenda.json`.
+- **Mudou o schema?** Edite `src/db/schema.ts` e rode `npm run db:generate` (cria a migração em `drizzle/`); o próximo deploy aplica.
+- **Atualização:** páginas servidas prontas (ISR de 1 h). Check-out e qualquer gravação no painel chamam `revalidatePath`, então o site muda na hora, e o banco só acorda quando alguém grava.
+- **Cadastros:** quem já tem cadastro mantém o número; card novo ou alterado fica como *revisar* e só aparece depois de aprovado no painel. Tudo o que chega fica também na tabela `cadastros`.
+- **Desenvolvimento local:** `DATABASE_URL=postgres://... ADMIN_SENHA=... npm run db:migrate && npm run dev`.
+
+### Migrar para RDS e S3
+1. `pg_dump` do Neon e `pg_restore` no RDS; troque `DATABASE_URL` (use um pooler, ex.: RDS Proxy, porque as funções abrem muitas conexões).
+2. Copie os arquivos do Blob para o S3 (mesmos caminhos `membros/...`); em `src/lib/storage.ts` troque `put`/`del` pelo SDK do S3 e defina `STORAGE_PUBLIC_URL`.
+3. Publique de novo. O banco guarda só o caminho das fotos, então nenhum registro muda.
+
+## Links e padrões — `src/config/site.ts`
+Os links (fotos, WhatsApp, loja, doação) são trocados no **painel `/admin/`** e o site muda na hora. Um campo nunca salvo no painel usa o padrão de `src/config/site.ts`, que também pode vir de variável de ambiente:
 
 | Variável | Campo | Para quê |
 |---|---|---|
-| `NEXT_PUBLIC_RD_FOTOS` | `fotos` | Link do evento no Foco Radical. **Trocar a cada evento.** Vazio = botão desativado com aviso |
+| `NEXT_PUBLIC_RD_FOTOS` | `fotos` | Link do evento no Foco Radical (vazio = botão desativado com aviso) |
 | `NEXT_PUBLIC_RD_FOTOS_EVENTO` | `fotosEvento` | Nome do evento mostrado em /fotos |
 | `NEXT_PUBLIC_RD_WHATSAPP` | `whatsappGrupo` | Convite do grupo |
 | `NEXT_PUBLIC_RD_LOJA` | `loja` | Compra da camisa Collab 001 |
 | `NEXT_PUBLIC_RD_DOACAO` | `doacao` | Campanha de doação (vazio = Instagram) |
-| `RD_AGENDA_CSV` | `agendaCSV` | CSV publicado da planilha da agenda |
-| `NEXT_PUBLIC_RD_API` | `api` | URL `/exec` do Apps Script (cadastros, check-outs, km, membros) |
+| `RD_AGENDA_CSV` | `agendaCSV` | Reserva: CSV publicado do Google Sheets, usado só se o banco não responder |
+| `NEXT_PUBLIC_RD_API` | `api` | Normalmente vazio (o site usa `/api/rd/` quando há banco). Só para apontar a outro backend |
 
-> Variáveis `NEXT_PUBLIC_*` entram no build: depois de trocar, publique de novo (no Netlify/Vercel é um clique em *Redeploy*).
-
-## Dados
-- **Agenda:** Google Sheets publicado como CSV (`data | hora | titulo | local | tipo | link | botao | obs`) ou `src/data/agenda.json`. Só aparecem datas de hoje em diante (fuso de Brasília), até 6.
-- **Cadastros, check-outs, km, membros, agenda e links:** `backend/apps-script.gs` (passo a passo no topo do arquivo). Depois de colar o código, rode `definirSenha` uma vez para criar a senha do painel e faça uma **nova implantação**. Fotos dos cards vão para a pasta do Drive "Run Dept · Fotos dos membros"; cadastros novos entram como *revisar* e só aparecem depois de aprovados no painel.
-- A agenda vem primeiro do painel (aba Agenda da planilha); depois do CSV; por último de `src/data/agenda.json`. Sem `api`, o site usa `src/data/stats.json` e `src/data/membros.json` como exemplo.
-- Agenda, km e membros são buscados **no servidor** e atualizados a cada 10 min (ISR, `REVALIDATE` em `site.ts`), sem precisar publicar de novo.
+> Agenda: banco (painel) → CSV → `src/data/agenda.json`. Só aparecem datas de hoje em diante (fuso de Brasília), até 6.
 
 ## SEO
 - Um `h1` por página; títulos, descrições e Open Graph por página (`src/lib/seo.ts`), canonical com barra no fim, `geo.region`.

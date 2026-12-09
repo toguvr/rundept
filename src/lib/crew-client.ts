@@ -1,5 +1,5 @@
 'use client';
-// Envio para o app da planilha e utilitários do contador de km (lado do navegador).
+// Envio para a API do site (/api/rd/) e utilitários do contador de km (lado do navegador).
 const API = (process.env.NEXT_PUBLIC_RD_API ?? '').trim();
 
 export type SendResult = {
@@ -8,7 +8,7 @@ export type SendResult = {
   meuKm?: number; km?: number; checkins?: number; corredores?: number;
 };
 
-// POST como text/plain: não dispara preflight e o Apps Script devolve JSON legível
+// POST como text/plain: não dispara preflight (vale também para um backend em outro domínio)
 export async function send(data: Record<string, unknown>): Promise<SendResult> {
   if (!API) return { ok: false, semApi: true };
   try {

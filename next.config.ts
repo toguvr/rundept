@@ -1,6 +1,11 @@
 import type { NextConfig } from 'next';
 
+// Com banco (DATABASE_URL), os formulários e o painel usam a API do próprio site (/api/rd/).
+// NEXT_PUBLIC_RD_API ainda pode apontar para outro backend, se um dia for preciso.
+const temBanco = !!(process.env.DATABASE_URL || process.env.POSTGRES_URL);
+
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_RD_API: (process.env.NEXT_PUBLIC_RD_API || '').trim() || (temBanco ? '/api/rd/' : '') },
   // URLs com barra no fim, iguais às do site estático (/fotos/, /membros/, /checkin/)
   trailingSlash: true,
   poweredByHeader: false,
