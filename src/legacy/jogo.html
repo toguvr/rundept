@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Run Dept · Objetivo</title>
-<meta name="claude:search" content="Tela de objetivo em estilo videogame pixel art 4:3, com uma dupla de corredores saindo de uma tenda e correndo por cenários do litoral brasileiro em esteira. Mostra estamina, quilômetros da semana, minimapa, faixa de cidades e placas de check-out com foto de quem correu. Parece um jogo retrô de plataforma lateral numa TV antiga.">
+<meta name="claude:search" content="Tela de objetivo em estilo videogame pixel art 4:3, com uma dupla de corredores saindo de uma tenda e correndo por cenários do litoral brasileiro em esteira. Mostra QR code do check-out, quilômetros da semana, minimapa, faixa de cidades e placas de check-out com foto de quem correu. Parece um jogo retrô de plataforma lateral numa TV antiga.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/silkscreen@5/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/silkscreen@5/700.css">
 <style>
@@ -31,8 +31,11 @@
   .hud{position:absolute;pointer-events:none}
   .pix{background:rgba(11,11,11,.78);border:.3cqw solid var(--creme);box-shadow:0 0 0 .3cqw var(--preto)}
   .rot{font-size:1.25cqw;letter-spacing:.06em;color:#cfc8bb;text-transform:uppercase}
-  /* estamina (canto superior esquerdo) */
-  #est{left:2.4cqw;top:2.4cqw;padding:.8cqw 1cqw;display:grid;gap:.6cqw}
+  /* QR do check-out (canto superior esquerdo) */
+  #qr{left:2.4cqw;top:2.4cqw;padding:.8cqw;display:grid;gap:.5cqw;justify-items:center;text-align:center;white-space:nowrap}
+  #qr img{display:block;width:12cqw;height:12cqw;background:#fff;image-rendering:pixelated}
+  #qr .cta{font-size:1.15cqw;line-height:1.35;color:#fff}
+  #qr .url{font-size:.95cqw;color:var(--ouro)}
   .linha{display:flex;align-items:center;gap:.8cqw}
   .linha img{width:3.6cqw;height:3.6cqw;image-rendering:pixelated;background:#2a2d38;border:.25cqw solid var(--creme)}
   .barra{display:flex;gap:.25cqw}
@@ -57,7 +60,7 @@
   #banner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
   #banner .t{font-size:1.4cqw;color:var(--ouro)}
   #banner .n{font-size:4.4cqw;font-weight:700;color:#fff;margin-top:.4cqw;white-space:nowrap}
-  #acao{left:50%;top:22cqw;transform:translateX(-50%);font-size:1.45cqw;padding:.6cqw 1.4cqw;opacity:0;transition:opacity .3s;white-space:nowrap}
+  #acao{left:50%;top:33cqw;transform:translateX(-50%);font-size:1.45cqw;padding:.6cqw 1.4cqw;opacity:0;transition:opacity .3s;white-space:nowrap}
   #acao.on{opacity:1}
   /* faixa das cidades (embaixo) */
   #rota{left:2.4cqw;right:2.4cqw;bottom:2.2cqw;padding:1cqw 1.6cqw 1.2cqw}
@@ -86,10 +89,11 @@
   <canvas id="jogo" width="1024" height="768"></canvas>
   <img id="marca" src="../../assets/logo/horizontal-creme.svg" alt="Run Dept." width="220" height="55">
 
-  <div class="hud pix" id="est">
-    <div class="rot">Estamina</div>
-    <div class="linha"><img src="sprites/ela_rosto.png" alt=""><div class="barra" id="barA"></div></div>
-    <div class="linha"><img src="sprites/ele_rosto.png" alt=""><div class="barra" id="barB"></div></div>
+  <div class="hud pix" id="qr">
+    <div class="rot">Fez o treino?</div>
+    <img src="qr-checkin.svg" alt="QR code para fazer o check-out do treino" width="200" height="200">
+    <div class="cta">Aponta a câmera<br>e faz o check-out</div>
+    <div class="url">rundept.com.br/checkin</div>
   </div>
 
   <div class="hud pix" id="km">
@@ -339,7 +343,7 @@ function iniciarPausa(){
   quem.forEach(i => DUPLA[i].acao = proximaAcao(i));
   DUPLA.forEach(r => { if (!r.acao) r.acao = 'parado'; });
   const fala = (r, q) => r.acao === 'parado' ? q + ' recuperando o fôlego' : q + ' ' + ACOES[r.acao];
-  legenda('Pausa: ' + fala(DUPLA[0], 'ela') + ', ' + fala(DUPLA[1], 'ele') + ' · estamina +', pausaDur - 500);
+  legenda('Pausa: ' + fala(DUPLA[0], 'ela') + ', ' + fala(DUPLA[1], 'ele'), pausaDur - 500);
 }
 let ultimaCidade = 0;
 function passo(dt){
@@ -423,7 +427,6 @@ function montarRota(){
   const eu = document.createElement('img'); eu.className = 'eu'; eu.id = 'eu'; eu.src = 'sprites/ela_rosto.png'; p.appendChild(eu);
 }
 function hud(){
-  barra($('barA'), DUPLA[0].est); barra($('barB'), DUPLA[1].est);
   const k = ESTADO.kmVisto, meta = ESTADO.meta, pos = ESTADO.inicio + k;
   $('kmNum').textContent = Math.floor(k).toLocaleString('pt-BR');
   const extra = Math.max(0, k - meta);
