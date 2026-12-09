@@ -247,6 +247,8 @@ const faixaPlaca = o => [o.wx - 6, o.wx + PLACA_W + 6];
 const cruza = (a, b) => a[0] < b[1] + FOLGA && b[0] < a[1] + FOLGA;
 const temPublicidade = f => OUTDOORS.some(o => cruza(f, faixaOutdoor(o))) || BANDEIRAS.some(b => cruza(f, faixaBandeira(b)));
 const temPlaca = f => OBJ.some(o => cruza(f, faixaPlaca(o)));
+const temOutdoor = f => OUTDOORS.some(o => cruza(f, faixaOutdoor(o)));      // publicidade nunca na frente de outra
+const temBandeira = f => BANDEIRAS.some(b => cruza(f, faixaBandeira(b)));
 function novaBandeira(wx){ BANDEIRAS.push({ wx, n: RODIZIO_BANDEIRA[qualBandeira++ % RODIZIO_BANDEIRA.length] }); }
 function desenharBandeiras(){
   BANDEIRAS.forEach(b => { const im = IMG['sprites/flag_' + b.n + '.png']; if (!im) return;
@@ -368,7 +370,8 @@ const DUPLA = [
 /* cachorro: fica sempre na tenda, parado, trocando de pose de tempos em tempos (não corre com a dupla) */
 const CAO_REPOUSO = ['sentado', 'deitado', 'queixo', 'dorme', 'bebe', 'coca', 'esticado', 'parado'];
 const CAO_QUADROS = CAO_REPOUSO;
-const CAO = { wx: TX + 190, dy: 26, pose: 'sentado', esc: 0.378, troca: 7000 };
+const CAO_DX = 46;   // cantinho esquerdo da tenda, antes do galão: não fica na frente de nada
+const CAO = { wx: TX + CAO_DX, dy: 26, pose: 'sentado', esc: 0.378, troca: 7000 };
 function novaPoseCao(){ let p; do p = CAO_REPOUSO[Math.floor(Math.random() * CAO_REPOUSO.length)]; while (p === CAO.pose); CAO.pose = p; CAO.troca = 6000 + Math.random() * 6000; }
 function desenharCao(){
   const im = IMG['sprites/cao_' + CAO.pose + '.png']; if (!im) return;
@@ -449,8 +452,8 @@ function rumoTenda(){
   let wx = camX + W + 40;
   OUTDOORS.forEach(o => { if (o.wx + 560 > wx - 620 && o.wx < wx + 1100) wx = o.wx + 560 + 620; });   // tenda (com itens e Pablo) nunca na frente de outdoor
   rumo = novaTenda(wx);
-  CAO.wx = rumo.wx + 190; novaPoseCao();   // o cachorro já espera na tenda nova
-  let fx = rumo.wx + 1080; while (temPlaca(faixaBandeira({ wx: fx, n: RODIZIO_BANDEIRA[qualBandeira % RODIZIO_BANDEIRA.length] }))) fx += 30;
+  CAO.wx = rumo.wx + CAO_DX; novaPoseCao();   // o cachorro já espera na tenda nova
+  let fx = rumo.wx + 1080; for (let k = 0; k < 200; k++){ const f = faixaBandeira({ wx: fx, n: RODIZIO_BANDEIRA[qualBandeira % RODIZIO_BANDEIRA.length] }); if (!temPlaca(f) && !temOutdoor(f) && !temBandeira(f)) break; fx += 30; }
   novaBandeira(fx); proxBandeira = camX + 1700;
   legenda('Tenda de apoio Run Dept logo ali na frente', 3500);
 }
@@ -529,11 +532,12 @@ function passo(dt){
   for (let i = OUTDOORS.length - 1; i >= 0; i--) if (OUTDOORS[i].wx - camX < -700) OUTDOORS.splice(i, 1);
   if (camX > proxOutdoor){ const wx = camX + W + 60;
     const livre = !TENDAS.some(t => wx > t.wx - 700 && wx < t.wx + 1100);   // não esconde a tenda
-    const semPlaca = !temPlaca(faixaOutdoor({ wx, n: RODIZIO_OUTDOOR[qualOutdoor % RODIZIO_OUTDOOR.length] }));
+    const fo = faixaOutdoor({ wx, n: RODIZIO_OUTDOOR[qualOutdoor % RODIZIO_OUTDOOR.length] }), semPlaca = !temPlaca(fo) && !temBandeira(fo) && !temOutdoor(fo);
     if (livre && semPlaca && modo !== 'rumo' && modo !== 'pausa') novoOutdoor(wx); proxOutdoor = camX + (semPlaca ? 2200 + Math.random() * 1600 : 300); }
   if (modo !== 'rumo' && modo !== 'pausa' && camX > proxBandeira){
     const wx = camX + W + 40;
-    if (temPlaca(faixaBandeira({ wx, n: RODIZIO_BANDEIRA[qualBandeira % RODIZIO_BANDEIRA.length] }))) proxBandeira = camX + 60;
+    const fb = faixaBandeira({ wx, n: RODIZIO_BANDEIRA[qualBandeira % RODIZIO_BANDEIRA.length] });
+    if (temPlaca(fb) || temOutdoor(fb) || temBandeira(fb)) proxBandeira = camX + 60;
     else { novaBandeira(wx); proxBandeira = camX + 750 + Math.random() * 650; } }
 }
 function desenhar(){
