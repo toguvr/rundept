@@ -1,5 +1,5 @@
 import 'server-only';
-import { and, asc, count, desc, eq, gte, lte, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gte, lt, lte, sql } from 'drizzle-orm';
 import { db, schema } from '@/db';
 import { emailBoasVindas, emailCodigo, temEmail } from './email';
 import { Erro } from './erro';
@@ -362,6 +362,20 @@ export async function salvarMembro(m: Record<string, unknown>) {
   if (antes?.foto && antes.foto !== foto) await apagarFoto(antes.foto);
 }
 
+/** Apaga check-outs (de um dia, de um membro, ou todos com tudo: true). Devolve quantos saíram. */
+export async function apagarCheckins(d: Record<string, unknown>) {
+  const conds = [];
+  if (d.dia) { const dia = txt(d.dia, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(dia)) throw new Erro('Dia inválido.'); conds.push(eq(C.dia, dia)); }
+  if (d.numero !== undefined && d.numero !== '') {
+    const [m] = await db().select({ id: M.id }).from(M).where(eq(M.numero, Number(d.numero)));
+    if (!m) throw new Erro('Membro não encontrado.');
+    conds.push(eq(C.membroId, m.id));
+  }
+  if (!conds.length && d.tudo !== true) throw new Erro('Diga o dia, o membro ou tudo: true.');
+  const r = await db().delete(C).where(conds.length ? and(...conds) : undefined).returning({ id: C.id });
+  return r.length;
+}
+
 export async function removerMembro(numero: unknown) {
   const [m] = await db().delete(M).where(eq(M.numero, Number(numero))).returning({ foto: M.foto });
   if (m?.foto) await apagarFoto(m.foto);
@@ -374,14 +388,17 @@ export async function objetivo() {
   const inicio = /^\d{4}-\d{2}-\d{2}$/.test(c.objetivoInicio || '') ? c.objetivoInicio : hoje;
   const fim = /^\d{4}-\d{2}-\d{2}$/.test(c.objetivoFim || '') && c.objetivoFim >= inicio ? c.objetivoFim : inicio;
   const periodo = and(gte(C.dia, inicio), lte(C.dia, fim));
-  const [[{ km }], feed] = await Promise.all([
+  // jornada: onde a dupla parou = todos os km antes deste objetivo (o painel pode fixar outro valor)
+  const manual = String(c.jornadaKm ?? '').trim();
+  const [[{ km }], [{ km: antes }], feed] = await Promise.all([
     db().select({ km: kmSql }).from(C).where(periodo),
+    db().select({ km: kmSql }).from(C).where(lt(C.dia, inicio)),
     db().select({ nome: M.nome, numero: M.numero, foto: M.foto, km: C.km, carona: C.carona, hora: C.criadoEm })
       .from(C).innerJoin(M, eq(M.id, C.membroId)).where(periodo).orderBy(desc(C.criadoEm)).limit(40),
   ]);
   const curto = (n: string) => { const p = n.trim().split(/\s+/); return p.length > 1 ? `${p[0]} ${p[p.length - 1][0]}.` : n; };
   return {
-    ok: true, meta: Number(c.objetivoKm) || 300, titulo: c.objetivoTitulo || '', jornada: Number(c.jornadaKm) || 0,
+    ok: true, meta: Number(c.objetivoKm) || 300, titulo: c.objetivoTitulo || '', jornada: manual !== '' && !isNaN(Number(manual)) ? Number(manual) : r1(antes),
     inicio, fim, km: r1(km),
     feed: feed.map(f => ({ nome: curto(f.nome), numero: f.numero, foto: urlFoto(f.foto), km: r1(f.km), carona: f.carona, hora: f.hora.toISOString() })),
   };

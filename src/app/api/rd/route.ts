@@ -83,6 +83,7 @@ async function admin(d: Record<string, unknown>) {
     await R.salvarMembro(m); atualizaSite();
     return R.dadosAdmin(`Membro Nº ${String(Number(m.numero)).padStart(2, '0')} salvo. O site já está atualizado.`);
   }
+  if (op === 'apagarCheckins') { const n = await R.apagarCheckins(d); atualizaSite(); return R.dadosAdmin(`${n} check-out${n === 1 ? '' : 's'} apagado${n === 1 ? '' : 's'}.`); }
   if (op === 'removerMembro') { await R.removerMembro(d.numero); atualizaSite(); return R.dadosAdmin('Membro removido.'); }
   return { ok: false, erro: 'Operação desconhecida.' };
 }
