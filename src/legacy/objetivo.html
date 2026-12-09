@@ -103,31 +103,7 @@ body{overflow-x:hidden;background:radial-gradient(120% 90% at 20% 100%,#2a0507 0
   .tela{padding:clamp(10px,1.4vh,18px) clamp(14px,2vw,34px);gap:clamp(8px,1.2vh,14px)}
   .rota{padding:12px clamp(16px,1.6vw,24px) 8px}
   .rota-h{margin-bottom:10px}
-  .rtrack{padding-bottom:clamp(54px,6vh,64px)}
-}
-/* telas largas (TV da tenda, notebook): a TV ocupa a altura toda e a rota vai para a coluna da direita */
-@media (min-width:1200px) and (min-aspect-ratio:3/2){
-  .tela{--tvw:min(calc((100svh - 92px) * 4 / 3),calc(100vw - 440px));grid-template-columns:var(--tvw) minmax(0,1fr);
-    grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"top top" "tv feed" "tv rota";column-gap:clamp(14px,1.4vw,26px)}
-  .top{grid-area:top}
-  .main{display:contents}
-  .placar{grid-area:tv;container-type:size;height:100%}
-  .feed{grid-area:feed;max-height:none}
-  .fl{max-height:min(46vh,560px)}
-  .rota{grid-area:rota;align-self:start;min-height:0;overflow:hidden;padding:14px clamp(16px,1.4vw,22px)}
-  .rota-h{display:grid;gap:4px}
-  .rota-h h2{font-size:clamp(16px,1.2vw,20px)}
-  .rtrack{margin:0;padding-bottom:0}.trilho{margin-bottom:14px}
-  .metas{position:static;display:grid;gap:6px}
-  .metas li{position:static;width:auto;margin:0;grid-template-columns:18px 1fr auto;justify-items:start;text-align:left;align-items:center;column-gap:10px;gap:2px 10px}
-  .metas li span:not(.pt):not(.tag){grid-column:2}.metas li .tag{grid-column:3;grid-row:1}
-  .metas b{font-size:clamp(13px,1vw,16px)}
-}
-/* notebook (tela mais baixa): rota enxuta, só as cidades */
-@media (min-width:1200px) and (min-aspect-ratio:3/2) and (max-height:940px){
-  .rota-h small,.metas li span:not(.pt):not(.tag){display:none}
-  .rota{padding:12px 18px}.rota-h h2{font-size:15px}.metas{gap:5px}.trilho{margin-bottom:10px}
-  .fl{max-height:min(36vh,320px)}
+  .rtrack{padding-bottom:clamp(64px,7vh,74px)}
 }
 </style>
 </head>
