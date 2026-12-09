@@ -73,11 +73,11 @@ body{min-height:100svh;padding-bottom:env(safe-area-inset-bottom)}
 .box.hl{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
 .rg-h{display:grid;gap:6px}.rg-h small{font-size:12px;color:#8a877f;line-height:1.5}
 .regua{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:dg}
-.regua li{display:grid;grid-template-columns:30px 120px minmax(0,1fr) 40px;gap:10px;align-items:end;counter-increment:dg}
+.regua li{display:grid;grid-template-columns:30px 110px minmax(0,1fr) 190px 40px;gap:10px;align-items:end;counter-increment:dg}
 .regua li::before{content:counter(dg);display:grid;place-items:center;width:30px;height:48px;font-family:var(--f-d);font-weight:800;color:#8a877f}
 .regua .rm{width:40px;height:48px;border-radius:14px;border:1px solid rgba(237,233,225,.16);background:transparent;color:#bdb9b0;font-size:18px;cursor:pointer}
 .regua .rm:hover{border-color:#f3a7aa;color:#f3a7aa}
-@media (max-width:560px){.regua li{grid-template-columns:24px 92px minmax(0,1fr) 40px;gap:8px}}
+@media (max-width:760px){.regua li{grid-template-columns:24px 92px minmax(0,1fr) 40px;gap:8px}.regua li .it{grid-column:2/4;grid-row:2}}
 .modelos{display:grid;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
 .macts{display:flex;gap:8px;flex-wrap:wrap}
 .box h3{font-family:var(--f-d);font-weight:800;font-size:20px;letter-spacing:-0.02em;margin:0}
@@ -297,7 +297,7 @@ button.kpi{font:inherit;color:inherit;text-align:left;cursor:pointer}
         <label class="f"><span>Objetivos já batidos</span><input name="objetivosConcluidos" type="number" min="0" max="50" step="1" inputmode="numeric" placeholder="0"><small>Quantas semanas o crew já bateu a meta (sem contar a atual). Cada objetivo batido libera um item na tenda do jogo, nesta ordem: caixa de som, café, bolinho da vovó, galão de água, isotônico, massagista, banheira de gelo, massagista 2. Quando a meta da semana é batida, o próximo item já aparece na hora.</small></label>
       </div>
       <div class="box">
-        <div class="rg-h"><h3>Régua de recompensas</h3><small>Uma ou mais metas no mesmo dia. Cada meta tem os km que o crew precisa somar e a recompensa que ela desbloqueia. A última é a linha de chegada do jogo.</small></div>
+        <div class="rg-h"><h3>Régua de recompensas</h3><small>Uma ou mais metas no mesmo dia. Cada meta tem os km que o crew precisa somar e a recompensa que ela desbloqueia. A última é a linha de chegada do jogo. Em "Imagem na tenda" você escolhe o item que aparece na tenda do jogo quando a meta é batida; no automático ele é escolhido pelo texto da recompensa (café, galão, isotônico, bolinho, banheira, massagem, caixa de som).</small></div>
         <ol class="regua" id="regua"></ol>
         <button class="btn sm" type="button" id="addDegrau">+ Adicionar meta</button>
         <div class="modelos">
@@ -470,16 +470,18 @@ function rObj() { const f = $('fObj'); OBJ.forEach(k => f[k].value = D.config[k]
 /* ---------- régua de recompensas + modelos ---------- */
 let REG = [];
 const lerJson = v => { try { const a = JSON.parse(v || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+const ITENS_TENDA = [['', 'Automático (pelo texto)'], ['nenhum', 'Nenhum'], ['som', 'Caixa de som'], ['cafe', 'Garrafa de café'], ['bolo', 'Bolinho da vovó'], ['galao', 'Galão de água'], ['iso', 'Isotônico'], ['massa', 'Massagista'], ['banheira', 'Banheira de gelo'], ['massaf', 'Massagista 2']];
 function desenhaRegua() {
   $('regua').innerHTML = REG.map((d, i) => `<li data-i="${i}"><label class="f"><span>Meta em km</span><input data-k="km" type="number" min="1" step="0.1" inputmode="decimal" placeholder="100" value="${esc(d.km ?? '')}"></label>`
     + `<label class="f"><span>Recompensa</span><input data-k="recompensa" maxlength="120" placeholder="Ex.: café da manhã liberado na tenda" value="${esc(d.recompensa || '')}"></label>`
+    + `<label class="f it"><span>Imagem na tenda</span><select data-k="item">${ITENS_TENDA.map(([v, n]) => `<option value="${v}"${(d.item || '') === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>`
     + `<button class="rm" type="button" aria-label="Tirar esta meta" title="Tirar esta meta">×</button></li>`).join('');
 }
 $('regua').addEventListener('input', e => { const li = e.target.closest('li'), k = e.target.dataset.k; if (!li || !k) return; REG[li.dataset.i][k] = e.target.value; });
 $('regua').addEventListener('click', e => { const b = e.target.closest('.rm'); if (!b) return; if (REG.length < 2) { toast('A régua precisa de pelo menos uma meta.', true); return; } REG.splice(Number(b.closest('li').dataset.i), 1); desenhaRegua(); marca(true); });
 $('addDegrau').addEventListener('click', () => { const ult = REG.reduce((m, d) => Math.max(m, Number(d.km) || 0), 0); REG.push({ km: ult ? ult + 100 : 100, recompensa: '' }); desenhaRegua(); marca(true); const ins = $('regua').querySelectorAll('li:last-child input'); if (ins[1]) ins[1].focus(); });
 function reguaLimpa() {
-  const r = REG.map(d => ({ km: Math.round(Number(String(d.km).replace(',', '.')) * 10) / 10, recompensa: String(d.recompensa || '').trim() }));
+  const r = REG.map(d => ({ km: Math.round(Number(String(d.km).replace(',', '.')) * 10) / 10, recompensa: String(d.recompensa || '').trim(), item: d.item || '' }));
   if (r.some(d => !(d.km > 0))) { toast('Toda meta precisa dos km (maior que zero).', true); return null; }
   if (new Set(r.map(d => d.km)).size !== r.length) { toast('Tem duas metas com os mesmos km.', true); return null; }
   return r.sort((a, b) => a.km - b.km);
@@ -491,7 +493,7 @@ function rModelos(sel) {
   if (sel != null) s.value = String(sel);
   $('usarModelo').disabled = $('apagarModelo').disabled = !ms.length;
 }
-$('usarModelo').addEventListener('click', () => { const m = MODELOS()[Number($('selModelo').value)]; if (!m) return; REG = m.metas.map(d => ({ km: d.km, recompensa: d.recompensa })); desenhaRegua(); marca(true); toast('Modelo "' + m.nome + '" na régua. Ajuste se quiser e clique em Salvar.'); });
+$('usarModelo').addEventListener('click', () => { const m = MODELOS()[Number($('selModelo').value)]; if (!m) return; REG = m.metas.map(d => ({ km: d.km, recompensa: d.recompensa, item: d.item || '' })); desenhaRegua(); marca(true); toast('Modelo "' + m.nome + '" na régua. Ajuste se quiser e clique em Salvar.'); });
 $('apagarModelo').addEventListener('click', async () => { const ms = MODELOS(), i = Number($('selModelo').value), m = ms[i]; if (!m || !confirm('Apagar o modelo "' + m.nome + '"?')) return; ms.splice(i, 1); if (await chama('salvarModelos', { modelos: ms, aviso: 'Modelo "' + m.nome + '" apagado.' })) rModelos(); });
 $('salvarModelo').addEventListener('click', async () => {
   const r = reguaLimpa(); if (!r) return;

@@ -33,7 +33,9 @@ const emailOk = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 const txt = (v: unknown, max = 200) => String(v ?? '').trim().slice(0, max);
 
 /* régua de recompensas do objetivo: cada degrau é um km com a recompensa que ele libera */
-export type Degrau = { km: number; recompensa: string };
+export type Degrau = { km: number; recompensa: string; item?: string };
+// itens da tenda do jogo que um degrau pode liberar ('' = automático pelo texto da recompensa)
+const ITENS_TENDA = ['som', 'cafe', 'bolo', 'galao', 'iso', 'massa', 'banheira', 'massaf', 'nenhum'];
 export function normMetas(v: unknown): Degrau[] {
   let lista: unknown = v;
   if (typeof v === 'string') { try { lista = JSON.parse(v || '[]'); } catch { lista = []; } }
@@ -42,7 +44,8 @@ export function normMetas(v: unknown): Degrau[] {
     const o = (r ?? {}) as Record<string, unknown>;
     const km = Math.round(Number(String(o.km ?? '').replace(',', '.')) * 10) / 10;
     if (!(km > 0 && km <= 5000)) continue;
-    porKm.set(km, { km, recompensa: txt(o.recompensa, 120) });
+    const item = String(o.item ?? '');
+    porKm.set(km, { km, recompensa: txt(o.recompensa, 120), ...(ITENS_TENDA.includes(item) ? { item } : {}) });
   }
   return [...porKm.values()].sort((a, b) => a.km - b.km).slice(0, 12);
 }

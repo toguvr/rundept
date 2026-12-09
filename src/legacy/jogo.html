@@ -280,8 +280,20 @@ const SAIDA = ['OLHA A FOTO!', 'BORA CORRER!', 'COLOCA RITMO!', 'PISA FORTE!', '
 const TENDA_SP = ['som', 'cafe', 'bolo', 'galao', 'iso', 'banheira', 'banheira_toalha',
   ...Array.from({ length: 8 }, (_, i) => 'pablo' + (i + 1)), 'massa_parado', 'massa_acena', 'massa_maca', 'massa_alonga',
   'massaf_parado', 'massaf_acena', 'massaf_maca', 'massaf_alonga'];
-const Q = { lib: 0 };                                   // quantos itens já foram liberados
-function novaTenda(wx){ const t = { wx, lib: Q.lib, pose: 'pablo5', fala: null, falaT: 0, poseT: 0, toalha: Math.random() < .5 }; TENDAS.push(t); return t; }
+const Q = { lib: 0, extra: new Set() };                // lib = quantos itens já foram liberados por semanas batidas; extra = itens dos degraus da régua já alcançados
+// degrau da régua -> item da tenda: escolhido no admin ou, no automático, adivinhado pelo texto da recompensa
+const PISTAS = [['som', /\bsom\b|caixa|m[uú]sica/], ['cafe', /caf[eé]/], ['bolo', /bolo|bolinho/], ['galao', /gal[aã]o|[aá]gua/], ['iso', /isot|gatorade|\biso\b/], ['banheira', /banheira|gelo/], ['massa', /massag/]];
+function itemDoDegrau(d, usados){
+  if (d.item === 'nenhum') return '';
+  if (d.item && LIBERA.some(it => it.id === d.item)) return d.item;
+  const t = (d.recompensa || '').toLowerCase(); const p = PISTAS.find(([, re]) => re.test(t)); if (!p) return '';
+  return p[0] === 'massa' && usados.has('massa') ? 'massaf' : p[0];
+}
+function ligaItens(){ const usados = new Set(); REGUA().forEach(d => { d.it = itemDoDegrau(d, usados); if (d.it) usados.add(d.it); }); }
+const reguaTemItens = () => REGUA().some(d => d.it);
+function itensAgora(){ return new Set([...LIBERA.slice(0, Q.lib).map(it => it.id), ...Q.extra]); }
+function poeNaTenda(id){ Q.extra.add(id); TENDAS.forEach(t => t.itens.add(id)); }
+function novaTenda(wx){ const t = { wx, itens: itensAgora(), pose: 'pablo5', fala: null, falaT: 0, poseT: 0, toalha: Math.random() < .5 }; TENDAS.push(t); return t; }
 function falar(t, txt, ms = 2600){ t.fala = txt; t.falaT = ms; }
 function spr(n){ return IMG['sprites/' + n + '.png']; }
 function desenhaSp(im, x, base, h){ if (!im) return; const w = im.width * h / im.height;
@@ -321,7 +333,7 @@ function desenharTendas(){
     }
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     const tt = performance.now() / 1000;
-    LIBERA.slice(0, t.lib).forEach(it => {
+    LIBERA.filter(it => t.itens.has(it.id)).forEach(it => {
       if (it.onde === 'mesa') desenhaSp(spr(it.sp), x + it.x * E, mesa + 2, it.h);
       else if (it.onde === 'chao') desenhaSp(spr(it.sp), x + it.x * E, chao + 4, it.h);
       else if (it.sp) desenhaSp(spr(t.toalha ? it.sp + '_toalha' : it.sp), x + it.dx + 60, chao + 6, it.h);
@@ -339,7 +351,7 @@ function desenharTendas(){
 }
 function liberar(){
   if (Q.lib >= LIBERA.length) return;
-  const it = LIBERA[Q.lib]; Q.lib++;
+  const it = LIBERA[Q.lib]; Q.lib++; TENDAS.forEach(t => t.itens.add(it.id));
   try { localStorage.setItem('rd-jogo-liberados', String(Q.lib)); } catch (e) {}
   setTimeout(() => banner(it.nome, 'Desbloqueado na tenda'), 3600);
   setTimeout(() => legenda('Objetivo batido! ' + it.nome + ' liberado: aparece a partir da próxima tenda', 6000), 3600);
@@ -501,10 +513,13 @@ function passo(dt){
   // chegada da semana
   if (!CHEGADA && ESTADO.kmVisto >= ESTADO.meta) CHEGADA = { wx: camX + W + 40 };
   if (CHEGADA && !CHEGADA.ok && CHEGADA.wx - camX < 420){ CHEGADA.ok = true; confete(); const ult = REGUA()[REGUA().length - 1];
-    banner(ult.recompensa || 'Objetivo batido!', ult.recompensa ? 'Objetivo batido! Recompensa desbloqueada' : 'Chegada da semana', ult.recompensa ? 7000 : 3400); liberar(); }
+    banner(ult.recompensa || 'Objetivo batido!', ult.recompensa ? 'Objetivo batido! Recompensa desbloqueada' : 'Chegada da semana', ult.recompensa ? 7000 : 3400);
+    if (ult.it){ const it = LIBERA.find(x => x.id === ult.it); poeNaTenda(ult.it); setTimeout(() => legenda(it.nome + ' chegou na tenda!', 6000), 3600); }
+    if (!reguaTemItens()) liberar(); }
   // degraus da régua no meio do caminho: anuncia a recompensa quando o km da tela passa dele
   { const rg = REGUA(); while (ESTADO.rec < rg.length - 1 && ESTADO.kmVisto >= rg[ESTADO.rec].km){ const d = rg[ESTADO.rec++];
-      confete(); banner(d.recompensa || fmt(d.km) + ' km', 'Recompensa desbloqueada · ' + fmt(d.km) + ' km', 7000); } }
+      confete(); banner(d.recompensa || fmt(d.km) + ' km', 'Recompensa desbloqueada · ' + fmt(d.km) + ' km', 7000);
+      if (d.it){ const it = LIBERA.find(x => x.id === d.it); poeNaTenda(d.it); setTimeout(() => legenda(it.nome + ' chegou na tenda!', 6000), 3600); } } }
 
   CONFETE.forEach(k => { k.y += k.vy * dt; k.x += (k.vx - vel * 0.4) * dt; });
   while (CONFETE.length && CONFETE[0].y > H) CONFETE.shift();
@@ -626,9 +641,11 @@ function pular(){ ESTADO.km += 50; ESTADO.kmVisto += 50; if (momento){ momento.k
   novaBandeira(1100); novaBandeira(-215);
   legenda('Largada na tenda Run Dept · esperando o primeiro check-out', 6000);
   addEventListener('message', e => { const m = e.data || {};
-    if (m.rd === 'estado'){ ESTADO.metas = (Array.isArray(m.metas) ? m.metas : []).map(d => ({ km: Number(d.km) || 0, recompensa: String(d.recompensa || '') })).filter(d => d.km > 0).sort((a, b) => a.km - b.km); ESTADO.meta = Number(m.meta) || 300; ESTADO.inicio = Number(m.jornada) || 0; ESTADO.semana = m.semana || '';
-      if (m.liberados != null && !(CHEGADA && CHEGADA.ok)){ Q.lib = clamp(Number(m.liberados) || 0, 0, LIBERA.length); if (m.inicial) TENDAS.forEach(t => t.lib = Q.lib); }
-      if (m.inicial){ ESTADO.km = ESTADO.kmVisto = Number(m.km) || 0; }
+    if (m.rd === 'estado'){ ESTADO.metas = (Array.isArray(m.metas) ? m.metas : []).map(d => ({ km: Number(d.km) || 0, recompensa: String(d.recompensa || ''), item: String(d.item || '') })).filter(d => d.km > 0).sort((a, b) => a.km - b.km); ESTADO.meta = Number(m.meta) || 300; ESTADO.inicio = Number(m.jornada) || 0; ESTADO.semana = m.semana || '';
+      if (m.liberados != null && !(CHEGADA && CHEGADA.ok)){ Q.lib = clamp(Number(m.liberados) || 0, 0, LIBERA.length); }
+      ligaItens();
+      if (m.inicial){ ESTADO.km = ESTADO.kmVisto = Number(m.km) || 0;
+        Q.extra = new Set(REGUA().filter(d => d.it && d.km <= ESTADO.kmVisto).map(d => d.it)); TENDAS.forEach(t => t.itens = itensAgora()); }
       ESTADO.rec = REGUA().slice(0, -1).filter(d => d.km <= ESTADO.kmVisto).length; }   // recompensas já passadas não são anunciadas de novo
     if (m.rd === 'checkout'){ ESTADO.km = Number(m.total) || ESTADO.km; novoCheckout({ nome: m.nome, numero: m.numero, km: Number(m.km) || 0, carona: !!m.carona, total: Number(m.total) || ESTADO.km, chave: m.chave }); } });
   try { parent.postMessage({ rd: 'pronto' }, '*'); } catch (e) {}
