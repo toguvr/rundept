@@ -294,6 +294,7 @@ button.kpi{font:inherit;color:inherit;text-align:left;cursor:pointer}
           <label class="f"><span>Termina em</span><input name="objetivoFim" type="date"><small>Vazio = mesmo dia do começo.</small></label>
         </div>
         <label class="f"><span>Jornada: km onde a semana começa</span><input name="jornadaKm" type="number" min="0" max="1000" step="0.1" inputmode="decimal" placeholder="Automático"><small>A dupla corre do Barreira Cravo até o sul da Bahia (1.000 km). Deixe vazio: cada objetivo novo larga sozinho de onde a dupla parou (soma dos check-outs antes do começo). Preencha só para forçar outro ponto.</small></label>
+        <label class="f"><span>Objetivos já batidos</span><input name="objetivosConcluidos" type="number" min="0" max="50" step="1" inputmode="numeric" placeholder="0"><small>Quantas semanas o crew já bateu a meta (sem contar a atual). Cada objetivo batido libera um item na tenda do jogo, nesta ordem: caixa de som, café, bolinho da vovó, galão de água, isotônico, massagista, banheira de gelo, massagista 2. Quando a meta da semana é batida, o próximo item já aparece na hora.</small></label>
       </div>
       <div class="box">
         <div class="rg-h"><h3>Régua de recompensas</h3><small>Uma ou mais metas no mesmo dia. Cada meta tem os km que o crew precisa somar e a recompensa que ela desbloqueia. A última é a linha de chegada do jogo.</small></div>
@@ -359,7 +360,7 @@ const fmtKm = n => (Number(n) || 0).toLocaleString('pt-BR', { maximumFractionDig
 const DIAS = ['DOM','SEG','TER','QUA','QUI','SEX','SÁB'];
 const TIPOS = { tenda: 'Tenda', sessao: 'Sessão do mês', prova: 'Prova', evento: 'Evento' };
 const LINKS = ['fotos','fotosEvento','whatsappGrupo','loja','doacao','instagram'];
-const OBJ = ['objetivoTitulo','objetivoInicio','objetivoFim','jornadaKm'];
+const OBJ = ['objetivoTitulo','objetivoInicio','objetivoFim','jornadaKm','objetivosConcluidos'];
 
 let DEMO = false, senha = '', D = null, sujo = false, aba = 'resumo';
 
@@ -377,7 +378,7 @@ async function demo(op, d) {
     const j = async u => { try { return await (await fetch(u, { cache: 'no-store' })).json(); } catch (e) { return null; } };
     const [ms, ag, st] = await Promise.all([j('../assets/data/membros.json'), j('../assets/data/agenda.json'), j('../assets/data/stats.json')]);
     MEM = {
-      config: Object.assign({ diasCheckout: '2026-12-12, 2026-12-19', objetivoKm: '300', objetivoTitulo: 'Fim de semana na tenda', objetivoInicio: '', objetivoFim: '', jornadaKm: '0' }, Object.fromEntries(LINKS.map(k => [k, C[k] || '']))),
+      config: Object.assign({ diasCheckout: '2026-12-12, 2026-12-19', objetivoKm: '300', objetivoTitulo: 'Fim de semana na tenda', objetivoInicio: '', objetivoFim: '', jornadaKm: '0', objetivosConcluidos: '0' }, Object.fromEntries(LINKS.map(k => [k, C[k] || '']))),
       agenda: (ag || []).map(r => ({ data: r.data, hora: r.hora || '', titulo: r.titulo || '', local: r.local || '', tipo: r.tipo || 'evento', link: r.link || '', botao: r.botao || '', obs: r.obs || '' })),
       membros: (ms || []).filter(m => m.nome && m.nome !== 'Nome do membro').map(m => Object.assign({ mostrar: 'sim', revisar: '' }, m)),
       stats: st || { km: 0, checkins: 0, corredores: 0 }

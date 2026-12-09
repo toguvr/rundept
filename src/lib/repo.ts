@@ -22,7 +22,7 @@ const TZ = 'America/Sao_Paulo';
 const SESSAO_DIAS = 180;
 const CODIGO_MIN = 20;
 export const LINKS = ['fotos', 'fotosEvento', 'whatsappGrupo', 'loja', 'doacao', 'instagram'] as const;
-const OBJETIVO = ['objetivoKm', 'objetivoTitulo', 'objetivoInicio', 'objetivoFim', 'jornadaKm'] as const;
+const OBJETIVO = ['objetivoKm', 'objetivoTitulo', 'objetivoInicio', 'objetivoFim', 'jornadaKm', 'objetivosConcluidos'] as const;
 
 export const normIg = (ig: unknown) => {
   const s = String(ig ?? '').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//, '').replace(/\/$/, '');
@@ -433,7 +433,7 @@ export async function objetivo() {
   if (!metas.length) metas = [{ km: Number(c.objetivoKm) || 300, recompensa: '' }];
   const curto = (n: string) => { const p = n.trim().split(/\s+/); return p.length > 1 ? `${p[0]} ${p[p.length - 1][0]}.` : n; };
   return {
-    ok: true, meta: metas[metas.length - 1].km, metas, titulo: c.objetivoTitulo || '', jornada: manual !== '' && !isNaN(Number(manual)) ? Number(manual) : r1(antes),
+    ok: true, meta: metas[metas.length - 1].km, metas, liberados: Math.max(0, Math.min(50, Math.floor(Number(c.objetivosConcluidos) || 0))), titulo: c.objetivoTitulo || '', jornada: manual !== '' && !isNaN(Number(manual)) ? Number(manual) : r1(antes),
     inicio, fim, km: r1(km),
     feed: feed.map(f => ({ nome: curto(f.nome), numero: f.numero, foto: urlFoto(f.foto), km: r1(f.km), carona: f.carona, hora: f.hora.toISOString() })),
   };

@@ -258,13 +258,91 @@ function desenharBandeiras(){
 
 /* tenda de apoio: aparece na largada e em cada parada */
 const TENDAS = [];
+/* ===================================================================
+   TENDA: Pablo do megafone fica fixo em todas; os itens vão sendo liberados
+   a cada objetivo semanal batido e aparecem a partir da tenda seguinte
+   =================================================================== */
+const TX = 0;      // posição na tela onde a tenda para (canto esquerdo)
+const LIBERA = [   // ordem de liberação. x/base em px da tenda (1x); fora = à direita da tenda, em px de tela
+  { id: 'som',      nome: 'Caixa de som',      onde: 'mesa', sp: 'som',   x: 340, h: 30 },
+  { id: 'cafe',     nome: 'Garrafa de café',   onde: 'mesa', sp: 'cafe',  x: 256, h: 50 },
+  { id: 'bolo',     nome: 'Bolinho da vovó',   onde: 'mesa', sp: 'bolo',  x: 300, h: 26 },
+  { id: 'galao',    nome: 'Galão de água',     onde: 'chao', sp: 'galao', x: 112, h: 92 },
+  { id: 'iso',      nome: 'Isotônico',         onde: 'chao', sp: 'iso',   x: 142, h: 40 },
+  { id: 'massa',    nome: 'Massagista',        onde: 'fora', dx: 700, quem: 'massa',  k: 205 / 1042 },
+  { id: 'banheira', nome: 'Banheira de gelo',  onde: 'fora', dx: 560, sp: 'banheira', h: 112 },
+  { id: 'massaf',   nome: 'Massagista 2',      onde: 'fora', dx: 860, quem: 'massaf', k: 196 / 961 },
+];
+const PABLO_K = 205 / 657;                              // escala do Pablo (em pé = altura dos corredores)
+const FALAS = ['OLHA A FOTO!', 'OLHA A FOTO!', 'BORA CORRER!', 'COLOCA RITMO!', 'PISA FORTE!', 'RUN DEPT NÃO PARA!', 'HIDRATA E VOLTA!', 'ESSE PACE TÁ LINDO!',
+               'MAIS UM KM, CREW!', 'RESPIRA E VAI!', 'TÁ VOANDO!', 'VAMO QUE VAMO!', 'CABEÇA ERGUIDA!', 'SÓ MAIS UM POUCO!'];
+const SAIDA = ['OLHA A FOTO!', 'BORA CORRER!', 'COLOCA RITMO!', 'PISA FORTE!', 'VAI, CREW!', 'TÁ VOANDO!'];
+const TENDA_SP = ['som', 'cafe', 'bolo', 'galao', 'iso', 'banheira', 'banheira_toalha',
+  ...Array.from({ length: 8 }, (_, i) => 'pablo' + (i + 1)), 'massa_parado', 'massa_acena', 'massa_maca', 'massa_alonga',
+  'massaf_parado', 'massaf_acena', 'massaf_maca', 'massaf_alonga'];
+const Q = { lib: 0 };                                   // quantos itens já foram liberados
+function novaTenda(wx){ const t = { wx, lib: Q.lib, pose: 'pablo5', fala: null, falaT: 0, poseT: 0, toalha: Math.random() < .5 }; TENDAS.push(t); return t; }
+function falar(t, txt, ms = 2600){ t.fala = txt; t.falaT = ms; }
+function spr(n){ return IMG['sprites/' + n + '.png']; }
+function desenhaSp(im, x, base, h){ if (!im) return; const w = im.width * h / im.height;
+  g.drawImage(im, Math.round(x - w / 2), Math.round(base - h), Math.round(w), Math.round(h)); }
+function balao(x, y, txt){
+  g.font = '700 17px Silkscreen, monospace'; const w = Math.ceil(g.measureText(txt).width) + 26, h = 34, cx = clamp(x, w / 2 + 12, W - w / 2 - 12), bx = Math.round(cx - w / 2), by = Math.round(y - h);
+  if (x < 10 || x > W - 10) return;
+  px(bx - 3, by - 3, w + 6, h + 6, '#0b0b0b'); px(bx, by, w, h, '#f4efe6');
+  px(x - 6, by + h, 12, 6, '#f4efe6'); px(x - 3, by + h + 6, 6, 5, '#f4efe6');            // rabicho
+  px(x - 9, by + h, 3, 6, '#0b0b0b'); px(x + 6, by + h, 3, 6, '#0b0b0b'); px(x - 6, by + h + 6, 3, 5, '#0b0b0b'); px(x + 3, by + h + 6, 3, 5, '#0b0b0b'); px(x - 3, by + h + 11, 6, 3, '#0b0b0b');
+  textoPx(txt, cx, by + 9, 17, '#0b0b0b', 'center'); px(bx + w - 9, by + 7, 4, 4, '#e11d24');
+}
+function passoTendas(dt){
+  TENDAS.forEach(t => {
+    const x = t.wx - camX;
+    t.falaT -= dt * 1000; if (t.falaT <= 0) t.fala = null;
+    t.poseT -= dt * 1000;
+    const chegando = (modo === 'rumo' && rumo === t) || (modo === 'largada' && x < 400);
+    const aqui = modo === 'pausa' && Math.abs(x - TX) < 80;
+    if (chegando && x < 760 && !t.saudou){ t.saudou = true; t.pose = Math.random() < .5 ? 'pablo1' : 'pablo2'; t.poseT = 1800; falar(t, FALAS[Math.floor(Math.random() * FALAS.length)]); }
+    if (aqui && t.poseT <= 0){ t.pose = ['pablo3', 'pablo6', 'pablo4', 'pablo8', 'pablo7', 'pablo1'][Math.floor(Math.random() * 6)]; t.poseT = 1600 + Math.random() * 900;
+      if (!t.fala && Math.random() < .45) falar(t, FALAS[Math.floor(Math.random() * FALAS.length)], 2200); }
+    if (t.saudou && !aqui && !chegando && !t.despediu && modo !== 'largada'){ t.despediu = true; t.pose = 'pablo2'; t.poseT = 1500; falar(t, SAIDA[Math.floor(Math.random() * SAIDA.length)], 2200); }
+    if (!aqui && !chegando && t.poseT <= 0) t.pose = t.despediu ? 'pablo8' : 'pablo5';
+    if (modo === 'largada' && !t.saudou && x < 400 && FILA.length){ t.saudou = true; falar(t, 'BORA CORRER!'); t.pose = 'pablo1'; t.poseT = 2000; }
+  });
+}
 function desenharTendas(){
   const im = IMG[TENDA.img]; if (!im) return;
-  const w = im.width * TENDA.esc, h = im.height * TENDA.esc;
+  const E = TENDA.esc, w = im.width * E, h = im.height * E, chao = peY() - 6;
   g.imageSmoothingEnabled = false;
-  TENDAS.forEach(t => { const x = Math.round(t.wx - camX); if (x > W || x + w < 0) return;
-    g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(x + 10, peY() - 14, w - 20, 10);
-    g.drawImage(im, x, Math.round(peY() - 6 - h), Math.round(w), Math.round(h)); });
+  TENDAS.forEach(t => { const x = Math.round(t.wx - camX); if (x > W + 60 || x + w + 1000 < 0) return;
+    const top = Math.round(chao - h), mesa = top + 272 * E;
+    if (x < W && x + w > 0){
+      g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(x + 10, peY() - 14, w - 20, 10);
+      g.drawImage(im, x, top, Math.round(w), Math.round(h));
+    }
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    const tt = performance.now() / 1000;
+    LIBERA.slice(0, t.lib).forEach(it => {
+      if (it.onde === 'mesa') desenhaSp(spr(it.sp), x + it.x * E, mesa + 2, it.h);
+      else if (it.onde === 'chao') desenhaSp(spr(it.sp), x + it.x * E, chao + 4, it.h);
+      else if (it.sp) desenhaSp(spr(t.toalha ? it.sp + '_toalha' : it.sp), x + it.dx + 60, chao + 6, it.h);
+      else { const vez = Math.floor(tt / 2.6 + it.dx) % 3, pose = vez === 2 ? 'alonga' : 'maca';
+        const s = spr(it.quem + '_' + pose); if (s) { const hh = s.height * it.k; desenhaSp(s, x + it.dx + 70, chao + 6, hh); } }
+    });
+    // Pablo, fixo no canto direito da tenda, virado pra esquerda (de onde a dupla vem)
+    const p = spr(t.pose); if (p){ const hh = p.height * PABLO_K, ww = p.width * PABLO_K, px0 = x + 490;
+      g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(px0, chao + 2, 34, 6, 0, 0, Math.PI * 2); g.fill();
+      g.save(); g.translate(Math.round(px0), 0); g.scale(-1, 1);
+      g.drawImage(p, Math.round(-ww / 2), Math.round(chao + 6 - hh), Math.round(ww), Math.round(hh)); g.restore();
+      if (t.fala) balao(px0 - 40, chao - 205 - 14, t.fala); }
+    g.imageSmoothingEnabled = false;
+  });
+}
+function liberar(){
+  if (Q.lib >= LIBERA.length) return;
+  const it = LIBERA[Q.lib]; Q.lib++;
+  try { localStorage.setItem('rd-jogo-liberados', String(Q.lib)); } catch (e) {}
+  setTimeout(() => banner(it.nome, 'Desbloqueado na tenda'), 3600);
+  setTimeout(() => legenda('Objetivo batido! ' + it.nome + ' liberado: aparece a partir da próxima tenda', 6000), 3600);
 }
 
 /* ===================================================================
@@ -278,7 +356,7 @@ const DUPLA = [
 /* cachorro: fica sempre na tenda, parado, trocando de pose de tempos em tempos (não corre com a dupla) */
 const CAO_REPOUSO = ['sentado', 'deitado', 'queixo', 'dorme', 'bebe', 'coca', 'esticado', 'parado'];
 const CAO_QUADROS = CAO_REPOUSO;
-const CAO = { wx: 315, dy: 26, pose: 'sentado', esc: 0.378, troca: 7000 };
+const CAO = { wx: TX + 190, dy: 26, pose: 'sentado', esc: 0.378, troca: 7000 };
 function novaPoseCao(){ let p; do p = CAO_REPOUSO[Math.floor(Math.random() * CAO_REPOUSO.length)]; while (p === CAO.pose); CAO.pose = p; CAO.troca = 6000 + Math.random() * 6000; }
 function desenharCao(){
   const im = IMG['sprites/cao_' + CAO.pose + '.png']; if (!im) return;
@@ -357,10 +435,10 @@ let rumo = null;
 function rumoTenda(){
   modo = 'rumo'; modoT = 0;
   let wx = camX + W + 40;
-  OUTDOORS.forEach(o => { if (o.wx + 560 > wx - 620 && o.wx < wx + 640) wx = o.wx + 560 + 620; });   // tenda nunca na frente de outdoor
-  rumo = { wx }; TENDAS.push(rumo);
-  CAO.wx = rumo.wx + 65; novaPoseCao();   // o cachorro já espera na tenda nova
-  let fx = rumo.wx + 560; while (temPlaca(faixaBandeira({ wx: fx, n: RODIZIO_BANDEIRA[qualBandeira % RODIZIO_BANDEIRA.length] }))) fx += 30;
+  OUTDOORS.forEach(o => { if (o.wx + 560 > wx - 620 && o.wx < wx + 1100) wx = o.wx + 560 + 620; });   // tenda (com itens e Pablo) nunca na frente de outdoor
+  rumo = novaTenda(wx);
+  CAO.wx = rumo.wx + 190; novaPoseCao();   // o cachorro já espera na tenda nova
+  let fx = rumo.wx + 1080; while (temPlaca(faixaBandeira({ wx: fx, n: RODIZIO_BANDEIRA[qualBandeira % RODIZIO_BANDEIRA.length] }))) fx += 30;
   novaBandeira(fx); proxBandeira = camX + 1700;
   legenda('Tenda de apoio Run Dept logo ali na frente', 3500);
 }
@@ -391,7 +469,7 @@ function passo(dt){
     else rumoTenda();   // sem km novo: volta pra tenda
   } else if (modo === 'rumo'){
     // segue trotando até a tenda chegar no meio da tela e para nela
-    if (rumo && rumo.wx - camX <= 250 + vel / 2.4) { rumo = null; iniciarPausa(); }
+    if (rumo && rumo.wx - camX <= TX + vel / 2.4) { rumo = null; iniciarPausa(); }
   } else if (modo === 'momento'){
     const t = clamp(modoT / (MOMENTO - 1500), 0, 1);
     ESTADO.kmVisto = lerp(momento.k0, momento.k1, t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
@@ -408,12 +486,13 @@ function passo(dt){
   DUPLA.forEach((r, i) => {
     if (modo === 'trote' || modo === 'rumo' || modo === 'momento') r.est = clamp(r.est - dt * (modo === 'momento' ? 0.028 : 0.01) * (i ? 1.12 : 0.92), 0, 1);
     r.ritmo = 1 + 0.12 * Math.sin(tt * (i ? 0.23 : 0.19) + i * 2);
-    const alvoX = modo === 'largada' ? (i ? 600 : 470) : modo === 'pausa' ? (i ? 620 : 420) : 500 + 90 * Math.sin(tt * (i ? 0.11 : 0.09) + i * 3.1) + (i ? 40 : -40);
+    const alvoX = modo === 'largada' ? (i ? 390 : 270) : modo === 'pausa' ? (i ? 390 : 270) : 500 + 90 * Math.sin(tt * (i ? 0.11 : 0.09) + i * 3.1) + (i ? 40 : -40);
     r.x = lerp(r.x, alvoX, 1 - Math.exp(-dt * (modo === 'pausa' ? 2.5 : 0.9)));
     r.fase += dt * (6 + vel / 25) * r.ritmo; });
 
   // cachorro: só troca de pose, sempre na tenda
   CAO.troca -= dt * 1000; if (CAO.troca <= 0) novaPoseCao();
+  passoTendas(dt);
   // posição na jornada → cidade e faixa de cenário
   const pos = ESTADO.inicio + ESTADO.kmVisto;
   const c = cidadeAtual(pos);
@@ -422,7 +501,7 @@ function passo(dt){
   // chegada da semana
   if (!CHEGADA && ESTADO.kmVisto >= ESTADO.meta) CHEGADA = { wx: camX + W + 40 };
   if (CHEGADA && !CHEGADA.ok && CHEGADA.wx - camX < 420){ CHEGADA.ok = true; confete(); const ult = REGUA()[REGUA().length - 1];
-    banner(ult.recompensa || 'Objetivo batido!', ult.recompensa ? 'Objetivo batido! Recompensa desbloqueada' : 'Chegada da semana', ult.recompensa ? 7000 : 3400); }
+    banner(ult.recompensa || 'Objetivo batido!', ult.recompensa ? 'Objetivo batido! Recompensa desbloqueada' : 'Chegada da semana', ult.recompensa ? 7000 : 3400); liberar(); }
   // degraus da régua no meio do caminho: anuncia a recompensa quando o km da tela passa dele
   { const rg = REGUA(); while (ESTADO.rec < rg.length - 1 && ESTADO.kmVisto >= rg[ESTADO.rec].km){ const d = rg[ESTADO.rec++];
       confete(); banner(d.recompensa || fmt(d.km) + ' km', 'Recompensa desbloqueada · ' + fmt(d.km) + ' km', 7000); } }
@@ -430,11 +509,11 @@ function passo(dt){
   CONFETE.forEach(k => { k.y += k.vy * dt; k.x += (k.vx - vel * 0.4) * dt; });
   while (CONFETE.length && CONFETE[0].y > H) CONFETE.shift();
   for (let i = OBJ.length - 1; i >= 0; i--) if (OBJ[i].wx - camX < -400) OBJ.splice(i, 1);
-  for (let i = TENDAS.length - 1; i >= 0; i--) if (TENDAS[i].wx - camX < -700) TENDAS.splice(i, 1);
+  for (let i = TENDAS.length - 1; i >= 0; i--) if (TENDAS[i].wx - camX < -1600) TENDAS.splice(i, 1);
   for (let i = BANDEIRAS.length - 1; i >= 0; i--) if (BANDEIRAS[i].wx - camX < -300) BANDEIRAS.splice(i, 1);
   for (let i = OUTDOORS.length - 1; i >= 0; i--) if (OUTDOORS[i].wx - camX < -700) OUTDOORS.splice(i, 1);
   if (camX > proxOutdoor){ const wx = camX + W + 60;
-    const livre = !TENDAS.some(t => Math.abs(t.wx - wx) < 700);   // não esconde a tenda
+    const livre = !TENDAS.some(t => wx > t.wx - 700 && wx < t.wx + 1100);   // não esconde a tenda
     const semPlaca = !temPlaca(faixaOutdoor({ wx, n: RODIZIO_OUTDOOR[qualOutdoor % RODIZIO_OUTDOOR.length] }));
     if (livre && semPlaca && modo !== 'rumo' && modo !== 'pausa') novoOutdoor(wx); proxOutdoor = camX + (semPlaca ? 2200 + Math.random() * 1600 : 300); }
   if (modo !== 'rumo' && modo !== 'pausa' && camX > proxBandeira){
@@ -536,15 +615,19 @@ function pular(){ ESTADO.km += 50; ESTADO.kmVisto += 50; if (momento){ momento.k
   const lista = [...CEN.trechos.map(t => t.img), CEN.chao, TENDA.img, ...[...PARCEIROS, 'anuncie'].map(n => 'sprites/flag_' + n + '.png'), ...[...PARCEIROS, 'anuncie'].map(n => 'sprites/outdoor_' + n + '.png')];
   for (const id of ['ela', 'ele']) for (const q of QUADROS) lista.push('sprites/' + id + '_' + q + '.png');
   CAO_QUADROS.forEach(q => lista.push('sprites/cao_' + q + '.png'));
+  TENDA_SP.forEach(q => lista.push('sprites/' + q + '.png'));
   await Promise.all(lista.map(carregar));
   for (const id of ['ela', 'ele']) for (const q of QUADROS) SPR[id][q] = IMG['sprites/' + id + '_' + q + '.png'];
   try { await document.fonts.load('700 20px Silkscreen'); } catch (e) {}
   montarRota(); $('carregando').classList.add('fora');
-  TENDAS.push({ wx: 250 });   // largada na tenda
-  novaBandeira(810); novaBandeira(140 - 175);
+  try { Q.lib = Number(new URLSearchParams(location.search).get('itens')) || (SIM ? Number(localStorage.getItem('rd-jogo-liberados')) || 3 : 0); } catch (e) {}
+  Q.lib = clamp(Q.lib, 0, LIBERA.length);
+  novaTenda(TX);   // largada na tenda
+  novaBandeira(1100); novaBandeira(-215);
   legenda('Largada na tenda Run Dept · esperando o primeiro check-out', 6000);
   addEventListener('message', e => { const m = e.data || {};
     if (m.rd === 'estado'){ ESTADO.metas = (Array.isArray(m.metas) ? m.metas : []).map(d => ({ km: Number(d.km) || 0, recompensa: String(d.recompensa || '') })).filter(d => d.km > 0).sort((a, b) => a.km - b.km); ESTADO.meta = Number(m.meta) || 300; ESTADO.inicio = Number(m.jornada) || 0; ESTADO.semana = m.semana || '';
+      if (m.liberados != null && !(CHEGADA && CHEGADA.ok)){ Q.lib = clamp(Number(m.liberados) || 0, 0, LIBERA.length); if (m.inicial) TENDAS.forEach(t => t.lib = Q.lib); }
       if (m.inicial){ ESTADO.km = ESTADO.kmVisto = Number(m.km) || 0; }
       ESTADO.rec = REGUA().slice(0, -1).filter(d => d.km <= ESTADO.kmVisto).length; }   // recompensas já passadas não são anunciadas de novo
     if (m.rd === 'checkout'){ ESTADO.km = Number(m.total) || ESTADO.km; novoCheckout({ nome: m.nome, numero: m.numero, km: Number(m.km) || 0, carona: !!m.carona, total: Number(m.total) || ESTADO.km, chave: m.chave }); } });
@@ -553,7 +636,7 @@ function pular(){ ESTADO.km += 50; ESTADO.kmVisto += 50; if (momento){ momento.k
     const agenda = () => { simular(Math.random() < 0.15); setTimeout(agenda, 12000 + Math.random() * 8000); };
     setTimeout(agenda, 4000);
     addEventListener('keydown', e => { if (e.key === 'c') simular(false); if (e.key === 'p' && modo === 'trote') rumoTenda();
-      if (e.key === 'ArrowRight') pular(); if (e.key === 'f') document.documentElement.requestFullscreen?.(); });
+      if (e.key === 'ArrowRight') pular(); if (e.key === 'u') liberar(); if (e.key === 'f') document.documentElement.requestFullscreen?.(); });
   }
   let ant = performance.now(), acc = 0;
   const quadro = t => { const dt = Math.min(0.05, (t - ant) / 1000); ant = t; DT = dt; passo(dt); desenhar(); acc += dt; if (acc > 0.1){ hud(); acc = 0; } requestAnimationFrame(quadro); };
