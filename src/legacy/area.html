@@ -105,10 +105,13 @@ body{min-height:100svh}
 .stk{display:grid;gap:10px;padding-top:4px}
 .stk-h b{display:block;font-family:var(--f-d);font-weight:800;font-size:18px;letter-spacing:-0.02em}
 .stk-h small{font-size:11px;color:#8a877f}
+.stk-h small strong{color:var(--paper);font-weight:600}
 .stk-row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:thin}
 .stk-it{flex:0 0 min(46%,220px);scroll-snap-align:start;display:grid;gap:8px;margin:0}
 .stk-it .pv{aspect-ratio:1;border-radius:16px;display:grid;place-items:center;background:conic-gradient(#1c1c1a 0 25%,#232321 0 50%,#1c1c1a 0 75%,#232321 0) 0 0/18px 18px;border:1px solid var(--line)}
 .stk-it img{max-width:86%;max-height:86%;display:block}
+.stk-it .bt{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.stk-it .bt .cp{background:var(--paper);color:var(--ink);border-color:var(--paper)}
 .stk-it button{min-height:40px;border-radius:999px;border:1px solid rgba(237,233,225,.3);background:none;color:var(--paper);font-family:var(--f-d);font-weight:700;font-size:13px;cursor:pointer}
 .stk-it button:hover{background:var(--paper);color:var(--ink)}
 
@@ -220,7 +223,7 @@ details.conta summary::-webkit-details-marker{display:none}
         </form>
         <p class="msg" id="ckMsg" role="status"></p>
         <div class="stk" id="stk" hidden>
-          <div class="stk-h"><b>Stickers pro seu story</b><small>Toca em compartilhar e manda pro Instagram, ou segura a imagem pra salvar. Fundo transparente.</small></div>
+          <div class="stk-h"><b>Stickers pro seu story</b><small>Toca em <strong>Copiar</strong>, abre o story no Instagram e cola (segura na tela e escolhe Colar): ele entra como sticker, com fundo transparente. Ou toca em <strong>Salvar</strong> e escolhe a imagem pelo sticker de foto do Instagram.</small></div>
           <div class="stk-row" id="stkRow"></div>
         </div>
       </section>
@@ -426,6 +429,14 @@ function fmtTempo(t) { const h = Math.floor(t / 3600), mi = Math.floor(t % 3600 
 const D = "'Bricolage Grotesque', sans-serif", M = "'Geist Mono', monospace";
 function xadrez(x, X, Y, W, q, linhas = 2) { for (let j = 0; j < linhas; j++) for (let i = 0; i * q < W; i++) { x.fillStyle = (i + j) % 2 ? ID.preto : ID.creme; x.fillRect(X + i * q, Y + j * q, q, q); } }
 function ponto(x, X, Y, t) { x.fillStyle = ID.verm; x.fillRect(X, Y - t, t, t); }
+/* deixa o sticker do tamanho certo pro story (1080 × 1920): cabe com folga na largura e na altura,
+   com margem transparente em volta pra não colar na borda quando o Instagram recorta o sticker */
+const STORY = { larg: 1080 * 0.78, alt: 1920 * 0.62 };
+function praStory(c) {
+  const k = Math.min(STORY.larg / c.width, STORY.alt / c.height, 1), w = Math.round(c.width * k), h = Math.round(c.height * k), m = Math.round(Math.max(w, h) * 0.04);
+  const o = document.createElement('canvas'); o.width = w + m * 2; o.height = h + m * 2;
+  const x = o.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(c, m, m, w, h); return o;
+}
 async function stickers() {
   const h = (P.historico || [])[0] || {}, chave = [h.dia, h.km, h.carona, P.codigo, P.foto, CREW && CREW.km].join('|');
   if (chave === stkChave) return; stkChave = chave;
@@ -526,17 +537,27 @@ async function stickers() {
     lista.push({ c, nome: 'crew' }); }
 
   const row = $('stkRow'); row.innerHTML = '';
-  lista.forEach(({ c, nome: n }) => {
-    const url = c.toDataURL('image/png'), fig = document.createElement('figure'); fig.className = 'stk-it';
-    fig.innerHTML = '<div class="pv"><img alt=""></div><button type="button">Compartilhar</button>';
-    fig.querySelector('img').src = url; fig.querySelector('img').alt = 'Sticker ' + n;
-    fig.querySelector('button').addEventListener('click', async () => {
-      const blob = await new Promise(r => c.toBlob(r, 'image/png')), arq = new File([blob], `rundept-${n}.png`, { type: 'image/png' });
+  for (const { c: bruto, nome: n } of lista) {
+    const c = praStory(bruto);
+    // o PNG já fica pronto: no iPhone a cópia precisa acontecer direto no toque, sem esperar nada
+    const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+    const fig = document.createElement('figure'); fig.className = 'stk-it';
+    fig.innerHTML = '<div class="pv"><img alt=""></div><div class="bt"><button type="button" class="cp">Copiar</button><button type="button" class="sv">Salvar</button></div>';
+    fig.querySelector('img').src = URL.createObjectURL(blob); fig.querySelector('img').alt = 'Sticker ' + n;
+    fig.querySelector('.cp').addEventListener('click', async () => {
+      try {
+        if (!navigator.clipboard || typeof ClipboardItem === 'undefined') throw new Error('sem clipboard');
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        toast('Sticker copiado. No story do Instagram, segura na tela e toca em Colar.');
+      } catch (e) { toast('Este navegador não copia imagem. Toca em Salvar e usa o sticker de foto do Instagram.', true); }
+    });
+    fig.querySelector('.sv').addEventListener('click', async () => {
+      const arq = new File([blob], `rundept-${n}.png`, { type: 'image/png' });
       try { if (navigator.canShare && navigator.canShare({ files: [arq] })) { await navigator.share({ files: [arq], title: 'Run Dept.' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = arq.name; document.body.appendChild(a); a.click(); a.remove(); toast('Sticker salvo.');
     });
     row.appendChild(fig);
-  });
+  }
 }
 
 $('ckQuick').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { $('ckKm').value = b.textContent; $('ckKm').focus(); }));
