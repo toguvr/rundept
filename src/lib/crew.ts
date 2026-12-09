@@ -10,8 +10,8 @@ export async function getStats(): Promise<Stats | null> {
   try { return await R.stats(); } catch (e) { console.error('[stats]', e); return null; }
 }
 
-/** Cards da home (nome, foto, função), só os liberados. */
-export async function getMembrosHome(): Promise<{ numero: number | null; nome: string; foto: string; funcao?: string }[]> {
-  if (!temBanco) return (membrosLocal as Membro[]).filter(m => m.nome && m.numero != null).map(({ numero, nome, foto, funcao }) => ({ numero, nome, foto, funcao }));
+/** Cards da home (número, nome e foto), só os liberados. */
+export async function getMembrosHome(): Promise<{ numero: number | null; nome: string; foto: string }[]> {
+  if (!temBanco) return (membrosLocal as Membro[]).filter(m => m.nome && m.numero != null).map(({ numero, nome, foto }) => ({ numero, nome, foto }));
   try { return await R.membrosPublicos(false); } catch (e) { console.error('[membros home]', e); return []; }
 }

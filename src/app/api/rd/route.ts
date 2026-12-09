@@ -4,7 +4,7 @@ import * as R from '@/lib/repo';
 
 /*
   API do site (mesmo contrato do antigo app da planilha):
-  GET  ?action=stats|membros|agenda|config            (públicos; membros só com nome, foto e função)
+  GET  ?action=stats|membros|agenda|config            (públicos; membros só com número, nome e foto)
   POST {action, ...}  cadastro, entrar, codigoSenha, novaSenha, sair, eu, checkin, meuCard, trocarSenha, membros
        {action:'admin', senha, op, ...}                painel /admin e tela do objetivo
 */

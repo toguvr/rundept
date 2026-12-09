@@ -251,7 +251,6 @@ details.conta summary::-webkit-details-marker{display:none}
             </div>
           </div>
           <label class="f"><span>Nome</span><input id="cNome" autocomplete="name"></label>
-          <label class="f"><span>Sua corrida</span><input id="cFuncao" maxlength="40" placeholder="Ex.: Atleta endurance, trail, 5 km"></label>
           <div class="sw"><div><b>Aparecer em Conhecer membros</b><small>Desligado, seu card fica só aqui.</small></div><label class="tg"><input type="checkbox" id="cMostrar" aria-label="Aparecer em Conhecer membros"><span></span></label></div>
           <button class="btn fill wide" type="submit">Salvar meu card</button>
           <a class="btn wide" id="verCard" href="../membros/">Ver meu card em Conhecer membros</a>
@@ -400,7 +399,7 @@ function render() {
   else if (P.checkoutAberto) { st.className = 'st open'; st.textContent = 'Aberto hoje'; $('ckTxt').textContent = 'Terminou o treino? Coloca quantos km você fez. Soma nos seus km e na conta do crew.'; $('fCk').hidden = false; box.classList.add('on'); }
   else { st.className = 'st closed'; st.textContent = 'Fechado'; $('ckTxt').textContent = 'O check-out abre no domingo da tenda (a partir das 07h00, no Barreira Cravo) e nos dias de sessão do crew.'; $('fCk').hidden = true; box.classList.remove('on'); }
   // card
-  $('cNome').value = P.nome || ''; $('cFuncao').value = P.funcao || ''; $('cMostrar').checked = P.mostrar === 'sim' || P.revisar === 'sim';
+  $('cNome').value = P.nome || ''; $('cMostrar').checked = P.mostrar === 'sim' || P.revisar === 'sim';
   fotoNova = ''; removerFoto = false; pv();
   const cs = $('cardSt');
   if (P.revisar === 'sim') { cs.className = 'cst rev'; cs.textContent = 'Esperando uma conferida do time. Seu card aparece em Conhecer membros assim que for liberado.'; }
@@ -466,9 +465,9 @@ async function stickers() {
     fonte(x, 800, 44, D, -1); const tn = 'Nº ' + (num || '—'); const wn = x.measureText(tn).width;
     rr(x, 44, 44, wn + 48, 76, 38); x.fillStyle = ID.verm; x.fill(); x.fillStyle = ID.creme; x.textBaseline = 'middle'; x.fillText(tn, 68, 84);
     rr(x, 856 - 300, 44, 300, 76, 38); x.fillStyle = 'rgba(11,11,11,.78)'; x.fill(); fonte(x, 500, 24, M, 4); x.fillStyle = ID.creme; x.textAlign = 'center'; x.fillText(h.carona ? 'NA RESENHA' : 'TREINO PAGO', 706, 84); x.textAlign = 'left';
-    // nome e função
+    // nome e dia do treino
     x.textBaseline = 'alphabetic'; x.fillStyle = ID.creme; fonte(x, 800, 84, D, -3); x.fillText((P.nome || '').split(' ').slice(0, 2).join(' ') || 'Crew', 50, 760); ponto(x, 50 + x.measureText((P.nome || '').split(' ').slice(0, 2).join(' ') || 'Crew').width + 10, 752, 18);
-    fonte(x, 500, 26, M, 3); x.fillStyle = 'rgba(237,233,225,.7)'; x.fillText(((P.funcao || 'Run Dept.') + ' · ' + dia).toUpperCase().slice(0, 44), 52, 812);
+    fonte(x, 500, 26, M, 3); x.fillStyle = 'rgba(237,233,225,.7)'; x.fillText(('Treino de ' + dia).toUpperCase(), 52, 812);
     // números do treino
     const pace = !h.carona && h.tempo > 0 && h.km > 0 ? (() => { const sk = Math.round(h.tempo / h.km); return Math.floor(sk / 60) + "'" + String(sk % 60).padStart(2, '0') + '"'; })() : '—';
     const tempoTx = h.tempo > 0 ? fmtTempo(h.tempo) : '—';
@@ -578,7 +577,7 @@ $('fCard').addEventListener('submit', async e => {
   e.preventDefault();
   if (!$('cNome').value.trim()) { toast('Coloca seu nome.', true); return; }
   const b = e.target.querySelector('[type=submit]'); b.disabled = true; b.textContent = fotoNova ? 'Enviando a foto…' : 'Salvando…';
-  const r = await chama(comToken({ action: 'meuCard', nome: $('cNome').value.trim(), funcao: $('cFuncao').value.trim(), fotoNova, removerFoto, mostrar: $('cMostrar').checked ? 'sim' : 'não' }));
+  const r = await chama(comToken({ action: 'meuCard', nome: $('cNome').value.trim(), fotoNova, removerFoto, mostrar: $('cMostrar').checked ? 'sim' : 'não' }));
   b.disabled = false; b.textContent = 'Salvar meu card'; if (sessaoAcabou(r)) return;
   if (!r.ok) { toast(r.erro, true); return; }
   P = r.perfil; CREW = r.crew; render(); toast(r.aviso || 'Card salvo.');

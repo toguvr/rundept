@@ -57,8 +57,8 @@ export async function membrosPublicos(completo: boolean) {
   const rows = await db().select({ m: M, km: km.km }).from(M).leftJoin(km, eq(km.membroId, M.id))
     .where(and(eq(M.mostrar, true), eq(M.revisar, false))).orderBy(asc(M.numero));
   return rows.map(({ m, km }) => completo
-    ? { numero: m.numero, nome: m.nome, instagram: m.instagram || '', foto: urlFoto(m.foto), funcao: m.funcao, destaque: m.destaque, desde: m.desde, km: r1(Number(km || 0)) }
-    : { numero: m.numero, nome: m.nome, foto: urlFoto(m.foto), funcao: m.funcao });
+    ? { numero: m.numero, nome: m.nome, instagram: m.instagram || '', foto: urlFoto(m.foto), destaque: m.destaque, desde: m.desde, km: r1(Number(km || 0)) }
+    : { numero: m.numero, nome: m.nome, foto: urlFoto(m.foto) });
 }
 
 export async function agenda(): Promise<AgendaRow[]> {
@@ -108,7 +108,7 @@ async function perfil(m: Membro) {
   return {
     perfil: {
       numero: m.numero, codigo: cod(m.numero), nome: m.nome, instagram: m.instagram || '', email: m.email,
-      foto: urlFoto(m.foto), funcao: m.funcao, destaque: m.destaque,
+      foto: urlFoto(m.foto), destaque: m.destaque,
       mostrar: m.mostrar ? 'sim' : 'não', revisar: m.revisar ? 'sim' : '',
       km: r1(km), treinos, historico: hist.map(h => ({ ...h, km: r1(h.km) })),
       checkoutHoje: hist[0]?.dia === hojeBR(), checkoutAberto: aberto, kmMax: KM_MAX,
@@ -120,7 +120,7 @@ async function perfil(m: Membro) {
 /* ---------------- cadastro (página /cadastro: cria a conta) ---------------- */
 export async function cadastro(d: Record<string, unknown>) {
   const ig = normIg(d.instagram), email = normEmail(d.email), senha = String(d.senha ?? '');
-  const nome = txt(d.nome, 80), funcao = txt(d.funcao, 80), grupo = txt(d.grupo, 10);
+  const nome = txt(d.nome, 80), grupo = txt(d.grupo, 10);
   if (!nome) throw new Erro('Coloca seu nome.');
   if (!emailOk(email)) throw new Erro('Confere o e-mail.');
   if (!ig || ig.length > 40) throw new Erro('Coloca seu Instagram.');
@@ -134,7 +134,7 @@ export async function cadastro(d: Record<string, unknown>) {
 
   const senhaHash = await hashSenha(senha);
   const foto = d.foto ? await salvarFoto(String(d.foto), ig.slice(1)) : '';
-  await db().insert(CAD).values({ nome, email, instagram: ig, grupo, funcao, foto, mostrar });
+  await db().insert(CAD).values({ nome, email, instagram: ig, grupo, foto, mostrar });
 
   let m: Membro;
   try {
@@ -143,7 +143,7 @@ export async function cadastro(d: Record<string, unknown>) {
       // fundadores entram pelo painel (00, 01…); o próximo cadastro segue a partir do maior número
       const [{ mx }] = await tx.select({ mx: sql<number>`coalesce(max(${M.numero}), -1)`.mapWith(Number) }).from(M);
       const [novo] = await tx.insert(M).values({
-        numero: mx + 1, nome, instagram: ig, email, senhaHash, foto, funcao,
+        numero: mx + 1, nome, instagram: ig, email, senhaHash, foto,
         desde: hojeBR().slice(0, 4), mostrar, revisar: true, // o card passa por uma conferida do time
       }).returning();
       return novo;
@@ -239,15 +239,15 @@ export async function checkin(d: Record<string, unknown>) {
 export async function meuCard(d: Record<string, unknown>) {
   const m = await membroDoToken(d.token);
   if (!m) return SAIR();
-  const nome = txt(d.nome, 80), funcao = txt(d.funcao, 80);
+  const nome = txt(d.nome, 80);
   if (!nome) throw new Erro('Coloca seu nome.');
   let foto = m.foto;
   if (d.fotoNova) foto = await salvarFoto(String(d.fotoNova), (m.instagram || '').slice(1) || `membro-${m.numero}`);
   else if (d.removerFoto === true) foto = '';
   // mudou o que aparece no card: passa por uma conferida do time antes de voltar
-  const mudou = nome !== m.nome || funcao !== m.funcao || foto !== m.foto;
+  const mudou = nome !== m.nome || foto !== m.foto;
   const revisar = m.revisar || mudou;
-  const [atual] = await db().update(M).set({ nome, funcao, foto, mostrar: d.mostrar === 'sim', revisar, atualizadoEm: new Date() })
+  const [atual] = await db().update(M).set({ nome, foto, mostrar: d.mostrar === 'sim', revisar, atualizadoEm: new Date() })
     .where(eq(M.id, m.id)).returning();
   if (foto !== m.foto && m.foto) await apagarFoto(m.foto);
   const aviso = revisar && mudou ? 'Card salvo. Ele aparece depois de uma conferida rápida do time.' : 'Card salvo.';
@@ -284,7 +284,7 @@ async function membrosAdmin() {
   const rows = await db().select({ m: M, km: km.km }).from(M).leftJoin(km, eq(km.membroId, M.id)).orderBy(asc(M.numero));
   return rows.map(({ m, km }) => ({
     numero: m.numero, nome: m.nome, instagram: m.instagram || '', email: m.email, temSenha: !!m.senhaHash,
-    foto: urlFoto(m.foto), funcao: m.funcao, destaque: m.destaque, desde: m.desde,
+    foto: urlFoto(m.foto), destaque: m.destaque, desde: m.desde,
     mostrar: m.mostrar ? 'sim' : 'não', revisar: m.revisar ? 'sim' : '', km: r1(Number(km || 0)),
   }));
 }
@@ -344,7 +344,7 @@ export async function salvarMembro(m: Record<string, unknown>) {
   let foto = chaveFoto(txt(m.foto, 500));
   if (m.fotoNova) foto = (await salvarFoto(String(m.fotoNova), `${(ig || '').slice(1) || 'membro'}-${num}`)) || foto;
   const v = {
-    numero: num, nome, instagram: ig, email, foto, funcao: txt(m.funcao, 80), destaque: txt(m.destaque, 80),
+    numero: num, nome, instagram: ig, email, foto, destaque: txt(m.destaque, 80),
     desde: txt(m.desde, 10) || hojeBR().slice(0, 4), mostrar: m.mostrar === 'sim', revisar: m.revisar === 'sim', atualizadoEm: new Date(),
   };
   if (antes) {

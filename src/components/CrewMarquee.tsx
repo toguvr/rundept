@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef } from 'react';
 
-export type CardHome = { numero: number | null; nome: string; foto: string; funcao?: string };
+export type CardHome = { numero: number | null; nome: string; foto: string };
 
 const cod = (n: unknown) => String(Number(n)).padStart(2, '0');
 const ini = (n: string) => String(n || '').trim().split(/\s+/).slice(0, 2).map(p => p[0] || '').join('').toUpperCase();
@@ -23,7 +23,7 @@ function Card({ m, logado, copia }: { m: CardHome; logado: boolean; copia?: bool
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {s ? <img src={s} alt={copia ? '' : m.nome} width={416} height={520} loading="lazy" /> : <span className="ini">{ini(m.nome)}</span>}
         </span>
-        <span className="ci"><b>{m.nome}</b>{m.funcao ? <span className="fn">{m.funcao}</span> : null}</span>
+        <span className="ci"><b>{m.nome}</b></span>
       </a>
     </li>
   );

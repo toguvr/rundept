@@ -145,15 +145,19 @@ const CIDADES = [
   { km: 1000, nome: 'Sul da Bahia',      lat: -17.54, lon: -39.74 },
 ];
 const TOTAL = 1000;
-/* cada trecho usa uma faixa de cenário; pe = altura do pé (fração da altura) */
-const FAIXAS = [
-  { de: 0,   img: 'cenarios/1_largada_laco.webp', pe: 0.925 },
-  { de: 130, img: 'cenarios/2_rio_laco.webp',     pe: 0.94 },
-  { de: 260, img: 'cenarios/3_lagos_laco.webp',   pe: 0.95 },
-  { de: 560, img: 'cenarios/4_es_bahia_laco.webp',pe: 0.94 },
-];
-const INTRO = { img: 'cenarios/1_largada_intro.webp', pe: 0.925, x0: 640, corte: 200 };  // tenda no começo
-const faixaDe = km => { let i = 0; FAIXAS.forEach((f, k) => { if (km >= f.de) i = k; }); return i; };
+/* cenário: 4 trechos 8:1 do Magnific (vista de quem corre), emendados com 400 px de fusão.
+   coordenadas em px da imagem (8192 de largura por trecho, 1024 de altura) */
+const CEN = { larg: 8192, alt: 1024, ov: 400, base: 912, chaoY0: 839, chao: 'cenarios/passarela.webp', pe: 960 / 1024,
+  zoom: Number(new URLSearchParams(location.search).get('zoom')) || 1,
+  trechos: [{ img: 'cenarios/trecho1.webp', base: 912 }, { img: 'cenarios/trecho2.webp', base: 910 },
+            { img: 'cenarios/trecho3.webp', base: 901 }, { img: 'cenarios/trecho4.webp', base: 871 }] };
+const PASSO = CEN.larg - CEN.ov, TOTALX = CEN.trechos.length * PASSO + CEN.ov;
+const ANCORA = [[0, 1638], [35, 4833], [60, 5570], [93, 7782], [130, 10577], [140, 13772], [207, 15329],
+                [272, 17386], [306, 19844], [340, 21810], [420, 23203], [605, 25424], [660, 26489],
+                [760, 27800], [860, 28783], [920, 29766], [1000, 30995]];
+function kmParaX(km){ for (let i = 0; i < ANCORA.length - 1; i++){ const [k0, x0] = ANCORA[i], [k1, x1] = ANCORA[i + 1];
+  if (km <= k1) return x0 + (x1 - x0) * clamp((km - k0) / (k1 - k0), 0, 1); } return ANCORA[ANCORA.length - 1][1]; }
+const TENDA = { img: 'sprites/tenda.png', esc: 636 / 512 };
 const cidadeAtual = km => { let i = 0; CIDADES.forEach((c, k) => { if (km >= c.km) i = k; }); return i; };
 
 const MEMBROS = [
@@ -169,50 +173,70 @@ const ESTADO = { meta: 300, inicio: 0, km: 0, kmVisto: 0, semana: '' };
 /* ---------------- imagens ---------------- */
 const IMG = {};
 function carregar(src){ return new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; IMG[src] = i; }); }
-const QUADROS = ['corre1','corre2','corre3','corre4','corre5','corre6','parado','agua','cadarco','gel'];
+// ciclo de corrida: 5 quadros do Magnific (contato, amortece, passagem, impulso, voo) + 2 intermediários entre cada um = 15
+const NCICLO = 4, CICLO = Array.from({ length: NCICLO }, (_, i) => 'ciclo' + String(i + 1).padStart(2, '0'));
+const QUADROS = [...CICLO, 'parado','agua','cadarco','gel','barra'];
 const SPR = { ela: {}, ele: {} };
 
 /* ===================================================================
-   FUNDO: esteira com a faixa da vez
+   FUNDO: o panorama mostra onde a dupla está na jornada (anda com o km);
+   a passarela com a grade corre na frente como esteira (anda com a passada)
    =================================================================== */
-const HF = 636;                            // altura da faixa na tela; embaixo fica a base com o HUD
-const ESC = HF / 512;                      // faixas têm 512 px de altura
+const HF = 636;                            // altura do cenário na tela; embaixo fica a base com o HUD
 let camX = 0;                              // quanto o chão já andou (px da tela)
-let fundoAtual = null, fundoAnterior = null, fade = 1, fundoX0 = 0;
-let naIntro = true;
-
-function desenharFaixa(img, x0, alpha){
-  if (!img) return;
-  const w = img.width * ESC; let off = ((camX - x0) % w + w) % w;
-  g.globalAlpha = alpha;
-  for (let x = -off; x < W; x += w){ g.drawImage(img, Math.round(x), 0, Math.ceil(w) + 1, HF); g.drawImage(img, 0, 478, img.width, 34, Math.round(x), HF, Math.ceil(w) + 1, H - HF); }
-  g.globalAlpha = 1;
-}
+let panoX = null;                          // deslocamento atual do panorama (px da tela)
+let deriva = 0, ultimoXk = null, DT = 0;
 function desenharFundo(){
-  g.imageSmoothingEnabled = false;
-  requestAnimationFrame(() => {});
-  if (naIntro){
-    const ii = IMG[INTRO.img], laco = IMG[FAIXAS[0].img];
-    const wi = ii.width * ESC, inicioLaco = (ii.width - INTRO.corte) * ESC;
-    if (camX < wi){ g.drawImage(ii, -Math.round(camX), 0, Math.ceil(wi), HF); g.drawImage(ii, 0, 478, ii.width, 34, -Math.round(camX), HF, Math.ceil(wi), H - HF); }
-    const wl = laco.width * ESC;
-    for (let x = inicioLaco - camX; x < W; x += wl) if (x + wl > 0){ g.drawImage(laco, Math.round(x), 0, Math.ceil(wl) + 1, HF); g.drawImage(laco, 0, 478, laco.width, 34, Math.round(x), HF, Math.ceil(wl) + 1, H - HF); }
-    if (camX > wi){ naIntro = false; fundoAtual = { img: laco, x0: inicioLaco, pe: FAIXAS[0].pe }; }
-    return;
+  const sc = HF / CEN.alt * CEN.zoom;                          // px da tela por px da imagem
+  const yb = CEN.base * HF / CEN.alt;                          // onde começa a passarela na tela
+  const pos = ESTADO.inicio + ESTADO.kmVisto, xk = kmParaX(pos);
+  // a cidade vai passando devagar enquanto eles correm (sem nunca passar da próxima cidade);
+  // quando o km anda, esse "adiantamento" é descontado, então o cenário não pula
+  if (ultimoXk != null && xk > ultimoXk) deriva = Math.max(0, deriva - (xk - ultimoXk));
+  ultimoXk = xk;
+  const prox = ANCORA.find(a => a[1] > xk + 1), teto = prox ? (prox[1] - xk) * 0.6 : 0;
+  deriva = Math.min(teto, deriva + vel * DT * 0.35 / sc);
+  const alvo = clamp((xk + deriva) * sc - W * 0.5, 0, TOTALX * sc - W);
+  panoX = panoX == null ? alvo : lerp(panoX, alvo, 0.03);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  CEN.trechos.forEach((t, i) => { const im = IMG[t.img]; if (!im) return;
+    const x = i * PASSO * sc - panoX, w = CEN.larg * sc; if (x > W || x + w < 0) return;
+    const sx = Math.max(0, -x / sc), ex = Math.min(CEN.larg, (W - x) / sc);   // só o pedaço visível
+    const k = im.width / CEN.larg;
+    g.drawImage(im, sx * k, 0, (ex - sx) * k, im.height, x + sx * sc, 0, (ex - sx) * sc, yb); });
+  const ch = IMG[CEN.chao]; if (!ch) return;
+  const hs = HF / CEN.alt, wc = ch.width * hs, y = CEN.chaoY0 * hs, hc = ch.height * hs;
+  const off = ((camX % wc) + wc) % wc;
+  g.imageSmoothingEnabled = true;
+  for (let x = -off; x < W; x += wc){
+    g.drawImage(ch, Math.round(x), Math.round(y), Math.ceil(wc) + 1, Math.ceil(hc));
+    g.drawImage(ch, 0, ch.height - 6, ch.width, 6, Math.round(x), HF, Math.ceil(wc) + 1, H - HF);   // base embaixo do HUD
   }
-  desenharFaixa(fundoAtual.img, fundoAtual.x0, 1);
-  if (fundoAnterior && fade < 1) desenharFaixa(fundoAnterior.img, fundoAnterior.x0, 1 - fade);
 }
-function trocarFaixa(i){
-  const nova = { img: IMG[FAIXAS[i].img], x0: camX, pe: FAIXAS[i].pe, i };
-  if (naIntro){ return; }
-  if (fundoAtual && fundoAtual.i === i) return;
-  fundoAnterior = fundoAtual; fundoAtual = nova; fade = 0;
+const peY = () => Math.round(HF * CEN.pe);
+
+/* wind banners dos parceiros: aparecem ao longo da passarela e ao lado da tenda */
+const PARCEIROS = ['stridex', 'bt', 'life', 'mova', 'nirvana'];
+const BANDEIRAS = []; let proxBandeira = 900, qualBandeira = 0;
+function novaBandeira(wx){ BANDEIRAS.push({ wx, n: PARCEIROS[qualBandeira++ % PARCEIROS.length] }); }
+function desenharBandeiras(){
+  BANDEIRAS.forEach(b => { const im = IMG['sprites/flag_' + b.n + '.png']; if (!im) return;
+    const h = 330, w = im.width * h / im.height, x = Math.round(b.wx - camX); if (x > W || x + w < 0) return;
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(x + w * 0.28, peY() - 8, 34, 6, 0, 0, Math.PI * 2); g.fill();
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.drawImage(im, x, Math.round(peY() - 4 - h), Math.round(w), h); });
 }
-const peY = () => {
-  const p = naIntro ? INTRO.pe : (fundoAnterior && fade < 1 ? lerp(fundoAnterior.pe, fundoAtual.pe, fade) : fundoAtual.pe);
-  return Math.round(HF * p);
-};
+
+/* tenda de apoio: aparece na largada e em cada parada */
+const TENDAS = [];
+function desenharTendas(){
+  const im = IMG[TENDA.img]; if (!im) return;
+  const w = im.width * TENDA.esc, h = im.height * TENDA.esc;
+  g.imageSmoothingEnabled = false;
+  TENDAS.forEach(t => { const x = Math.round(t.wx - camX); if (x > W || x + w < 0) return;
+    g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(x + 10, peY() - 14, w - 20, 10);
+    g.drawImage(im, x, Math.round(peY() - 6 - h), Math.round(w), Math.round(h)); });
+}
 
 /* ===================================================================
    CORREDORES
@@ -269,59 +293,78 @@ function confete(){ for (let i = 0; i < 160; i++) CONFETE.push({ x: Math.random(
    =================================================================== */
 const FILA = [];
 let modo = 'largada', modoT = 0, momento = null, ocioso = 0, vel = 0;
-const MOMENTO = 8200, PAUSA = 7000;
-const ACOES = { agua: 'gole d’água', gel: 'carbo gel', cadarco: 'amarrando o cadarço' };
+const MOMENTO = 8200;
+const ACOES = { agua: 'tomando um gole d’água', gel: 'tomando o carbo gel', cadarco: 'amarrando o cadarço', barra: 'comendo a barra de proteína' };
+const sorteia = (a, b) => a + Math.random() * (b - a);
+// pausas: aleatórias, mais frequentes e mais longas; cada um tem uma "sacola" que passa por todas as ações antes de repetir
+let pausaDur = 7000, trotePausa = sorteia(4, 11), desdePausa = 0, alvoCheckouts = Math.ceil(sorteia(1, 3));
+const SACOLA = [[], []];
+function proximaAcao(i){ if (!SACOLA[i].length) SACOLA[i] = Object.keys(ACOES).sort(() => Math.random() - .5); let a = SACOLA[i].pop();
+  const outro = DUPLA[1 - i].acao; if (a === outro && SACOLA[i].length){ SACOLA[i].unshift(a); a = SACOLA[i].pop(); } return a; }
 function novoCheckout(it){ FILA.push(it); }
 function iniciarMomento(){
   const it = FILA.shift();
-  momento = { it, k0: ESTADO.kmVisto, k1: it.total }; modo = 'momento'; modoT = 0; ocioso = 0;
+  momento = { it, k0: ESTADO.kmVisto, k1: it.total }; modo = 'momento'; modoT = 0; ocioso = 0; desdePausa++;
   OBJ.push({ wx: camX + W + 60, it });
   DUPLA.forEach(r => r.acao = null);
   try { parent.postMessage({ rd: 'mostrando', chave: it.chave }, '*'); } catch (e) {}
 }
+let rumo = null;
+function rumoTenda(){
+  modo = 'rumo'; modoT = 0;
+  rumo = { wx: camX + W + 40 }; TENDAS.push(rumo); novaBandeira(rumo.wx + 560); proxBandeira = camX + 1700;
+  legenda('Tenda de apoio Run Dept logo ali na frente', 3500);
+}
 function iniciarPausa(){
-  modo = 'pausa'; modoT = 0; ocioso = 0;
-  const l = Object.keys(ACOES).sort(() => Math.random() - .5);
-  DUPLA[0].acao = l[0]; DUPLA[1].acao = l[1];
-  legenda('Pausa: ela no ' + ACOES[l[0]] + ', ele no ' + ACOES[l[1]] + ' · estamina +', PAUSA - 500);
+  modo = 'pausa'; modoT = 0; ocioso = 0; desdePausa = 0; alvoCheckouts = Math.ceil(sorteia(1, 3)); trotePausa = sorteia(4, 11);
+  pausaDur = sorteia(6000, 9000);
+  DUPLA[0].acao = null; DUPLA[1].acao = null;
+  // às vezes só um para e o outro espera respirando
+  const quem = Math.random() < 0.3 ? [Math.random() < .5 ? 0 : 1] : [0, 1];
+  quem.forEach(i => DUPLA[i].acao = proximaAcao(i));
+  DUPLA.forEach(r => { if (!r.acao) r.acao = 'parado'; });
+  const fala = (r, q) => r.acao === 'parado' ? q + ' recuperando o fôlego' : q + ' ' + ACOES[r.acao];
+  legenda('Pausa: ' + fala(DUPLA[0], 'ela') + ', ' + fala(DUPLA[1], 'ele') + ' · estamina +', pausaDur - 500);
 }
 let ultimaCidade = 0;
 function passo(dt){
   modoT += dt * 1000; ocioso += dt;
-  const alvo = { largada: 0, trote: 95, momento: 230, pausa: 0, festa: 60 }[modo];
+  const alvo = { largada: 0, trote: 130, rumo: 150, momento: 230, pausa: 0, festa: 60 }[modo];
   vel = lerp(vel, alvo, 1 - Math.exp(-dt * 2.4));
   camX += vel * dt;
-  if (fade < 1) fade = Math.min(1, fade + dt / 1.6);
 
   if (modo === 'largada'){ if (FILA.length) iniciarMomento(); }
   else if (modo === 'trote'){
-    if (FILA.length) iniciarMomento();
-    else if (Math.min(DUPLA[0].est, DUPLA[1].est) < 0.3 || ocioso > 32) iniciarPausa();
+    const cansou = Math.min(DUPLA[0].est, DUPLA[1].est) < 0.35;
+    // a cada 1 a 3 check-outs (ou cansados, ou depois de um tempo trotando) tem pausa antes do próximo momento
+    if ((cansou || desdePausa >= alvoCheckouts) && modoT > 900) rumoTenda();
+    else if (FILA.length) iniciarMomento();
+    else if (ocioso > trotePausa) rumoTenda();
+  } else if (modo === 'rumo'){
+    // segue trotando até a tenda chegar no meio da tela e para nela
+    if (rumo && rumo.wx - camX <= 250 + vel / 2.4) { rumo = null; iniciarPausa(); }
   } else if (modo === 'momento'){
     const t = clamp(modoT / (MOMENTO - 1500), 0, 1);
     ESTADO.kmVisto = lerp(momento.k0, momento.k1, t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
     if (modoT > MOMENTO){ ESTADO.kmVisto = momento.k1; momento = null; modo = 'trote'; modoT = 0; }
   } else if (modo === 'pausa'){
     DUPLA.forEach(r => r.est = clamp(r.est + dt * 0.13, 0, 1));
-    if (modoT > PAUSA || (FILA.length && modoT > 1800)){ DUPLA.forEach(r => r.acao = null); modo = 'trote'; modoT = 0; }
+    if (modoT > pausaDur || (FILA.length && modoT > 5200)){ DUPLA.forEach(r => r.acao = null); modo = 'trote'; modoT = 0; ocioso = 0; }
   }
 
   // ritmo e posição de cada um: revezam quem vai na frente
   const tt = performance.now() / 1000;
   DUPLA.forEach((r, i) => {
-    if (modo === 'trote' || modo === 'momento') r.est = clamp(r.est - dt * (modo === 'momento' ? 0.028 : 0.01) * (i ? 1.12 : 0.92), 0, 1);
+    if (modo === 'trote' || modo === 'rumo' || modo === 'momento') r.est = clamp(r.est - dt * (modo === 'momento' ? 0.028 : 0.01) * (i ? 1.12 : 0.92), 0, 1);
     r.ritmo = 1 + 0.12 * Math.sin(tt * (i ? 0.23 : 0.19) + i * 2);
-    const alvoX = modo === 'largada' ? (i ? 600 : 470) : 500 + 90 * Math.sin(tt * (i ? 0.11 : 0.09) + i * 3.1) + (i ? 40 : -40);
-    r.x = lerp(r.x, alvoX, 1 - Math.exp(-dt * 0.9));
-    r.fase += dt * (6 + vel / 22) * r.ritmo; });
+    const alvoX = modo === 'largada' ? (i ? 600 : 470) : modo === 'pausa' ? (i ? 620 : 420) : 500 + 90 * Math.sin(tt * (i ? 0.11 : 0.09) + i * 3.1) + (i ? 40 : -40);
+    r.x = lerp(r.x, alvoX, 1 - Math.exp(-dt * (modo === 'pausa' ? 2.5 : 0.9)));
+    r.fase += dt * (6 + vel / 25) * r.ritmo; });
 
   // posição na jornada → cidade e faixa de cenário
   const pos = ESTADO.inicio + ESTADO.kmVisto;
   const c = cidadeAtual(pos);
   if (c !== ultimaCidade){ if (c > ultimaCidade) banner(CIDADES[c].nome); ultimaCidade = c; }
-  const fx = faixaDe(pos);
-  if (!naIntro && (!fundoAtual || fundoAtual.i !== fx)) trocarFaixa(fx);
-  if (!naIntro && fundoAtual && fundoAtual.i === undefined) fundoAtual.i = 0;
 
   // chegada da semana
   if (!CHEGADA && ESTADO.kmVisto >= ESTADO.meta) CHEGADA = { wx: camX + W + 40 };
@@ -330,17 +373,22 @@ function passo(dt){
   CONFETE.forEach(k => { k.y += k.vy * dt; k.x += (k.vx - vel * 0.4) * dt; });
   while (CONFETE.length && CONFETE[0].y > H) CONFETE.shift();
   for (let i = OBJ.length - 1; i >= 0; i--) if (OBJ[i].wx - camX < -400) OBJ.splice(i, 1);
+  for (let i = TENDAS.length - 1; i >= 0; i--) if (TENDAS[i].wx - camX < -700) TENDAS.splice(i, 1);
+  for (let i = BANDEIRAS.length - 1; i >= 0; i--) if (BANDEIRAS[i].wx - camX < -300) BANDEIRAS.splice(i, 1);
+  if (modo !== 'rumo' && modo !== 'pausa' && camX > proxBandeira){ novaBandeira(camX + W + 40); proxBandeira = camX + 750 + Math.random() * 650; }
 }
 function desenhar(){
   desenharFundo();
   const gr = g.createLinearGradient(0, HF, 0, H); gr.addColorStop(0, 'rgba(0,0,0,.15)'); gr.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = gr; g.fillRect(0, HF, W, H - HF);
+  desenharBandeiras();
+  desenharTendas();
   OBJ.forEach(desenharPlaca);
   desenharChegada();
   [...DUPLA].sort((a, b) => a.dy - b.dy).forEach((r, i) => {
     let q, bob = 0;
     if (modo === 'pausa' && r.acao){ q = r.acao; bob = Math.sin(modoT / 300 + i) * 1.5; }
     else if (modo === 'largada' || vel < 12){ q = 'parado'; bob = Math.sin(performance.now() / 500 + i) * 1.2; }
-    else q = 'corre' + (1 + (Math.floor(r.fase) % 6));
+    else q = CICLO[Math.floor(r.fase) % NCICLO];   // só poses desenhadas, ~11 quadros/s
     desenharCorredor(r, q, bob); });
   CONFETE.forEach(k => px(k.x, k.y, 8, 8, k.c));
 }
@@ -419,12 +467,14 @@ function pular(){ ESTADO.km += 50; ESTADO.kmVisto += 50; if (momento){ momento.k
 
 /* ---------------- início ---------------- */
 (async () => {
-  const lista = [INTRO.img, ...FAIXAS.map(f => f.img)];
+  const lista = [...CEN.trechos.map(t => t.img), CEN.chao, TENDA.img, ...PARCEIROS.map(n => 'sprites/flag_' + n + '.png')];
   for (const id of ['ela', 'ele']) for (const q of QUADROS) lista.push('sprites/' + id + '_' + q + '.png');
   await Promise.all(lista.map(carregar));
   for (const id of ['ela', 'ele']) for (const q of QUADROS) SPR[id][q] = IMG['sprites/' + id + '_' + q + '.png'];
   try { await document.fonts.load('700 20px Silkscreen'); } catch (e) {}
   montarRota(); $('carregando').classList.add('fora');
+  TENDAS.push({ wx: 250 });   // largada na tenda
+  novaBandeira(810); novaBandeira(140 - 175);
   legenda('Largada na tenda Run Dept · esperando o primeiro check-out', 6000);
   addEventListener('message', e => { const m = e.data || {};
     if (m.rd === 'estado'){ ESTADO.meta = Number(m.meta) || 300; ESTADO.inicio = Number(m.jornada) || 0; ESTADO.semana = m.semana || '';
@@ -434,11 +484,11 @@ function pular(){ ESTADO.km += 50; ESTADO.kmVisto += 50; if (momento){ momento.k
   if (SIM){
     const agenda = () => { simular(Math.random() < 0.15); setTimeout(agenda, 12000 + Math.random() * 8000); };
     setTimeout(agenda, 4000);
-    addEventListener('keydown', e => { if (e.key === 'c') simular(false); if (e.key === 'p' && modo === 'trote') iniciarPausa();
+    addEventListener('keydown', e => { if (e.key === 'c') simular(false); if (e.key === 'p' && modo === 'trote') rumoTenda();
       if (e.key === 'ArrowRight') pular(); if (e.key === 'f') document.documentElement.requestFullscreen?.(); });
   }
   let ant = performance.now(), acc = 0;
-  const quadro = t => { const dt = Math.min(0.05, (t - ant) / 1000); ant = t; passo(dt); desenhar(); acc += dt; if (acc > 0.1){ hud(); acc = 0; } requestAnimationFrame(quadro); };
+  const quadro = t => { const dt = Math.min(0.05, (t - ant) / 1000); ant = t; DT = dt; passo(dt); desenhar(); acc += dt; if (acc > 0.1){ hud(); acc = 0; } requestAnimationFrame(quadro); };
   requestAnimationFrame(quadro);
 })();
 </script>

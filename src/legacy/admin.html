@@ -214,7 +214,7 @@ button.kpi{font:inherit;color:inherit;text-align:left;cursor:pointer}
       <button class="qa" type="button" data-go="links" data-focus="c-fotos"><span>Trocar o link das fotos<small>Foco Radical do evento de hoje</small></span><span aria-hidden="true">→</span></button>
       <button class="qa" type="button" data-go="agenda" data-add="1"><span>Adicionar uma data<small>Tenda, sessão do mês ou prova</small></span><span aria-hidden="true">→</span></button>
       <button class="qa" type="button" data-go="objetivo"><span>Tela do objetivo<small>O jogo do crew, em tempo real</small></span><span aria-hidden="true">→</span></button>
-      <button class="qa" type="button" data-go="membros" data-new="1"><span>Adicionar membro<small>Com foto, Instagram e função</small></span><span aria-hidden="true">→</span></button>
+      <button class="qa" type="button" data-go="membros" data-new="1"><span>Adicionar membro<small>Com foto e Instagram</small></span><span aria-hidden="true">→</span></button>
     </div>
   </section>
 
@@ -318,7 +318,6 @@ button.kpi{font:inherit;color:inherit;text-align:left;cursor:pointer}
     <label class="f"><span>Instagram</span><input name="instagram" autocapitalize="off" autocomplete="off" placeholder="@perfil"></label>
     <label class="f"><span>E-mail (login da área do membro)</span><input name="email" type="email" inputmode="email" autocapitalize="off" autocomplete="off" placeholder="email@exemplo.com"><small id="mAcesso"></small></label>
     <label class="f"><span>Nova senha (opcional)</span><input name="senhaNova" type="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Deixe vazio para não mudar"><small>Define ou troca a senha de entrada. Mínimo 6 caracteres. Passe para a pessoa e peça para trocar na área.</small></label>
-    <label class="f"><span>Função / sua corrida</span><input name="funcao" maxlength="40" placeholder="Ex.: Atleta endurance, Fotógrafo do time"></label>
     <div class="sw"><div><b>Aparece no site</b><small>Desligado, o card fica só aqui no painel.</small></div><label class="tg"><input type="checkbox" name="mostrar" aria-label="Aparece no site"><span></span></label></div>
     <p class="mut" id="mKm" style="margin:0;font-size:12px"></p>
     <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap">
@@ -569,7 +568,7 @@ function rMembros() {
   $('mlist').innerHTML = ls.length ? ls.map(m => {
     const st = m.revisar === 'sim' ? '<span class="st-p rev">Revisar</span>' : m.mostrar === 'sim' ? '<span class="st-p on">No site</span>' : '<span class="st-p off">Escondido</span>';
     const f = fotoSrc(m.foto);
-    return `<li><button class="mi${m.revisar === 'sim' ? ' rev' : ''}" type="button" data-n="${m.numero}"><span class="ph">${f ? `<img src="${esc(f)}" alt="" loading="lazy">` : esc(ini(m.nome))}</span><span><span class="nm"><i>${cod(m.numero)}</i>${esc(m.nome)}</span><span class="sb">${esc([m.instagram, m.funcao].filter(Boolean).join(' · ') || 'Sem Instagram')}</span><span class="sb">${fmtKm(m.km)} km com o crew · ${m.temSenha ? 'entra na área' : m.email ? 'sem senha ainda' : 'sem e-mail'}</span></span>${st}</button></li>`;
+    return `<li><button class="mi${m.revisar === 'sim' ? ' rev' : ''}" type="button" data-n="${m.numero}"><span class="ph">${f ? `<img src="${esc(f)}" alt="" loading="lazy">` : esc(ini(m.nome))}</span><span><span class="nm"><i>${cod(m.numero)}</i>${esc(m.nome)}</span><span class="sb">${esc(m.instagram || 'Sem Instagram')}</span><span class="sb">${fmtKm(m.km)} km com o crew · ${m.temSenha ? 'entra na área' : m.email ? 'sem senha ainda' : 'sem e-mail'}</span></span>${st}</button></li>`;
   }).join('') : '<li class="empty">Ninguém com esse filtro.</li>';
   $('mlist').querySelectorAll('.mi').forEach(b => b.addEventListener('click', () => editar(D.membros.find(m => String(m.numero) === b.dataset.n))));
 }
@@ -590,11 +589,11 @@ let ED = null, fotoNova = '';
 function editar(m) {
   const novo = !m;
   const prox = D.membros.reduce((mx, x) => Math.max(mx, x.numero ?? -1), -1) + 1;
-  ED = m ? Object.assign({}, m) : { numero: prox, nome: '', instagram: '', email: '', foto: '', funcao: '', destaque: '', desde: String(new Date().getFullYear()), mostrar: 'sim', revisar: '', km: 0 };
+  ED = m ? Object.assign({}, m) : { numero: prox, nome: '', instagram: '', email: '', foto: '', destaque: '', desde: String(new Date().getFullYear()), mostrar: 'sim', revisar: '', km: 0 };
   ED.numeroOriginal = novo ? '' : m.numero; fotoNova = '';
   const f = $('fM');
   $('mTitle').textContent = novo ? 'Novo membro' : 'Nº ' + cod(ED.numero);
-  ['numero','nome','instagram','email','funcao','desde'].forEach(k => f[k].value = ED[k] ?? '');
+  ['numero','nome','instagram','email','desde'].forEach(k => f[k].value = ED[k] ?? '');
   f.senhaNova.value = '';
   $('mAcesso').textContent = novo ? 'Com o e-mail, a pessoa cria a senha em rundept.com.br/area › Primeiro acesso.' : ED.temSenha ? 'Já criou a senha e entra na área do membro.' : ED.email ? 'Ainda não criou a senha: em rundept.com.br/area › Primeiro acesso.' : 'Sem e-mail, a pessoa não consegue entrar na área do membro.';
   f.mostrar.checked = ED.mostrar === 'sim';
@@ -633,7 +632,7 @@ async function salvaMembro(extra) {
   if (f.numero.value === '' || Number(f.numero.value) < 0) { toast('Coloca o número do membro.', true); f.numero.focus(); return; }
   if (f.senhaNova.value && f.senhaNova.value.length < 6) { toast('A senha precisa ter pelo menos 6 caracteres.', true); f.senhaNova.focus(); return; }
   if (f.senhaNova.value && !f.email.value.trim()) { toast('Coloca o e-mail antes: é com ele que a pessoa entra.', true); f.email.focus(); return; }
-  const membro = Object.assign({ numero: Number(f.numero.value), numeroOriginal: ED.numeroOriginal, nome: f.nome.value.trim(), instagram: f.instagram.value.trim(), email: f.email.value.trim(), senhaNova: f.senhaNova.value, funcao: f.funcao.value.trim(), desde: f.desde.value.trim(),
+  const membro = Object.assign({ numero: Number(f.numero.value), numeroOriginal: ED.numeroOriginal, nome: f.nome.value.trim(), instagram: f.instagram.value.trim(), email: f.email.value.trim(), senhaNova: f.senhaNova.value, desde: f.desde.value.trim(),
     foto: ED.foto || '', fotoNova: fotoNova, mostrar: f.mostrar.checked ? 'sim' : 'não', revisar: ED.revisar || '' }, extra || {});
   if (await chama('salvarMembro', { membro }, fotoNova ? 'Enviando a foto…' : 'Salvando…')) { fechar(); rResumo(); rMembros(); }
 }

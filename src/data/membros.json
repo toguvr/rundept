@@ -1,47 +1,42 @@
 [
- {
-  "numero": 0,
-  "nome": "Luccas Menozzi",
-  "instagram": "@luccasmenozzi",
-  "foto": "assets/img/membros/luccas-menozzi.webp",
-  "funcao": "Atleta endurance",
-  "desde": "2026",
-  "km": 0
- },
- {
-  "numero": 1,
-  "nome": "Caio Motta",
-  "instagram": "@caiomottar",
-  "foto": "assets/img/membros/caio-motta.webp",
-  "funcao": "Fotógrafo do time",
-  "desde": "2026",
-  "km": 0
- },
- {
-  "numero": 2,
-  "nome": "Aline Marah",
-  "instagram": "@_alinemarah_",
-  "foto": "assets/img/membros/aline-marah.webp",
-  "funcao": "Atleta Hyrox e corrida",
-  "desde": "2026",
-  "km": 0
- },
- {
-  "numero": 3,
-  "nome": "Ana Laura",
-  "instagram": "",
-  "foto": "assets/img/membros/ana-laura.webp",
-  "funcao": "Nutricionista e corredora",
-  "desde": "2026",
-  "km": 0
- },
- {
-  "numero": 4,
-  "nome": "Augusto Telles",
-  "instagram": "",
-  "foto": "assets/img/membros/augusto-telles.webp",
-  "funcao": "Patrocinador master",
-  "desde": "2026",
-  "km": 0
- }
+  {
+    "numero": 0,
+    "nome": "Luccas Menozzi",
+    "instagram": "@luccasmenozzi",
+    "foto": "assets/img/membros/luccas-menozzi.webp",
+    "desde": "2026",
+    "km": 0
+  },
+  {
+    "numero": 1,
+    "nome": "Caio Motta",
+    "instagram": "@caiomottar",
+    "foto": "assets/img/membros/caio-motta.webp",
+    "desde": "2026",
+    "km": 0
+  },
+  {
+    "numero": 2,
+    "nome": "Aline Marah",
+    "instagram": "@_alinemarah_",
+    "foto": "assets/img/membros/aline-marah.webp",
+    "desde": "2026",
+    "km": 0
+  },
+  {
+    "numero": 3,
+    "nome": "Ana Laura",
+    "instagram": "",
+    "foto": "assets/img/membros/ana-laura.webp",
+    "desde": "2026",
+    "km": 0
+  },
+  {
+    "numero": 4,
+    "nome": "Augusto Telles",
+    "instagram": "",
+    "foto": "assets/img/membros/augusto-telles.webp",
+    "desde": "2026",
+    "km": 0
+  }
 ]

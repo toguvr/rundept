@@ -5,7 +5,6 @@ export type Membro = {
   nome: string;
   instagram: string;
   foto: string;
-  funcao?: string;
   destaque?: string;
   desde?: string | number;
   km?: number;

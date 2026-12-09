@@ -113,7 +113,6 @@ export default function MembersGrid() {
               <div className="minfo">
                 <b>{m.nome}</b>
                 {ig && <a href={`https://www.instagram.com/${ig}/`} target="_blank" rel="noopener">@{ig}</a>}
-                {m.funcao && <span className="fn">{m.funcao}</span>}
                 {m.desde && <small>No crew desde {m.desde}</small>}
                 <span className="mkm"><b>{fmt(Number(m.km) || 0)}</b> km pela tenda</span>
               </div>

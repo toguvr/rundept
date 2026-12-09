@@ -9,7 +9,7 @@ type Done = { titulo: string | null; numero: string; texto: string; codigo: stri
 /* Fazer cadastro: cria a conta (e-mail + senha), o número e o card. Prévia ao vivo do card, foto recortada em 4:5 no próprio celular. */
 export default function CadastroForm({ whatsapp }: { whatsapp: string }) {
   const form = useRef<HTMLFormElement>(null);
-  const [v, setV] = useState({ nome: '', instagram: '', funcao: '' });
+  const [v, setV] = useState({ nome: '', instagram: '' });
   const [verPw, setVerPw] = useState(false);
   const [ja, setJa] = useState('');
   const [num, setNum] = useState('Nº ??');
@@ -22,7 +22,7 @@ export default function CadastroForm({ whatsapp }: { whatsapp: string }) {
   const doneRef = useRef<HTMLDivElement>(null);
 
   const el = (n: string) => form.current!.elements.namedItem(n) as HTMLInputElement;
-  const sync = () => setV({ nome: el('nome').value, instagram: el('instagram').value, funcao: el('funcao').value });
+  const sync = () => setV({ nome: el('nome').value, instagram: el('instagram').value });
 
   // quem já tem cadastro neste aparelho chega com os campos preenchidos
   useEffect(() => {
@@ -62,10 +62,9 @@ export default function CadastroForm({ whatsapp }: { whatsapp: string }) {
     if (senha.length < 6) { el('senha').focus(); setErrs({ senha: true }); setMsg('A senha precisa ter pelo menos 6 caracteres.'); return; }
     const ig = normIg(igRaw);
     const grupo = (form.current!.elements.namedItem('grupo') as RadioNodeList).value;
-    const funcao = el('funcao').value.trim();
     setBusy(true); setMsg('');
     const r = await Promise.race([
-      send({ action: 'cadastro', nome, email, senha, instagram: ig, grupo, funcao, foto, mostrar: el('mostrar').checked ? 'sim' : 'não' }),
+      send({ action: 'cadastro', nome, email, senha, instagram: ig, grupo, foto, mostrar: el('mostrar').checked ? 'sim' : 'não' }),
       new Promise<SendResult>(res => setTimeout(() => res({ semResposta: true }), 25000)),
     ]);
     setBusy(false);
@@ -82,7 +81,7 @@ export default function CadastroForm({ whatsapp }: { whatsapp: string }) {
     const texto = ('semApi' in r && r.semApi)
       ? 'Prévia: o número de verdade sai quando o banco estiver ligado.'
       : 'Guarda esse número: é por ele que você se acha em Conhecer membros. Você já está logado: na sua área faz o check-out dos treinos e soma seus km. '
-        + (foto || funcao ? 'Seu card aparece depois de uma conferida rápida do time.' : 'Quando quiser, coloca sua foto pela sua área.');
+        + (foto ? 'Seu card aparece depois de uma conferida rápida do time.' : 'Quando quiser, coloca sua foto pela sua área.');
     try { localStorage.setItem('rd-membro', JSON.stringify({ nome, ig, codigo })); } catch { /* ignora */ }
     setIntro(`Oi, crew! Sou ${nome.split(' ')[0]} (${ig})${codigo ? ', membro Nº ' + codigo : ''}. Corro há [tempo] e cheguei pela [indicação, Instagram, tenda...]. Bora correr junto!`);
     setDone({ titulo, numero, texto, codigo, grupo });
@@ -113,7 +112,6 @@ export default function CadastroForm({ whatsapp }: { whatsapp: string }) {
           <div className="minfo">
             <b>{v.nome.trim() || 'Seu nome'}</b>
             <span className="ig">{igPv}</span>
-            {v.funcao.trim() && <span className="fn">{v.funcao.trim()}</span>}
             <span className="mkm"><b>0</b> km pela tenda</span>
           </div>
         </div>
@@ -140,7 +138,6 @@ export default function CadastroForm({ whatsapp }: { whatsapp: string }) {
               <span className="th" aria-hidden="true" style={foto ? { backgroundImage: `url(${foto})` } : undefined}>{foto ? '' : '+'}</span>
               <span><b>{foto ? 'Trocar foto' : 'Adicionar foto'}</b><small>Você correndo, de preferência sozinho e em pé. A gente recorta no formato do card.</small></span>
             </label>
-            <label className="field">Sua corrida<input name="funcao" maxLength={40} placeholder="Ex.: Atleta endurance, trail, 5 km de domingo" /></label>
             <label className="chk"><input type="checkbox" name="mostrar" defaultChecked />Quero aparecer em Conhecer membros</label>
 
             <button className="go" type="submit" disabled={busy}>{busy ? 'Fazendo seu cadastro… ' : 'Fazer cadastro '}<i aria-hidden="true">→</i></button>
