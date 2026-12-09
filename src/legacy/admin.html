@@ -71,6 +71,15 @@ body{min-height:100svh;padding-bottom:env(safe-area-inset-bottom)}
 .pane-h p{margin:8px 0 0;font-size:13px;color:#a8a49b;max-width:52ch}
 .box{display:grid;gap:14px;padding:18px;border-radius:22px;background:#121211;border:1px solid var(--line)}
 .box.hl{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.rg-h{display:grid;gap:6px}.rg-h small{font-size:12px;color:#8a877f;line-height:1.5}
+.regua{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:dg}
+.regua li{display:grid;grid-template-columns:30px 120px minmax(0,1fr) 40px;gap:10px;align-items:end;counter-increment:dg}
+.regua li::before{content:counter(dg);display:grid;place-items:center;width:30px;height:48px;font-family:var(--f-d);font-weight:800;color:#8a877f}
+.regua .rm{width:40px;height:48px;border-radius:14px;border:1px solid rgba(237,233,225,.16);background:transparent;color:#bdb9b0;font-size:18px;cursor:pointer}
+.regua .rm:hover{border-color:#f3a7aa;color:#f3a7aa}
+@media (max-width:560px){.regua li{grid-template-columns:24px 92px minmax(0,1fr) 40px;gap:8px}}
+.modelos{display:grid;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
+.macts{display:flex;gap:8px;flex-wrap:wrap}
 .box h3{font-family:var(--f-d);font-weight:800;font-size:20px;letter-spacing:-0.02em;margin:0}
 .stack{display:grid;gap:12px}
 
@@ -278,16 +287,22 @@ button.kpi{font:inherit;color:inherit;text-align:left;cursor:pointer}
     </div>
     <form class="stack" id="fObj">
       <div class="box hl">
-        <h3>Meta</h3>
-        <div class="row2">
-          <label class="f"><span>Meta em km</span><input name="objetivoKm" type="number" min="10" step="10" inputmode="numeric" placeholder="300"><small>Linha de chegada da semana no jogo. O que passar disso vira extra pra próxima semana.</small></label>
-          <label class="f"><span>Nome do objetivo</span><input name="objetivoTitulo" placeholder="Ex.: Fim de semana · 13 e 14.12"></label>
-        </div>
+        <h3>Objetivo do dia</h3>
+        <label class="f"><span>Nome do objetivo</span><input name="objetivoTitulo" placeholder="Ex.: Fim de semana · 13 e 14.12"></label>
         <div class="row2">
           <label class="f"><span>Começa em</span><input name="objetivoInicio" type="date"><small>Vazio = conta só os check-outs de hoje.</small></label>
           <label class="f"><span>Termina em</span><input name="objetivoFim" type="date"><small>Vazio = mesmo dia do começo.</small></label>
         </div>
         <label class="f"><span>Jornada: km onde a semana começa</span><input name="jornadaKm" type="number" min="0" max="1000" step="0.1" inputmode="decimal" placeholder="Automático"><small>A dupla corre do Barreira Cravo até o sul da Bahia (1.000 km). Deixe vazio: cada objetivo novo larga sozinho de onde a dupla parou (soma dos check-outs antes do começo). Preencha só para forçar outro ponto.</small></label>
+      </div>
+      <div class="box">
+        <div class="rg-h"><h3>Régua de recompensas</h3><small>Uma ou mais metas no mesmo dia. Cada meta tem os km que o crew precisa somar e a recompensa que ela desbloqueia. A última é a linha de chegada do jogo.</small></div>
+        <ol class="regua" id="regua"></ol>
+        <button class="btn sm" type="button" id="addDegrau">+ Adicionar meta</button>
+        <div class="modelos">
+          <label class="f"><span>Modelos de régua</span><select id="selModelo"><option value="">Nenhum modelo salvo</option></select><small>Salve a régua como modelo para usar de novo em outro dia. Ao usar um modelo, ajuste o que quiser e clique em Salvar.</small></label>
+          <div class="macts"><button class="btn sm" type="button" id="usarModelo">Usar modelo</button><button class="btn sm" type="button" id="apagarModelo">Apagar modelo</button><button class="btn sm fill" type="button" id="salvarModelo">Salvar régua como modelo</button></div>
+        </div>
       </div>
       <p class="mut" style="font-size:12px;margin:0">Cada check-out da área do membro aparece na tela em poucos segundos: foto, nome e "ajudou na corrida com X km". Quem só foi pra tenda aparece como "tá de carona".</p>
     </form>
@@ -344,7 +359,7 @@ const fmtKm = n => (Number(n) || 0).toLocaleString('pt-BR', { maximumFractionDig
 const DIAS = ['DOM','SEG','TER','QUA','QUI','SEX','SÁB'];
 const TIPOS = { tenda: 'Tenda', sessao: 'Sessão do mês', prova: 'Prova', evento: 'Evento' };
 const LINKS = ['fotos','fotosEvento','whatsappGrupo','loja','doacao','instagram'];
-const OBJ = ['objetivoKm','objetivoTitulo','objetivoInicio','objetivoFim','jornadaKm'];
+const OBJ = ['objetivoTitulo','objetivoInicio','objetivoFim','jornadaKm'];
 
 let DEMO = false, senha = '', D = null, sujo = false, aba = 'resumo';
 
@@ -373,7 +388,8 @@ async function demo(op, d) {
   await new Promise(r => setTimeout(r, 250));
   const out = a => ({ ok: true, aviso: a || '', config: Object.assign({}, MEM.config), agenda: MEM.agenda.slice().sort((a, b) => a.data < b.data ? -1 : 1), membros: MEM.membros.slice().sort((a, b) => a.numero - b.numero), stats: MEM.stats, cadastros: MEM.membros.length, demo: true });
   if (op === 'login' || op === 'dados') return out();
-  if (op === 'salvarConfig') { Object.assign(MEM.config, d.valores); return out('Links salvos (demonstração).'); }
+  if (op === 'salvarConfig') { const v = Object.assign({}, d.valores); if (v.objetivoMetas) { v.objetivoKm = String(v.objetivoMetas[v.objetivoMetas.length - 1].km); v.objetivoMetas = JSON.stringify(v.objetivoMetas); } Object.assign(MEM.config, v); return out('Salvo (demonstração).'); }
+  if (op === 'salvarModelos') { MEM.config.reguaModelos = JSON.stringify(d.modelos || []); return out(d.aviso || 'Modelos atualizados (demonstração).'); }
   if (op === 'salvarAgenda') { MEM.agenda = d.itens.filter(r => r.data && r.titulo); return out('Agenda salva (demonstração).'); }
   if (op === 'salvarMembro') {
     const m = d.membro, num = Number(m.numero), novo = m.numeroOriginal === '' || m.numeroOriginal == null, orig = novo ? null : Number(m.numeroOriginal);
@@ -449,7 +465,41 @@ function marca(d) { sujo = d; $('saveSt').textContent = d ? 'Alteração não sa
 addEventListener('beforeunload', e => { if (sujo) { e.preventDefault(); e.returnValue = ''; } });
 
 function render() { if (!D) return; rResumo(); rLinks(); rAgenda(); rMembros(); rObj(); }
-function rObj() { const f = $('fObj'); OBJ.forEach(k => f[k].value = D.config[k] || ''); }
+function rObj() { const f = $('fObj'); OBJ.forEach(k => f[k].value = D.config[k] || ''); REG = lerJson(D.config.objetivoMetas); if (!REG.length) REG = [{ km: Number(D.config.objetivoKm) || 300, recompensa: '' }]; desenhaRegua(); rModelos(); }
+/* ---------- régua de recompensas + modelos ---------- */
+let REG = [];
+const lerJson = v => { try { const a = JSON.parse(v || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+function desenhaRegua() {
+  $('regua').innerHTML = REG.map((d, i) => `<li data-i="${i}"><label class="f"><span>Meta em km</span><input data-k="km" type="number" min="1" step="0.1" inputmode="decimal" placeholder="100" value="${esc(d.km ?? '')}"></label>`
+    + `<label class="f"><span>Recompensa</span><input data-k="recompensa" maxlength="120" placeholder="Ex.: café da manhã liberado na tenda" value="${esc(d.recompensa || '')}"></label>`
+    + `<button class="rm" type="button" aria-label="Tirar esta meta" title="Tirar esta meta">×</button></li>`).join('');
+}
+$('regua').addEventListener('input', e => { const li = e.target.closest('li'), k = e.target.dataset.k; if (!li || !k) return; REG[li.dataset.i][k] = e.target.value; });
+$('regua').addEventListener('click', e => { const b = e.target.closest('.rm'); if (!b) return; if (REG.length < 2) { toast('A régua precisa de pelo menos uma meta.', true); return; } REG.splice(Number(b.closest('li').dataset.i), 1); desenhaRegua(); marca(true); });
+$('addDegrau').addEventListener('click', () => { const ult = REG.reduce((m, d) => Math.max(m, Number(d.km) || 0), 0); REG.push({ km: ult ? ult + 100 : 100, recompensa: '' }); desenhaRegua(); marca(true); const ins = $('regua').querySelectorAll('li:last-child input'); if (ins[1]) ins[1].focus(); });
+function reguaLimpa() {
+  const r = REG.map(d => ({ km: Math.round(Number(String(d.km).replace(',', '.')) * 10) / 10, recompensa: String(d.recompensa || '').trim() }));
+  if (r.some(d => !(d.km > 0))) { toast('Toda meta precisa dos km (maior que zero).', true); return null; }
+  if (new Set(r.map(d => d.km)).size !== r.length) { toast('Tem duas metas com os mesmos km.', true); return null; }
+  return r.sort((a, b) => a.km - b.km);
+}
+const MODELOS = () => lerJson(D && D.config.reguaModelos);
+function rModelos(sel) {
+  const ms = MODELOS(), s = $('selModelo');
+  s.innerHTML = ms.length ? ms.map((m, i) => `<option value="${i}">${esc(m.nome)} · ${m.metas.length} meta${m.metas.length > 1 ? 's' : ''} (${m.metas.map(d => fmtKm(d.km)).join(' / ')} km)</option>`).join('') : '<option value="">Nenhum modelo salvo</option>';
+  if (sel != null) s.value = String(sel);
+  $('usarModelo').disabled = $('apagarModelo').disabled = !ms.length;
+}
+$('usarModelo').addEventListener('click', () => { const m = MODELOS()[Number($('selModelo').value)]; if (!m) return; REG = m.metas.map(d => ({ km: d.km, recompensa: d.recompensa })); desenhaRegua(); marca(true); toast('Modelo "' + m.nome + '" na régua. Ajuste se quiser e clique em Salvar.'); });
+$('apagarModelo').addEventListener('click', async () => { const ms = MODELOS(), i = Number($('selModelo').value), m = ms[i]; if (!m || !confirm('Apagar o modelo "' + m.nome + '"?')) return; ms.splice(i, 1); if (await chama('salvarModelos', { modelos: ms, aviso: 'Modelo "' + m.nome + '" apagado.' })) rModelos(); });
+$('salvarModelo').addEventListener('click', async () => {
+  const r = reguaLimpa(); if (!r) return;
+  const nome = (prompt('Nome do modelo (ex.: Sábado padrão):', $('fObj').objetivoTitulo.value.trim()) || '').trim().slice(0, 60); if (!nome) return;
+  const ms = MODELOS(), i = ms.findIndex(m => m.nome.toLowerCase() === nome.toLowerCase());
+  if (i >= 0 && !confirm('Já existe o modelo "' + ms[i].nome + '". Substituir?')) return;
+  if (i >= 0) ms[i] = { nome, metas: r }; else ms.push({ nome, metas: r });
+  if (await chama('salvarModelos', { modelos: ms, aviso: 'Modelo "' + nome + '" salvo.' })) rModelos(i >= 0 ? i : ms.length - 1);
+});
 $('fObj').addEventListener('input', () => marca(true));
 // a tela do objetivo abre já logada neste navegador
 $('abrirTela').addEventListener('click', () => { try { localStorage.setItem('rd-tela', JSON.stringify({ senha: DEMO ? '' : senha, previa: DEMO })); } catch (e) {} });
@@ -539,7 +589,7 @@ $('btnSalvar').addEventListener('click', async () => {
     if (await chama('salvarConfig', { valores: v })) { marca(false); render(); }
   } else if (aba === 'objetivo') {
     const f = $('fObj'), v = {}; OBJ.forEach(k => v[k] = f[k].value.trim());
-    if (!(Number(v.objetivoKm) > 0)) { toast('Coloca a meta em km.', true); f.objetivoKm.focus(); return; }
+    const r = reguaLimpa(); if (!r) return; v.objetivoMetas = r;
     if (v.objetivoFim && v.objetivoInicio && v.objetivoFim < v.objetivoInicio) { toast('O fim não pode ser antes do começo.', true); return; }
     if (await chama('salvarConfig', { valores: v })) { marca(false); render(); }
   } else if (aba === 'agenda') {

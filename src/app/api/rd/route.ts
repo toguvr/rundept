@@ -77,6 +77,7 @@ async function admin(d: Record<string, unknown>) {
   if (op === 'login' || op === 'dados') return R.dadosAdmin();
   if (op === 'objetivo') return R.objetivo();
   if (op === 'salvarConfig') { await R.salvarConfig((d.valores || {}) as Record<string, unknown>); atualizaSite(); return R.dadosAdmin('Salvo. O site já está atualizado.'); }
+  if (op === 'salvarModelos') { await R.salvarModelos(d.modelos); return R.dadosAdmin(String(d.aviso || 'Modelos atualizados.').slice(0, 80)); }
   if (op === 'salvarAgenda') { await R.salvarAgenda(d.itens); atualizaSite(); return R.dadosAdmin('Agenda salva. O site já está atualizado.'); }
   if (op === 'salvarMembro') {
     const m = (d.membro || {}) as Record<string, unknown>;

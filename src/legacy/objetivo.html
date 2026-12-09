@@ -53,6 +53,26 @@ body{overflow-x:hidden;background:radial-gradient(120% 90% at 20% 100%,#2a0507 0
 .placar{display:grid;place-items:center;min-height:0}
 .tv{position:relative;width:min(100%,calc((100svh - 330px) * 4 / 3));min-width:min(100%,520px);aspect-ratio:4/3;filter:drop-shadow(0 26px 40px rgba(0,0,0,.6))}
 .tv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:transparent;color-scheme:normal}
+/* régua de recompensas */
+.lado{display:grid;gap:clamp(12px,1.4vw,20px);align-content:start;min-width:0}
+.recomp{display:grid;gap:10px;padding:clamp(14px,1.6vw,22px);border-radius:24px;background:rgba(18,18,17,.8);border:1px solid var(--line)}
+.recomp h2{font-family:var(--f-d);font-weight:800;font-size:clamp(20px,1.8vw,28px);letter-spacing:-0.03em;margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.recomp h2 small{font-family:var(--f-m);font-weight:400;font-size:11px;color:#8a877f;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.rl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rl li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:16px;background:#151514;border:1px solid rgba(237,233,225,.06);color:#8a877f}
+.rl .ck{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:2px solid rgba(237,233,225,.25);font-size:13px;color:var(--paper)}
+.rl b{display:block;font-family:var(--f-d);font-weight:700;font-size:clamp(14px,1.15vw,18px);line-height:1.15;color:#bdb9b0}
+.rl span.s{font-size:clamp(10px,.85vw,12px);letter-spacing:.06em}
+.rl .km{font-family:var(--f-d);font-weight:800;font-size:clamp(16px,1.5vw,24px);letter-spacing:-0.03em;white-space:nowrap;color:#bdb9b0}
+.rl .km small{font-size:.55em;margin-left:2px}
+.rl li.ok{border-color:rgba(225,29,36,.45);background:rgba(225,29,36,.1)}
+.rl li.ok .ck{background:var(--red);border-color:var(--red)}
+.rl li.ok b,.rl li.ok .km{color:var(--paper)}
+.rl li.ok span.s{color:#f3a7aa}
+.rl li.prox{border-color:rgba(237,233,225,.35)}
+.rl li.prox b,.rl li.prox .km{color:var(--paper)}
+.rl li.prox span.s{color:#ffd977}
+.rl li.novo{animation:entra .7s cubic-bezier(.2,.8,.2,1)}
 /* quem ajudou */
 .feed{display:grid;grid-template-rows:auto 1fr;gap:10px;min-height:0;padding:clamp(14px,1.6vw,22px);border-radius:24px;background:rgba(18,18,17,.8);border:1px solid var(--line)}
 .feed h2{font-family:var(--f-d);font-weight:800;font-size:clamp(20px,1.8vw,28px);letter-spacing:-0.03em;margin:0;display:flex;justify-content:space-between;align-items:baseline}
@@ -123,10 +143,16 @@ body{overflow-x:hidden;background:radial-gradient(120% 90% at 20% 100%,#2a0507 0
       <div class="tv"><iframe id="jogo" src="jogo/?embed" title="Jogo: a dupla Run Dept correndo com os km do crew" allow="fullscreen"></iframe></div>
     </section>
 
+    <div class="lado">
+    <section class="recomp" aria-label="Régua de recompensas">
+      <h2>Recompensas <small id="recTxt"></small></h2>
+      <ol class="rl" id="rl"></ol>
+    </section>
     <section class="feed" aria-label="Quem ajudou">
       <h2>Quem ajudou <small id="periodo"></small></h2>
       <ul class="fl" id="fl"><li class="vazio">Os check-outs aparecem aqui assim que a galera terminar o treino.</li></ul>
     </section>
+    </div>
   </main>
 
   <section class="rota" aria-label="Até onde a gente chegou">
@@ -200,8 +226,8 @@ async function tick(primeira) {
   const novos = r.feed.filter(x => !visto.has(chave(x)));
   r.feed.forEach(x => visto.add(chave(x)));
   D = r;
-  manda({ rd: 'estado', meta: r.meta, jornada: r.jornada || 0, semana: r.inicio === r.fim ? dataBr(r.inicio) : dataBr(r.inicio) + ' a ' + dataBr(r.fim) });
-  if (primeira) { kmEnviado = Number(r.km) || 0; estadoInicial = { rd: 'estado', inicial: true, meta: r.meta, km: kmEnviado, jornada: r.jornada || 0, semana: r.inicio === r.fim ? dataBr(r.inicio) : dataBr(r.inicio) + ' a ' + dataBr(r.fim) }; if (jogoPronto) manda(estadoInicial); desenha(r, []); return; }
+  manda({ rd: 'estado', meta: r.meta, metas: r.metas || [], jornada: r.jornada || 0, semana: r.inicio === r.fim ? dataBr(r.inicio) : dataBr(r.inicio) + ' a ' + dataBr(r.fim) });
+  if (primeira) { kmEnviado = Number(r.km) || 0; estadoInicial = { rd: 'estado', inicial: true, meta: r.meta, metas: r.metas || [], km: kmEnviado, jornada: r.jornada || 0, semana: r.inicio === r.fim ? dataBr(r.inicio) : dataBr(r.inicio) + ' a ' + dataBr(r.fim) }; if (jogoPronto) manda(estadoInicial); desenha(r, []); return; }
   if (novos.length) { novos.reverse().forEach(n => fila.push(n)); proximo(); }
 }
 // cada check-out novo vai para o jogo (placa passando, ~8 s) e entra na lista com a foto quando aparece lá
@@ -214,6 +240,7 @@ function proximo() {
 }
 
 /* ---------- desenho ---------- */
+const recVistas = new Set(); let recPrimeira = true;
 function desenha(r, destaque) {
   const meta = Number(r.meta) || 300, km = Number(r.km) || 0, jor = Number(r.jornada) || 0, pos = jor + km;
   $('periodo').textContent = r.inicio === r.fim ? dataBr(r.inicio) : dataBr(r.inicio) + ' a ' + dataBr(r.fim);
@@ -227,6 +254,15 @@ function desenha(r, destaque) {
     : `<li style="left:${fr(i) * 100}%" class="${pos >= n.km ? 'on' : ''}${i === prox ? ' prox' : ''}"><span class="pt">${pos >= n.km ? '✓' : ''}</span><b>${esc(n.nome)}</b><span>≈${n.km} KM DE VR</span>${i === prox ? '<span class="tag">Próxima</span>' : ''}</li>`).join('');
   $('trOk').style.width = (p * 100) + '%'; $('runner').style.left = (p * 100) + '%';
   $('jorTxt').textContent = `Semana: ${fmt(km)} de ${fmt(meta)} km · jornada ${fmt(pos)} de 1.000 km pelo litoral até o sul da Bahia (distâncias aproximadas)`;
+  // régua de recompensas
+  const metas = (Array.isArray(r.metas) && r.metas.length ? r.metas : [{ km: meta, recompensa: '' }]).slice().sort((a, b) => a.km - b.km);
+  const iProx = metas.findIndex(d => km < d.km), feitas = metas.filter(d => km >= d.km).length;
+  $('recTxt').textContent = feitas + ' de ' + metas.length + ' desbloqueada' + (metas.length > 1 ? 's' : '');
+  $('rl').innerHTML = metas.map((d, i) => {
+    const ok = km >= d.km, px = i === iProx, novo = ok && !recVistas.has(d.km) && recPrimeira === false;
+    return `<li class="${ok ? 'ok' : ''}${px ? ' prox' : ''}${novo ? ' novo' : ''}"><span class="ck">${ok ? '✓' : i + 1}</span><span><b>${esc(d.recompensa || (i === metas.length - 1 ? 'Linha de chegada' : 'Meta ' + (i + 1)))}</b><span class="s">${ok ? 'Desbloqueada' : px ? 'Faltam ' + fmt(d.km - km) + ' km' : 'Bloqueada'}</span></span><span class="km">${fmt(d.km)}<small>km</small></span></li>`;
+  }).join('');
+  metas.forEach(d => { if (km >= d.km) recVistas.add(d.km); }); recPrimeira = false;
   // quem ajudou
   const fl = $('fl');
   fl.innerHTML = r.feed.length ? r.feed.slice(0, 9).map(x => {

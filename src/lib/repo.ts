@@ -31,6 +31,28 @@ export const normIg = (ig: unknown) => {
 const normEmail = (e: unknown) => String(e ?? '').trim().toLowerCase().slice(0, 120);
 const emailOk = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 const txt = (v: unknown, max = 200) => String(v ?? '').trim().slice(0, max);
+
+/* régua de recompensas do objetivo: cada degrau é um km com a recompensa que ele libera */
+export type Degrau = { km: number; recompensa: string };
+export function normMetas(v: unknown): Degrau[] {
+  let lista: unknown = v;
+  if (typeof v === 'string') { try { lista = JSON.parse(v || '[]'); } catch { lista = []; } }
+  const porKm = new Map<number, Degrau>();
+  for (const r of (Array.isArray(lista) ? lista : []).slice(0, 40)) {
+    const o = (r ?? {}) as Record<string, unknown>;
+    const km = Math.round(Number(String(o.km ?? '').replace(',', '.')) * 10) / 10;
+    if (!(km > 0 && km <= 5000)) continue;
+    porKm.set(km, { km, recompensa: txt(o.recompensa, 120) });
+  }
+  return [...porKm.values()].sort((a, b) => a.km - b.km).slice(0, 12);
+}
+export function normModelos(v: unknown) {
+  let lista: unknown = v;
+  if (typeof v === 'string') { try { lista = JSON.parse(v || '[]'); } catch { lista = []; } }
+  return (Array.isArray(lista) ? lista : []).slice(0, 30)
+    .map(r => { const o = (r ?? {}) as Record<string, unknown>; return { nome: txt(o.nome, 60), metas: normMetas(o.metas) }; })
+    .filter(m => m.nome && m.metas.length);
+}
 const r1 = (n: number) => Math.round(n * 10) / 10;
 const cod = (n: number) => String(n).padStart(2, '0');
 const hojeBR = () => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
@@ -295,11 +317,22 @@ export async function dadosAdmin(aviso = '') {
 }
 
 export async function salvarConfig(valores: Record<string, unknown>) {
-  const chaves = [...LINKS, ...OBJETIVO, 'diasCheckout'].filter(k => k in valores);
-  for (const chave of chaves) {
-    const valor = txt(valores[chave], 500);
-    await db().insert(CFG).values({ chave, valor }).onConflictDoUpdate({ target: CFG.chave, set: { valor } });
+  const v: Record<string, string> = {};
+  for (const k of [...LINKS, ...OBJETIVO, 'diasCheckout']) if (k in valores) v[k] = txt(valores[k], 500);
+  if ('objetivoMetas' in valores) {
+    const metas = normMetas(valores.objetivoMetas);
+    if (!metas.length) throw new Erro('Coloca pelo menos uma meta em km.');
+    v.objetivoMetas = JSON.stringify(metas);
+    v.objetivoKm = String(metas[metas.length - 1].km);   // a última meta é a linha de chegada do jogo
   }
+  for (const [chave, valor] of Object.entries(v))
+    await db().insert(CFG).values({ chave, valor }).onConflictDoUpdate({ target: CFG.chave, set: { valor } });
+}
+
+/** Modelos da régua de recompensas, para reusar em outro dia. */
+export async function salvarModelos(modelos: unknown) {
+  const valor = JSON.stringify(normModelos(modelos));
+  await db().insert(CFG).values({ chave: 'reguaModelos', valor }).onConflictDoUpdate({ target: CFG.chave, set: { valor } });
 }
 
 export async function salvarAgenda(itens: unknown) {
@@ -396,9 +429,11 @@ export async function objetivo() {
     db().select({ nome: M.nome, numero: M.numero, foto: M.foto, km: C.km, carona: C.carona, hora: C.criadoEm })
       .from(C).innerJoin(M, eq(M.id, C.membroId)).where(periodo).orderBy(desc(C.criadoEm)).limit(40),
   ]);
+  let metas = normMetas(c.objetivoMetas);
+  if (!metas.length) metas = [{ km: Number(c.objetivoKm) || 300, recompensa: '' }];
   const curto = (n: string) => { const p = n.trim().split(/\s+/); return p.length > 1 ? `${p[0]} ${p[p.length - 1][0]}.` : n; };
   return {
-    ok: true, meta: Number(c.objetivoKm) || 300, titulo: c.objetivoTitulo || '', jornada: manual !== '' && !isNaN(Number(manual)) ? Number(manual) : r1(antes),
+    ok: true, meta: metas[metas.length - 1].km, metas, titulo: c.objetivoTitulo || '', jornada: manual !== '' && !isNaN(Number(manual)) ? Number(manual) : r1(antes),
     inicio, fim, km: r1(km),
     feed: feed.map(f => ({ nome: curto(f.nome), numero: f.numero, foto: urlFoto(f.foto), km: r1(f.km), carona: f.carona, hora: f.hora.toISOString() })),
   };
