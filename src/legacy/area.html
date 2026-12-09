@@ -28,6 +28,10 @@ body{min-height:100svh}
 .f input{width:100%;min-height:50px;padding:12px 14px;border-radius:14px;border:1px solid rgba(237,233,225,.16);background:#0f0f0e;color:var(--paper);font-family:var(--f-m);font-size:16px}
 .f input:focus{outline:none;border-color:var(--paper)}
 .f small{font-size:11px;color:#8a877f}
+.tempo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tempo label{position:relative;display:block}
+.tempo input{text-align:center;padding-right:38px;font-variant-numeric:tabular-nums}
+.tempo label i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;font-size:12px;color:#8a877f;pointer-events:none}
 .pw{position:relative}.pw input{padding-right:70px}
 .pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:38px;padding:0 10px;border:0;background:none;color:#bdb9b0;font-family:var(--f-m);font-size:11px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 22px;border-radius:999px;border:1px solid rgba(237,233,225,.3);background:transparent;color:var(--paper);font-family:var(--f-d);font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;white-space:nowrap}
@@ -203,7 +207,12 @@ details.conta summary::-webkit-details-marker{display:none}
         <p class="mut" id="ckTxt" style="margin:0;font-size:13px;line-height:1.6"></p>
         <form id="fCk" class="gp" style="gap:12px" hidden>
           <label class="kmin"><span class="sr">Quantos km você fez</span><input id="ckKm" inputmode="decimal" placeholder="0" autocomplete="off"><span>km</span></label>
-          <label class="f"><span>Tempo do treino (opcional)</span><input id="ckTempo" inputmode="numeric" placeholder="ex.: 1:05:20 ou 52:10" autocomplete="off"><small>Com o tempo, a gente calcula o seu pace no sticker do card.</small></label>
+          <fieldset class="f" style="border:0;margin:0;padding:0;min-width:0"><span>Tempo do treino (opcional)</span>
+            <div class="tempo" id="ckTempo">
+              <label><span class="sr">Horas</span><input id="ckH" inputmode="numeric" maxlength="2" placeholder="0" autocomplete="off"><i>h</i></label>
+              <label><span class="sr">Minutos</span><input id="ckMin" inputmode="numeric" maxlength="2" placeholder="00" autocomplete="off"><i>min</i></label>
+              <label><span class="sr">Segundos</span><input id="ckSeg" inputmode="numeric" maxlength="2" placeholder="00" autocomplete="off"><i>seg</i></label>
+            </div><small>Com o tempo, a gente calcula o seu pace no sticker do card.</small></fieldset>
           <div class="quick" id="ckQuick"><button type="button">5</button><button type="button">10</button><button type="button">15</button><button type="button">21,1</button><button type="button">42,2</button></div>
           <button class="btn red wide" type="submit">Fazer check-out</button>
           <button class="btn wide carona" type="button" id="btnCarona">Hoje só vim pra tenda: tô de carona</button>
@@ -383,7 +392,7 @@ function render() {
   $('aEmail').textContent = P.email; $('aUser').value = P.email;
   // km
   $('kmMeu').textContent = fmt(P.km); $('kmTreinos').textContent = P.treinos || 0; $('kmCrew').textContent = fmt(CREW && CREW.km);
-  $('hist').innerHTML = (P.historico || []).length ? P.historico.map(h => { const [y, m, d] = h.dia.split('-').map(Number); return `<li><span>${DIAS[new Date(y, m - 1, d).getDay()]} · ${String(d).padStart(2, '0')}.${String(m).padStart(2, '0')}.${String(y).slice(2)}</span><b>${h.carona ? 'de carona' : fmt(h.km) + ' km'}</b></li>`; }).join('') : '<li><span class="mut">Seu primeiro check-out aparece aqui.</span></li>';
+  $('hist').innerHTML = (P.historico || []).length ? P.historico.map(h => { const [y, m, d] = h.dia.split('-').map(Number); return `<li><span>${DIAS[new Date(y, m - 1, d).getDay()]} · ${String(d).padStart(2, '0')}.${String(m).padStart(2, '0')}.${String(y).slice(2)}</span><b>${h.carona ? 'de carona' : fmt(h.km) + ' km' + (h.tempo > 0 ? ' · ' + fmtTempo(h.tempo) : '')}</b></li>`; }).join('') : '<li><span class="mut">Seu primeiro check-out aparece aqui.</span></li>';
   // check-out
   const st = $('ckSt'), box = $('checkout');
   $('stk').hidden = !P.checkoutHoje; if (P.checkoutHoje) stickers();
@@ -412,6 +421,8 @@ let stkChave = '';
 const carregaImg = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 function rr(x, X, Y, W, H, R) { x.beginPath(); x.moveTo(X + R, Y); x.arcTo(X + W, Y, X + W, Y + H, R); x.arcTo(X + W, Y + H, X, Y + H, R); x.arcTo(X, Y + H, X, Y, R); x.arcTo(X, Y, X + W, Y, R); x.closePath(); }
 function fonte(x, peso, tam, fam, esp) { x.font = `${peso} ${tam}px ${fam}`; try { x.letterSpacing = (esp || 0) + 'px'; } catch (e) {} }
+// 3130 s -> "52:10"; 3920 s -> "1:05:20"
+function fmtTempo(t) { const h = Math.floor(t / 3600), mi = Math.floor(t % 3600 / 60), se = t % 60, p = n => String(n).padStart(2, '0'); return (h ? h + ':' + p(mi) : mi) + ':' + p(se); }
 const D = "'Bricolage Grotesque', sans-serif", M = "'Geist Mono', monospace";
 function xadrez(x, X, Y, W, q, linhas = 2) { for (let j = 0; j < linhas; j++) for (let i = 0; i * q < W; i++) { x.fillStyle = (i + j) % 2 ? ID.preto : ID.creme; x.fillRect(X + i * q, Y + j * q, q, q); } }
 function ponto(x, X, Y, t) { x.fillStyle = ID.verm; x.fillRect(X, Y - t, t, t); }
@@ -460,7 +471,7 @@ async function stickers() {
     fonte(x, 500, 26, M, 3); x.fillStyle = 'rgba(237,233,225,.7)'; x.fillText(((P.funcao || 'Run Dept.') + ' · ' + dia).toUpperCase().slice(0, 44), 52, 812);
     // números do treino
     const pace = !h.carona && h.tempo > 0 && h.km > 0 ? (() => { const sk = Math.round(h.tempo / h.km); return Math.floor(sk / 60) + "'" + String(sk % 60).padStart(2, '0') + '"'; })() : '—';
-    const tempoTx = h.tempo > 0 ? (h.tempo >= 3600 ? Math.floor(h.tempo / 3600) + 'h' + String(Math.floor(h.tempo % 3600 / 60)).padStart(2, '0') : Math.floor(h.tempo / 60) + 'min') : '—';
+    const tempoTx = h.tempo > 0 ? fmtTempo(h.tempo) : '—';
     x.fillStyle = 'rgba(237,233,225,.14)'; x.fillRect(50, 850, 800, 2);
     const cols = h.carona ? [['RESENHA', 'tô de carona', '']] : [['DISTÂNCIA', km, 'km'], ['PACE', pace, '/km'], ['TEMPO', tempoTx, '']];
     cols.forEach(([rot, val, un], i) => { const X = 50 + i * 280; fonte(x, 500, 22, M, 4); x.fillStyle = 'rgba(237,233,225,.6)'; x.fillText(rot, X, 900);
@@ -533,11 +544,16 @@ $('fCk').addEventListener('submit', async e => {
   e.preventDefault(); const m = $('ckMsg'), v = $('ckKm').value.trim();
   const km = parseFloat(v.replace(',', '.'));
   if (!(km > 0 && km <= (P.kmMax || 60))) { m.className = 'msg bad'; m.textContent = 'Coloca quantos km você fez (até ' + (P.kmMax || 60) + ').'; return; }
+  // tempo em três caixas (h, min, seg): vira "h:mm:ss" para o servidor
+  const num = id => { const t = $(id).value.trim(); return t === '' ? 0 : /^\d{1,2}$/.test(t) ? Number(t) : NaN; };
+  const th = num('ckH'), tm = num('ckMin'), ts = num('ckSeg');
+  if ([th, tm, ts].some(isNaN) || th > 12 || tm > 59 || ts > 59) { m.className = 'msg bad'; m.textContent = 'Confere o tempo: minutos e segundos vão de 0 a 59.'; return; }
+  const tempo = th || tm || ts ? th + ':' + String(tm).padStart(2, '0') + ':' + String(ts).padStart(2, '0') : '';
   const b = e.target.querySelector('[type=submit]'); b.disabled = true; m.className = 'msg'; m.textContent = 'Somando…';
-  const r = await chama(comToken({ action: 'checkin', km: v, tempo: $('ckTempo').value.trim() }));
+  const r = await chama(comToken({ action: 'checkin', km: v, tempo }));
   b.disabled = false; if (sessaoAcabou(r)) return;
   if (!r.ok) { m.className = 'msg bad'; m.textContent = r.erro; return; }
-  m.textContent = ''; P = r.perfil; CREW = r.crew; render(); RD_CREW.countUp($('kmMeu'), P.km, 900); toast(r.aviso || 'Check-out feito.'); $('ckKm').value = ''; $('ckTempo').value = '';
+  m.textContent = ''; P = r.perfil; CREW = r.crew; render(); RD_CREW.countUp($('kmMeu'), P.km, 900); toast(r.aviso || 'Check-out feito.'); $('ckKm').value = ''; ['ckH', 'ckMin', 'ckSeg'].forEach(id => $(id).value = '');
 });
 $('btnCarona').addEventListener('click', async () => {
   const m = $('ckMsg'), b = $('btnCarona'); b.disabled = true; m.className = 'msg'; m.textContent = 'Subindo na carona…';

@@ -88,12 +88,13 @@ export default function HeroSlider({ links }: { links: Links }) {
     const track = hero.querySelector<HTMLElement>('.mq-track');
     let raf = 0, vis = true;
     const ioMq = new IntersectionObserver(([e]) => { vis = e.isIntersecting; });
-    if (track && !reduce) {
+    // anda também com "reduzir movimento" (ligado em muitos Windows), só que mais devagar
+    if (track) {
       ioMq.observe(track);
       let x = 0, last = performance.now();
       const step = (now: number) => {
         const dt = Math.min(now - last, 50); last = now;
-        if (vis) { const half = track.scrollWidth / 2; x -= dt * 0.05; if (-x >= half) x += half; track.style.transform = `translate3d(${x}px,0,0)`; }
+        if (vis) { const half = track.scrollWidth / 2; x -= dt * (reduce ? 0.03 : 0.05); if (-x >= half) x += half; track.style.transform = `translate3d(${x}px,0,0)`; }
         raf = requestAnimationFrame(step);
       };
       raf = requestAnimationFrame(step);

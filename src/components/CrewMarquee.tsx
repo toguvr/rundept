@@ -44,7 +44,8 @@ export default function CrewMarquee({ membros, logado = false }: { membros: Card
     // logado neste aparelho: o card leva para Conhecer membros
     if (document.documentElement.classList.contains('logado'))
       tr.querySelectorAll<HTMLAnchorElement>('a.cc').forEach((a, i) => { a.href = `/membros/#n${cod(lista[i % lista.length]?.numero)}`; });
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // com "reduzir movimento" ligado (padrão em muitos Windows) a faixa anda, só que mais devagar
+    const vel = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.025 : 0.04;
     let x = 0, half = tr.scrollWidth / 2, pausa = false, ate = 0, last = 0, visivel = true, raf = 0;
     const ro = new ResizeObserver(() => { half = tr.scrollWidth / 2; }); ro.observe(tr);
     const on = () => { pausa = true; }, off = () => { pausa = false; }, toque = () => { ate = performance.now() + 2500; };
@@ -54,7 +55,7 @@ export default function CrewMarquee({ membros, logado = false }: { membros: Card
     const io = new IntersectionObserver(([e]) => { visivel = e.isIntersecting; }); io.observe(box);
     const anda = (t: number) => {
       const dt = Math.min(64, t - (last || t)); last = t;
-      if (visivel && !pausa && t > ate && half) { x -= dt * 0.04; if (-x >= half) x += half; tr.style.transform = `translate3d(${x}px,0,0)`; }
+      if (visivel && !pausa && t > ate && half) { x -= dt * vel; if (-x >= half) x += half; tr.style.transform = `translate3d(${x}px,0,0)`; }
       raf = requestAnimationFrame(anda);
     };
     raf = requestAnimationFrame(anda);
