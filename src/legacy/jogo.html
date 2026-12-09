@@ -421,18 +421,18 @@ function passo(dt){
 }
 function desenhar(){
   desenharFundo();
+  CONFETE.forEach(k => px(k.x, k.y, 8, 8, k.c));
   const gr = g.createLinearGradient(0, HF, 0, H); gr.addColorStop(0, 'rgba(0,0,0,.15)'); gr.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = gr; g.fillRect(0, HF, W, H - HF);
   desenharTendas();
   OBJ.forEach(desenharPlaca);
   desenharChegada();
+  desenharBandeiras();   // na frente da tenda, das placas e da chegada; atrás só da dupla
   [...DUPLA].sort((a, b) => a.dy - b.dy).forEach((r, i) => {
     let q, bob = 0;
     if (modo === 'pausa' && r.acao){ q = r.acao; bob = Math.sin(modoT / 300 + i) * 1.5; }
     else if (modo === 'largada' || vel < 12){ q = 'parado'; bob = Math.sin(performance.now() / 500 + i) * 1.2; }
     else q = CICLO[Math.floor(r.fase) % NCICLO];   // só poses desenhadas, ~11 quadros/s
-    desenharCorredor(r, q, bob); });
-  CONFETE.forEach(k => px(k.x, k.y, 8, 8, k.c));
-  desenharBandeiras();   // por último: nada passa na frente do nome dos patrocinadores
+    desenharCorredor(r, q, bob); });   // a dupla sempre na frente de tudo
 }
 
 /* ===================================================================
