@@ -47,7 +47,7 @@ body{overflow-x:hidden;background:radial-gradient(120% 90% at 20% 100%,#2a0507 0
 @media (max-width:640px){.top .acts .opt{display:none}}
 
 .main{display:grid;gap:clamp(14px,2vw,30px);min-height:0}
-@media (min-width:980px){.main{grid-template-columns:minmax(0,1.5fr) minmax(0,.5fr);align-items:start}}
+@media (min-width:980px){.main{grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);align-items:start}}
 
 /* TV com o jogo */
 .placar{display:grid;place-items:center;min-height:0}
@@ -92,19 +92,6 @@ body{overflow-x:hidden;background:radial-gradient(120% 90% at 20% 100%,#2a0507 0
 .metas .tag{font-size:9px;letter-spacing:.14em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--red)}
 @media (max-width:760px){.rtrack{margin:0;padding-bottom:0}.trilho{margin-bottom:16px}.metas{position:static;display:grid;gap:8px}.metas li{position:static;width:auto;margin:0;grid-template-columns:18px 1fr auto;justify-items:start;text-align:left;align-items:center;column-gap:10px}.metas li span:not(.pt):not(.tag){grid-column:2}.metas li .tag{grid-column:3;grid-row:1}}
 
-/* tela larga: a TV ocupa toda a altura que sobra entre o topo e a rota */
-@media (min-width:980px){
-  .tela{height:100svh;min-height:600px}
-  .main{grid-template-rows:minmax(0,1fr)}
-  .placar{container-type:size;height:100%}
-  .tv{width:min(100cqw,calc(100cqh * 4 / 3));min-width:0}
-  .feed{align-self:start;max-height:100%;overflow:hidden}
-  .placar{place-items:center start}
-  .tela{padding:clamp(10px,1.4vh,18px) clamp(14px,2vw,34px);gap:clamp(8px,1.2vh,14px)}
-  .rota{padding:12px clamp(16px,1.6vw,24px) 8px}
-  .rota-h{margin-bottom:10px}
-  .rtrack{padding-bottom:clamp(64px,7vh,74px)}
-}
 </style>
 </head>
 <body>
