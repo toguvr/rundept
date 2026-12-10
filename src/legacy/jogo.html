@@ -271,15 +271,18 @@ const LIBERA = [   // ordem de liberação. x/base em px da tenda (1x); fora = �
   { id: 'bolo',     nome: 'Bolinho da vovó',   onde: 'mesa', sp: 'bolo',  x: 300, h: 26 },
   { id: 'galao',    nome: 'Galão de água',     onde: 'chao', sp: 'galao', x: 112, h: 92 },
   { id: 'iso',      nome: 'Isotônico',         onde: 'chao', sp: 'iso',   x: 142, h: 40 },
-  { id: 'massa',    nome: 'Massagista',        onde: 'fora', dx: 700, quem: 'massa',  k: 205 / 1042 },
-  { id: 'banheira', nome: 'Banheira de gelo',  onde: 'fora', dx: 560, sp: 'banheira', h: 112 },
-  { id: 'massaf',   nome: 'Massagista 2',      onde: 'fora', dx: 860, quem: 'massaf', k: 196 / 961 },
+  { id: 'massa',    nome: 'Massagista',        onde: 'fora', dx: 720, quem: 'massa',  k: 205 / 1042 },
+  { id: 'banheira', nome: 'Banheira de gelo',  onde: 'fora', dx: 610, sp: 'banheira', h: 112 },
+  { id: 'massaf',   nome: 'Massagista 2',      onde: 'fora', dx: 845, quem: 'massaf', k: 196 / 961 },
 ];
 const PABLO_K = 205 / 657;                              // escala do Pablo (em pé = altura dos corredores)
 const FALAS = ['OLHA A FOTO!', 'OLHA A FOTO!', 'BORA CORRER!', 'COLOCA RITMO!', 'PISA FORTE!', 'RUN DEPT NÃO PARA!', 'HIDRATA E VOLTA!', 'ESSE PACE TÁ LINDO!',
                'MAIS UM KM, CREW!', 'RESPIRA E VAI!', 'TÁ VOANDO!', 'VAMO QUE VAMO!', 'CABEÇA ERGUIDA!', 'SÓ MAIS UM POUCO!'];
 const SAIDA = ['OLHA A FOTO!', 'BORA CORRER!', 'COLOCA RITMO!', 'PISA FORTE!', 'VAI, CREW!', 'TÁ VOANDO!'];
-const TENDA_SP = ['som', 'cafe', 'bolo', 'galao', 'iso', 'banheira', 'banheira_toalha',
+const CAIO_K = 205 / 650;                               // Caio fotógrafo, fixo em todas as tendas
+const CAIO_X = 590;                                     // posição dele: logo depois do Pablo, sempre virado pra esquerda (de onde a dupla vem)
+let flashT = 0;                                         // clarão do flash na tela
+const TENDA_SP = [...Array.from({ length: 8 }, (_, i) => 'caio' + (i + 1)), 'som', 'cafe', 'bolo', 'galao', 'iso', 'banheira', 'banheira_toalha',
   ...Array.from({ length: 8 }, (_, i) => 'pablo' + (i + 1)), 'massa_parado', 'massa_acena', 'massa_maca', 'massa_alonga',
   'massaf_parado', 'massaf_acena', 'massaf_maca', 'massaf_alonga'];
 const Q = { lib: 0, extra: new Set() };                // lib = quantos itens já foram liberados por semanas batidas; extra = itens dos degraus da régua já alcançados
@@ -295,8 +298,10 @@ function ligaItens(){ const usados = new Set(); REGUA().forEach(d => { d.it = it
 const reguaTemItens = () => REGUA().some(d => d.it);
 function itensAgora(){ return new Set([...LIBERA.slice(0, Q.lib).map(it => it.id), ...Q.extra]); }
 function poeNaTenda(id){ Q.extra.add(id); TENDAS.forEach(t => t.itens.add(id)); }
-function novaTenda(wx){ const t = { wx, itens: itensAgora(), pose: 'pablo5', fala: null, falaT: 0, poseT: 0, toalha: Math.random() < .5 }; TENDAS.push(t); return t; }
-function falar(t, txt, ms = 2600){ t.fala = txt; t.falaT = ms; }
+function novaTenda(wx){ const t = { wx, itens: itensAgora(), pose: 'pablo5', fala: null, falaT: 0, poseT: 0, toalha: Math.random() < .5,
+  caio: 'caio8', caioT: 0, foto: 0, cv: null, cdx: 0 }; TENDAS.push(t); return t; }
+function disparar(t, ajoelhado){ t.caio = ajoelhado ? 'caio5' : 'caio3'; t.caioT = 380; flashT = 1; t.depoisFoto = ajoelhado ? 'caio4' : 'caio2'; }
+function falar(t, txt, ms = 2600){ t.fala = txt; t.falaT = ms; if (txt === 'OLHA A FOTO!' && !t.cv) t.foto = 500; }
 function spr(n){ return IMG['sprites/' + n + '.png']; }
 function desenhaSp(im, x, base, h){ if (!im) return; const w = im.width * h / im.height;
   g.drawImage(im, Math.round(x - w / 2), Math.round(base - h), Math.round(w), Math.round(h)); }
@@ -315,11 +320,23 @@ function passoTendas(dt){
     t.poseT -= dt * 1000;
     const chegando = (modo === 'rumo' && rumo === t) || (modo === 'largada' && x < 400);
     const aqui = modo === 'pausa' && Math.abs(x - TX) < 80;
-    if (chegando && x < 760 && !t.saudou){ t.saudou = true; t.pose = Math.random() < .5 ? 'pablo1' : 'pablo2'; t.poseT = 1800; falar(t, FALAS[Math.floor(Math.random() * FALAS.length)]); }
+    if (chegando && x < 760 && !t.saudou){ t.saudou = true; t.pose = Math.random() < .5 ? 'pablo1' : 'pablo2'; t.poseT = 1800; falar(t, Math.random() < .5 ? 'OLHA A FOTO!' : FALAS[Math.floor(Math.random() * FALAS.length)]); }
     if (aqui && t.poseT <= 0){ t.pose = ['pablo3', 'pablo6', 'pablo4', 'pablo8', 'pablo7', 'pablo1'][Math.floor(Math.random() * 6)]; t.poseT = 1600 + Math.random() * 900;
       if (!t.fala && Math.random() < .45) falar(t, FALAS[Math.floor(Math.random() * FALAS.length)], 2200); }
     if (t.saudou && !aqui && !chegando && !t.despediu && modo !== 'largada'){ t.despediu = true; t.pose = 'pablo2'; t.poseT = 1500; falar(t, SAIDA[Math.floor(Math.random() * SAIDA.length)], 2200); }
     if (!aqui && !chegando && t.poseT <= 0) t.pose = t.despediu ? 'pablo8' : 'pablo5';
+    // Caio: só aparece quando o Pablo grita "OLHA A FOTO!": entra andando, dispara o flash e sai
+    t.caioT -= dt * 1000;
+    if (t.foto > 0){ t.foto -= dt * 1000; if (t.foto <= 0 && !t.cv){ t.cv = 'entra'; t.cdx = 260; } }
+    if (t.cv === 'entra'){ t.cdx = Math.max(0, t.cdx - dt * 420); t.caio = 'caio8';
+      if (t.cdx === 0){ t.cv = 'foto'; t.tiros = 1 + (Math.random() < .6 ? 1 : 0); t.aj = Math.random() < .45; t.caio = t.aj ? 'caio4' : 'caio2'; t.caioT = 350; } }
+    else if (t.cv === 'foto' && t.caioT <= 0){
+      if (t.depoisFoto){ t.caio = t.depoisFoto; t.depoisFoto = null; t.caioT = 420; }
+      else if (t.tiros > 0){ t.tiros--; disparar(t, t.aj); }
+      else if (t.caio !== 'caio6' && t.caio !== 'caio7'){ t.caio = Math.random() < .5 ? 'caio6' : 'caio7'; t.caioT = 900; }
+      else { t.cv = 'sai'; }
+    }
+    else if (t.cv === 'sai'){ t.cdx += dt * 420; t.caio = 'caio8'; if (t.cdx > 520){ t.cv = null; } }
     if (modo === 'largada' && !t.saudou && x < 400 && FILA.length){ t.saudou = true; falar(t, 'BORA CORRER!'); t.pose = 'pablo1'; t.poseT = 2000; }
   });
 }
@@ -348,8 +365,18 @@ function desenharTendas(){
       g.save(); g.translate(Math.round(px0), 0); g.scale(-1, 1);
       g.drawImage(p, Math.round(-ww / 2), Math.round(chao + 6 - hh), Math.round(ww), Math.round(hh)); g.restore();
       if (t.fala) balao(px0 - 40, chao - 205 - 14, t.fala); }
+    // Caio fotógrafo: entra quando o Pablo chama a foto, virado pra esquerda (de onde a dupla vem)
+    const cs = t.cv ? spr(t.caio) : null; if (cs){ const hh = cs.height * CAIO_K, ww = cs.width * CAIO_K, cx0 = x + CAIO_X + (t.cdx || 0), vira = t.cv !== 'sai';
+      g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(cx0, chao + 2, 34, 6, 0, 0, Math.PI * 2); g.fill();
+      g.save(); g.translate(Math.round(cx0), 0); if (vira) g.scale(-1, 1);
+      g.drawImage(cs, Math.round(-ww / 2), Math.round(chao + 6 - hh), Math.round(ww), Math.round(hh)); g.restore(); }
     g.imageSmoothingEnabled = false;
   });
+}
+function desenharFlash(dt){
+  if (flashT <= 0) return;
+  g.fillStyle = `rgba(255,255,255,${(flashT * 0.55).toFixed(3)})`; g.fillRect(0, 0, W, H);
+  flashT = Math.max(0, flashT - dt * 5);
 }
 function liberar(){
   if (Q.lib >= LIBERA.length) return;
@@ -501,7 +528,7 @@ function passo(dt){
   DUPLA.forEach((r, i) => {
     if (modo === 'trote' || modo === 'rumo' || modo === 'momento') r.est = clamp(r.est - dt * (modo === 'momento' ? 0.028 : 0.01) * (i ? 1.12 : 0.92), 0, 1);
     r.ritmo = 1 + 0.12 * Math.sin(tt * (i ? 0.23 : 0.19) + i * 2);
-    const alvoX = modo === 'largada' ? (i ? 390 : 270) : modo === 'pausa' ? (i ? 390 : 270) : 500 + 90 * Math.sin(tt * (i ? 0.11 : 0.09) + i * 3.1) + (i ? 40 : -40);
+    const alvoX = modo === 'largada' ? (i ? 410 : 300) : modo === 'pausa' ? (i ? 410 : 300) : 500 + 90 * Math.sin(tt * (i ? 0.11 : 0.09) + i * 3.1) + (i ? 40 : -40);
     r.x = lerp(r.x, alvoX, 1 - Math.exp(-dt * (modo === 'pausa' ? 2.5 : 0.9)));
     r.fase += dt * (6 + vel / 25) * r.ritmo; });
 
@@ -555,6 +582,7 @@ function desenhar(){
     else if (modo === 'largada' || vel < 12){ q = 'parado'; bob = Math.sin(performance.now() / 500 + i) * 1.2; }
     else q = CICLO[Math.floor(r.fase) % NCICLO];   // só poses desenhadas, ~11 quadros/s
     desenharCorredor(r, q, bob); });   // a dupla sempre na frente de tudo
+  desenharFlash(DT);     // clarão do flash do Caio por cima da cena
 }
 
 /* ===================================================================
