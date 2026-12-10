@@ -25,7 +25,7 @@ export const LINKS = ['fotos', 'fotosEvento', 'whatsappGrupo', 'loja', 'doacao',
 const OBJETIVO = ['objetivoKm', 'objetivoTitulo', 'objetivoInicio', 'objetivoFim', 'jornadaKm', 'objetivosConcluidos'] as const;
 
 export const normIg = (ig: unknown) => {
-  const s = String(ig ?? '').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//, '').replace(/\/$/, '');
+  const s = String(ig ?? '').trim().replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, '').replace(/[?#].*$/, '').replace(/\/+$/, '');
   return s ? (s[0] === '@' ? s : '@' + s).toLowerCase() : '';
 };
 const normEmail = (e: unknown) => String(e ?? '').trim().toLowerCase().slice(0, 120);
@@ -278,13 +278,23 @@ export async function meuCard(d: Record<string, unknown>) {
   if (!m) return SAIR();
   const nome = txt(d.nome, 80);
   if (!nome) throw new Erro('Coloca seu nome.');
+  // Instagram: só troca quando vem no pedido; vazio tira do card
+  let ig = m.instagram;
+  if (d.instagram !== undefined) {
+    ig = normIg(d.instagram) || null;
+    if (ig && (ig.length > 40 || !/^@[a-z0-9._]{1,30}$/.test(ig))) throw new Erro('Confere o Instagram: só letras, números, ponto e _.');
+    if (ig && ig !== m.instagram) {
+      const [outro] = await db().select({ numero: M.numero }).from(M).where(eq(M.instagram, ig));
+      if (outro && outro.numero !== m.numero) throw new Erro(`O ${ig} já está no card de outro membro. Se é seu, fala com o time.`);
+    }
+  }
   let foto = m.foto;
   if (d.fotoNova) foto = await salvarFoto(String(d.fotoNova), (m.instagram || '').slice(1) || `membro-${m.numero}`);
   else if (d.removerFoto === true) foto = '';
   // mudou o que aparece no card: passa por uma conferida do time antes de voltar
   const mudou = nome !== m.nome || foto !== m.foto;
   const revisar = m.revisar || mudou;
-  const [atual] = await db().update(M).set({ nome, foto, mostrar: d.mostrar === 'sim', revisar, atualizadoEm: new Date() })
+  const [atual] = await db().update(M).set({ nome, instagram: ig, foto, mostrar: d.mostrar === 'sim', revisar, atualizadoEm: new Date() })
     .where(eq(M.id, m.id)).returning();
   if (foto !== m.foto && m.foto) await apagarFoto(m.foto);
   const aviso = revisar && mudou ? 'Card salvo. Ele aparece depois de uma conferida rápida do time.' : 'Card salvo.';

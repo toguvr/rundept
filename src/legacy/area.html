@@ -254,6 +254,7 @@ details.conta summary::-webkit-details-marker{display:none}
             </div>
           </div>
           <label class="f"><span>Nome</span><input id="cNome" autocomplete="name"></label>
+          <label class="f"><span>Instagram</span><input id="cIg" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="text" maxlength="40" placeholder="@seuperfil"></label>
           <div class="sw"><div><b>Aparecer em Conhecer membros</b><small>Desligado, seu card fica só aqui. Só aparece quando tiver foto.</small></div><label class="tg"><input type="checkbox" id="cMostrar" aria-label="Aparecer em Conhecer membros"><span></span></label></div>
           <button class="btn fill wide" type="submit">Salvar meu card</button>
           <a class="btn wide" id="verCard" href="../membros/">Ver meu card em Conhecer membros</a>
@@ -314,7 +315,7 @@ async function demo(d) {
   if (d.action === 'eu' || d.action === 'entrar') return ok({ token: 'previa' });
   if (d.action === 'checkin' && d.carona) { p.historico.unshift({ dia: hoje(), km: 0, carona: true }); p.checkoutHoje = true; return ok({ aviso: 'Check-out feito: hoje você tá de carona! (prévia)' }); }
   if (d.action === 'checkin') { const km = parseFloat(String(d.km).replace(',', '.')); if (!(km > 0 && km <= 60)) return { ok: false, erro: 'Coloca uma distância entre 0,1 e 60 km.' }; p.km = Math.round((p.km + km) * 10) / 10; p.treinos++; const tt = String(d.tempo || ''); const tempo = /^\d+$/.test(tt) ? +tt : /^\d{1,2}(:\d{1,2}){1,2}$/.test(tt) ? tt.split(':').reduce((a, b) => a * 60 + Number(b), 0) : 0; p.historico.unshift({ dia: hoje(), km, tempo }); p.checkoutHoje = true; MEMO.crew.km = Math.round((MEMO.crew.km + km) * 10) / 10; return ok({ aviso: fmt(km) + ' km somados (demonstração).' }); }
-  if (d.action === 'meuCard') { Object.assign(p, { nome: d.nome, funcao: d.funcao, destaque: d.destaque, mostrar: d.mostrar }); if (d.fotoNova) p.foto = d.fotoNova; if (d.removerFoto) p.foto = ''; return ok({ aviso: 'Card salvo (demonstração).' }); }
+  if (d.action === 'meuCard') { Object.assign(p, { nome: d.nome, instagram: d.instagram || '', funcao: d.funcao, destaque: d.destaque, mostrar: d.mostrar }); if (d.fotoNova) p.foto = d.fotoNova; if (d.removerFoto) p.foto = ''; return ok({ aviso: 'Card salvo (demonstração).' }); }
   if (d.action === 'trocarSenha') return { ok: true, aviso: 'Na demonstração a senha não muda.' };
   return { ok: true };
 }
@@ -402,7 +403,7 @@ function render() {
   else if (P.checkoutAberto) { st.className = 'st open'; st.textContent = 'Aberto hoje'; $('ckTxt').textContent = 'Terminou o treino? Coloca quantos km você fez. Soma nos seus km e na conta do crew.'; $('fCk').hidden = false; box.classList.add('on'); }
   else { st.className = 'st closed'; st.textContent = 'Fechado'; $('ckTxt').textContent = 'O check-out abre no domingo da tenda (a partir das 07h00, no Barreira Cravo) e nos dias de sessão do crew.'; $('fCk').hidden = true; box.classList.remove('on'); }
   // card
-  $('cNome').value = P.nome || ''; $('cMostrar').checked = P.mostrar === 'sim' || P.revisar === 'sim';
+  $('cNome').value = P.nome || ''; $('cIg').value = P.instagram || ''; $('cMostrar').checked = P.mostrar === 'sim' || P.revisar === 'sim';
   fotoNova = ''; removerFoto = false; pv();
   const cs = $('cardSt');
   if (P.revisar === 'sim') { cs.className = 'cst rev'; cs.textContent = 'Esperando uma conferida do time. Seu card aparece em Conhecer membros assim que for liberado.'; }
@@ -599,7 +600,7 @@ $('fCard').addEventListener('submit', async e => {
   e.preventDefault();
   if (!$('cNome').value.trim()) { toast('Coloca seu nome.', true); return; }
   const b = e.target.querySelector('[type=submit]'); b.disabled = true; b.textContent = fotoNova ? 'Enviando a foto…' : 'Salvando…';
-  const r = await chama(comToken({ action: 'meuCard', nome: $('cNome').value.trim(), fotoNova, removerFoto, mostrar: $('cMostrar').checked ? 'sim' : 'não' }));
+  const r = await chama(comToken({ action: 'meuCard', nome: $('cNome').value.trim(), instagram: $('cIg').value.trim(), fotoNova, removerFoto, mostrar: $('cMostrar').checked ? 'sim' : 'não' }));
   b.disabled = false; b.textContent = 'Salvar meu card'; if (sessaoAcabou(r)) return;
   if (!r.ok) { toast(r.erro, true); return; }
   P = r.perfil; CREW = r.crew; render(); toast(r.aviso || 'Card salvo.');
