@@ -141,6 +141,46 @@ body{min-height:100svh}
 .gp a small{display:block;font-family:var(--f-m);font-weight:400;font-size:11px;color:#8a877f}
 details.conta summary{cursor:pointer;list-style:none;font-family:var(--f-d);font-weight:800;font-size:20px;display:flex;justify-content:space-between}
 details.conta summary::-webkit-details-marker{display:none}
+.avdica{margin:0;font-size:11px;color:#8a877f;max-width:300px}
+.avdica[hidden]{display:none}
+.avbox{display:grid;gap:12px;padding:14px;border-radius:16px;background:#1b1b19;border:1px solid var(--line)}
+.avbox b{display:block;font-family:var(--f-d);font-weight:800;font-size:16px}
+.avbox small{display:block;margin-top:4px;font-size:12px;line-height:1.5;color:#a8a49b}
+.avbtn{display:flex;flex-wrap:wrap;gap:8px}
+.avbtn [hidden]{display:none}
+/* tela de criar personagem */
+.avtela{position:fixed;inset:0;z-index:60;overflow:auto;background:radial-gradient(120% 80% at 30% 0%,#2a0507 0%,#0B0B0B 60%);overscroll-behavior:contain}
+.avtela[hidden]{display:none}
+.avin{max-width:1120px;margin:0 auto;padding:16px 16px 60px;display:grid;gap:10px}
+.avtop{display:flex;justify-content:space-between;align-items:center;padding:4px 0 12px}
+.avtela .h1{font-size:clamp(40px,7vw,84px)}
+.avlead{margin:0 0 14px;font-size:13px;line-height:1.6;max-width:56ch}
+.avpg{display:grid;gap:clamp(18px,3vw,32px)}
+@media (min-width:860px){.avpg{grid-template-columns:minmax(260px,360px) minmax(0,1fr);align-items:start}}
+.stage{position:relative;aspect-ratio:3/4;border-radius:26px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(120% 80% at 50% 0%,#3a0709 0%,#160405 45%,#0B0B0B 80%)}
+@media (min-width:860px){.stage{position:sticky;top:12px}}
+@media (max-width:859px){.stage{max-width:250px;width:100%;margin:0 auto}}
+.stage::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(237,233,225,.035) 0 1px,transparent 1px 16px)}
+.stage .chao{position:absolute;left:0;right:0;bottom:0;height:11%;background:conic-gradient(#EDE9E1 0 25%,#0B0B0B 0 50%,#EDE9E1 0 75%,#0B0B0B 0) 0 0/22px 22px;opacity:.9}
+.stage .lam{position:absolute;left:-5%;right:-5%;bottom:13%;height:2.6%;background:var(--red);transform:rotate(-4deg)}
+.stage canvas{position:absolute;left:50%;bottom:4%;height:90%;width:auto;aspect-ratio:1/2;transform:translateX(-50%);image-rendering:pixelated;image-rendering:crisp-edges;filter:drop-shadow(0 10px 14px rgba(0,0,0,.6))}
+.stage .tag{position:absolute;top:14px;left:14px;z-index:1;padding:6px 12px;border-radius:999px;background:rgba(11,11,11,.7);border:1px solid rgba(237,233,225,.2);font-family:var(--f-m);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.avctl{display:grid;gap:12px;align-content:start;min-width:0}
+.avtabs{display:flex;flex-wrap:wrap;gap:6px}
+.avtabs button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:none;color:#a8a49b;font-family:var(--f-d);font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.avtabs button:hover{color:var(--paper);border-color:#5a5853}
+.avtabs button[aria-selected=true]{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.avnome{margin:0;font-family:var(--f-m);font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:#a8a49b;min-height:1.4em}
+.avnome b{color:var(--paper);font-weight:500}
+.avops{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.avops button{position:relative;aspect-ratio:1;border-radius:16px;border:1px solid var(--line);background:#161614;padding:0;cursor:pointer;overflow:hidden;transition:border-color .15s,transform .15s}
+.avops button:hover{border-color:#5a5853;transform:translateY(-2px)}
+.avops button[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.avops button canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+.avops button .sem{position:absolute;inset:0;display:grid;place-items:center;padding:4px;text-align:center;font-family:var(--f-m);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#8a877f}
+.avops .grp{grid-column:1/-1;margin:8px 0 0;font-family:var(--f-m);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#a8a49b}
+body.avaberto{overflow:hidden}
+.mph .rd-cena{border-radius:inherit}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:80;max-width:calc(100% - 32px);padding:12px 18px;border-radius:14px;background:var(--paper);color:var(--ink);font-size:13px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
 .toast.bad{background:var(--red);color:var(--paper)}
 </style>
@@ -249,6 +289,7 @@ details.conta summary::-webkit-details-marker{display:none}
           <div class="mc">
             <div class="mph" id="cPv"><span class="n" id="cPvN">Nº —</span><span id="cPvIni">RD</span><img id="cPvImg" alt="" hidden></div>
             <div style="display:grid;gap:8px">
+              <p class="avdica" id="avDica" hidden>A foto e o seu personagem se revezam no card. Toque no card para trocar.</p>
               <span class="btn sm upl">Trocar foto<input type="file" accept="image/*" id="cFoto" aria-label="Escolher foto do card"></span>
               <small class="mut" style="font-size:11px;line-height:1.5">Você correndo, de preferência sozinho. A gente recorta no formato do card.</small>
             </div>
@@ -256,6 +297,10 @@ details.conta summary::-webkit-details-marker{display:none}
           <label class="f"><span>Nome</span><input id="cNome" autocomplete="name"></label>
           <label class="f"><span>Instagram</span><input id="cIg" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="text" maxlength="40" placeholder="@seuperfil"></label>
           <div class="sw"><div><b>Aparecer em Conhecer membros</b><small>Desligado, seu card fica só aqui. Só aparece quando tiver foto.</small></div><label class="tg"><input type="checkbox" id="cMostrar" aria-label="Aparecer em Conhecer membros"><span></span></label></div>
+          <div class="avbox">
+            <div><b>Meu personagem</b><small id="avResumo">Monte o seu corredor em pixel art. Ele se reveza com a sua foto no card, num cenário de Volta Redonda, e aparece na placa do jogo da TV quando você faz o check-out.</small></div>
+            <div class="avbtn"><button class="btn red" type="button" id="avAbrir">Criar meu personagem</button><button class="btn" type="button" id="avTirar" hidden>Tirar do card</button></div>
+          </div>
           <button class="btn fill wide" type="submit">Salvar meu card</button>
           <a class="btn wide" id="verCard" href="../membros/">Ver meu card em Conhecer membros</a>
         </form>
@@ -285,10 +330,33 @@ details.conta summary::-webkit-details-marker{display:none}
   </div>
 </div>
 
+<!-- ============ CRIAR PERSONAGEM (tela própria) ============ -->
+<div class="avtela" id="avTela" role="dialog" aria-modal="true" aria-labelledby="h-av" hidden>
+  <div class="avin">
+    <header class="avtop">
+      <img class="logo" src="../assets/logo/horizontal-creme.svg" alt="Run Dept." width="96" height="24">
+      <button class="btn sm" type="button" id="avFechar">Fechar</button>
+    </header>
+    <p class="k">Personagem</p>
+    <h1 class="h1" id="h-av">Monte o seu corredor<i class="dot"></i></h1>
+    <p class="mut avlead">Pixel art, roupa sempre de vermelho e preto com a marca da Run Dept. Ele se reveza com a sua foto no card, num cenário de Volta Redonda.</p>
+    <div class="avpg">
+      <div class="stage"><span class="tag" id="avTag">Nº —</span><span class="lam"></span><span class="chao"></span><canvas id="avPv" width="192" height="384" role="img" aria-label="Seu personagem"></canvas></div>
+      <div class="avctl">
+        <div class="avtabs" id="avTabs" role="tablist" aria-label="Partes do personagem"></div>
+        <p class="avnome" id="avNome"></p>
+        <div class="avops" id="avOps"></div>
+        <div class="avbtn"><button class="btn fill" type="button" id="avSalvar">Salvar personagem</button><button class="btn" type="button" id="avSorte">Sortear</button><button class="btn" type="button" id="avZerar">Recomeçar</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="../assets/js/config.js"></script>
 <script src="../assets/js/crew.js"></script>
+<script src="../assets/js/avatar.js"></script>
 <script>
 {
 const C = window.RD_CONFIG || {}, $ = id => document.getElementById(id);
@@ -315,6 +383,7 @@ async function demo(d) {
   if (d.action === 'eu' || d.action === 'entrar') return ok({ token: 'previa' });
   if (d.action === 'checkin' && d.carona) { p.historico.unshift({ dia: hoje(), km: 0, carona: true }); p.checkoutHoje = true; return ok({ aviso: 'Check-out feito: hoje você tá de carona! (prévia)' }); }
   if (d.action === 'checkin') { const km = parseFloat(String(d.km).replace(',', '.')); if (!(km > 0 && km <= 60)) return { ok: false, erro: 'Coloca uma distância entre 0,1 e 60 km.' }; p.km = Math.round((p.km + km) * 10) / 10; p.treinos++; const tt = String(d.tempo || ''); const tempo = /^\d+$/.test(tt) ? +tt : /^\d{1,2}(:\d{1,2}){1,2}$/.test(tt) ? tt.split(':').reduce((a, b) => a * 60 + Number(b), 0) : 0; p.historico.unshift({ dia: hoje(), km, tempo }); p.checkoutHoje = true; MEMO.crew.km = Math.round((MEMO.crew.km + km) * 10) / 10; return ok({ aviso: fmt(km) + ' km somados (demonstração).' }); }
+  if (d.action === 'meuAvatar') { p.avatar = d.avatar || ''; return ok({ aviso: d.avatar ? 'Personagem salvo (demonstração).' : 'Personagem tirado do card (demonstração).' }); }
   if (d.action === 'meuCard') { Object.assign(p, { nome: d.nome, instagram: d.instagram || '', funcao: d.funcao, destaque: d.destaque, mostrar: d.mostrar }); if (d.fotoNova) p.foto = d.fotoNova; if (d.removerFoto) p.foto = ''; return ok({ aviso: 'Card salvo (demonstração).' }); }
   if (d.action === 'trocarSenha') return { ok: true, aviso: 'Na demonstração a senha não muda.' };
   return { ok: true };
@@ -416,6 +485,7 @@ function pv() {
   const src = fotoNova || (removerFoto ? '' : fotoSrc(P.foto));
   $('cPvN').textContent = 'Nº ' + (P.codigo || '—'); $('cPvIni').textContent = ini($('cNome').value); $('cPvIni').hidden = !!src;
   $('cPvImg').hidden = !src; if (src) $('cPvImg').src = src;
+  avRender();
 }
 $('cNome').addEventListener('input', pv);
 
@@ -611,6 +681,113 @@ $('fSenha').addEventListener('submit', async e => {
   const r = await chama(comToken({ action: 'trocarSenha', atual: $('sAtual').value, nova: $('sNova').value }));
   if (sessaoAcabou(r)) return; toast(r.ok ? (r.aviso || 'Senha trocada.') : r.erro, !r.ok); if (r.ok) { $('sAtual').value = ''; $('sNova').value = ''; }
 });
+
+/* ---------- meu personagem: tela própria para criar; no card, foto e personagem se revezam (assets/js/avatar.js) ---------- */
+const AV = RD_AVATAR;
+const avEsc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const AV_TABS = ['g', 'camisa', 'short', 'pele', 'olhos', 'rosto', 'cabelo', 'bone', 'barba', 'oculos', 'tenis', 'tatuagens'];
+const AV_OPC = ['camisa', 'bone', 'cabelo', 'barba', 'oculos', 'tenis'];
+// recorte de cada miniatura (x, y, largura, altura no quadro 192×384)
+const AV_CROP = { g: [0, 0, 192, 384], camisa: [20, 70, 152, 150], short: [36, 180, 120, 150], pele: [36, 18, 120, 140], olhos: [70, 50, 52, 26], rosto: [58, 22, 76, 76], cabelo: [40, 6, 112, 112], bone: [46, 2, 100, 100], barba: [58, 30, 76, 76], oculos: [56, 36, 80, 50], tenis: [40, 316, 112, 64] };
+const AV_CROP_T = n => n >= 33 ? [36, 62, 120, 140] : n >= 25 ? [30, 196, 132, 184] : n >= 17 ? [8, 50, 176, 200] : [6, 40, 180, 336];
+const avNovo = () => Object.assign({}, AV.PADRAO, { tatuagens: [] });
+let avCfg = avNovo(), avTab = 'camisa', avGen = 0, avSalvo = '', avCarregado = null, avPara = null;
+const avLista = k => { const o = AV.OPCOES[k]; return o.itens || o[avCfg.g]; };
+function avNomeDe(k, v) {
+  const o = AV.OPCOES[k];
+  if (k === 'g') return o.itens.find(i => i[0] === v)[1];
+  if (k === 'tatuagens') return v.length ? v.map(n => avLista(k)[n - 1]).join(' + ') : 'Sem tatuagem';
+  return v ? avLista(k)[v - 1] : (o.sem || 'Sem');
+}
+const avValores = k => k === 'g' ? ['m', 'f'] : (AV_OPC.includes(k) ? [0] : []).concat(Array.from({ length: AV.MAX[k] }, (_, i) => i + 1));
+async function avMini(btn, c, k, g0) {
+  const off = document.createElement('canvas'); await AV.desenhar(off, c); if (g0 !== avGen) return;
+  const [x, y, w, h] = k === 'tatuagens' ? AV_CROP_T(c.tatuagens[0]) : AV_CROP[k], q = Math.max(w, h), cv = document.createElement('canvas'); cv.width = q; cv.height = q;
+  const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(off, x, y, w, h, (q - w) / 2, (q - h) / 2, w, h); btn.appendChild(cv);
+}
+function avBotao(v, sel, rotulo, c) {
+  const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v;
+  b.setAttribute('aria-pressed', String(sel)); b.setAttribute('aria-label', rotulo); b.title = rotulo;
+  if (c) avMini(b, c, avTab, avGen); else b.innerHTML = '<span class="sem">' + avEsc(rotulo) + '</span>';
+  return b;
+}
+function avTabsRender() {
+  $('avTabs').innerHTML = AV_TABS.map(k => `<button type="button" role="tab" data-k="${k}" aria-selected="${k === avTab}">${AV.OPCOES[k].nome}${k === 'tatuagens' && avCfg.tatuagens.length ? ' · ' + avCfg.tatuagens.length : ''}</button>`).join('');
+}
+function avOpsRender() {
+  const box = $('avOps'); ++avGen; box.innerHTML = '';
+  if (avTab === 'tatuagens') {
+    box.appendChild(avBotao(0, !avCfg.tatuagens.length, 'Sem tatuagem', null));
+    AV.OPCOES.tatuagens.grupos.forEach(([nome, a, z]) => {
+      const h = document.createElement('p'); h.className = 'grp'; h.textContent = nome; box.appendChild(h);
+      for (let n = a; n <= z; n++) box.appendChild(avBotao(n, avCfg.tatuagens.includes(n), avLista('tatuagens')[n - 1], Object.assign({}, avCfg, { camisa: 0, tatuagens: [n] })));
+    });
+  } else avValores(avTab).forEach(v => {
+    const sel = String(avCfg[avTab]) === String(v);
+    const extra = avTab === 'cabelo' ? { bone: 0 } : (avTab === 'olhos' ? { oculos: 0, bone: 0 } : (avTab === 'short' ? { camisa: 0 } : {}));
+    box.appendChild(v === 0 ? avBotao(0, sel, AV.OPCOES[avTab].sem || 'Sem', null) : avBotao(v, sel, avNomeDe(avTab, v), Object.assign({}, avCfg, { [avTab]: v }, extra)));
+  });
+  $('avNome').innerHTML = AV.OPCOES[avTab].nome + ': <b>' + avEsc(avNomeDe(avTab, avCfg[avTab])) + '</b>' + (avTab === 'tatuagens' ? ' · dá pra marcar várias' : '');
+}
+const avPv = () => AV.desenhar($('avPv'), avCfg);
+// abrir / fechar a tela
+function avAbre() {
+  avCfg = AV.ler(avSalvo) || avNovo(); avTab = 'camisa';
+  $('avTag').textContent = 'Nº ' + ((P && P.codigo) || '—');
+  $('avTela').hidden = false; document.body.classList.add('avaberto'); $('avTela').scrollTop = 0;
+  avTabsRender(); avOpsRender(); avPv(); $('avFechar').focus();
+}
+function avFecha() { $('avTela').hidden = true; document.body.classList.remove('avaberto'); $('avAbrir').focus(); }
+$('avAbrir').addEventListener('click', avAbre);
+$('avFechar').addEventListener('click', avFecha);
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('avTela').hidden) avFecha(); });
+$('avTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; avTab = b.dataset.k; avTabsRender(); avOpsRender(); });
+$('avOps').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (avTab === 'tatuagens') {
+    const n = Number(b.dataset.v);
+    avCfg.tatuagens = !n ? [] : (avCfg.tatuagens.includes(n) ? avCfg.tatuagens.filter(x => x !== n) : avCfg.tatuagens.concat(n).sort((a, z) => a - z));
+    $('avOps').querySelectorAll('button').forEach(x => { const v = Number(x.dataset.v); x.setAttribute('aria-pressed', String(v ? avCfg.tatuagens.includes(v) : !avCfg.tatuagens.length)); });
+    $('avNome').innerHTML = 'Tatuagens: <b>' + avEsc(avNomeDe('tatuagens', avCfg.tatuagens)) + '</b> · dá pra marcar várias';
+    avTabsRender(); avPv(); return;
+  }
+  avCfg[avTab] = avTab === 'g' ? b.dataset.v : Number(b.dataset.v);
+  if (avTab === 'g' && avCfg.g === 'f') avCfg.barba = 0;
+  avPv(); avOpsRender();
+});
+$('avSorte').addEventListener('click', () => {
+  const r = n => 1 + Math.floor(Math.random() * n), talvez = (p, n) => Math.random() < p ? r(n) : 0, g = Math.random() < .5 ? 'm' : 'f';
+  const t = []; for (let i = 0, n = Math.random() < .55 ? 1 + Math.floor(Math.random() * 3) : 0; i < n; i++) { const x = r(40); if (!t.includes(x)) t.push(x); }
+  avCfg = { g, camisa: Math.random() < .12 ? 0 : r(8), short: r(8), pele: r(8), olhos: Math.random() < .6 ? 1 : r(7), rosto: r(8), cabelo: talvez(.85, 16), bone: talvez(.4, 16), barba: g === 'm' ? talvez(.5, 8) : 0, oculos: talvez(.35, 16), tenis: r(8), tatuagens: t.sort((a, z) => a - z) };
+  avTabsRender(); avOpsRender(); avPv();
+});
+$('avZerar').addEventListener('click', () => { avCfg = avNovo(); avTabsRender(); avOpsRender(); avPv(); });
+async function avSalva(cod, b) {
+  const t = b.textContent; b.disabled = true; b.textContent = 'Salvando…';
+  const r = await chama(comToken({ action: 'meuAvatar', avatar: cod }));
+  b.disabled = false; b.textContent = t; if (sessaoAcabou(r)) return false;
+  if (!r.ok) { toast(r.erro, true); return false; }
+  P = r.perfil; CREW = r.crew; avCarregado = null; render(); toast(r.aviso || 'Personagem salvo.'); return true;
+}
+$('avSalvar').addEventListener('click', async () => { if (await avSalva(AV.codigo(avCfg), $('avSalvar'))) avFecha(); });
+$('avTirar').addEventListener('click', () => avSalva('', $('avTirar')));
+// no card: a foto e o personagem (num cenário de Volta Redonda) se revezam
+function avCard() {
+  const box = $('cPv'); if (avPara) { avPara(); avPara = null; }
+  box.querySelectorAll('.rd-cena').forEach(x => x.remove());
+  const tem = !!AV.ler(avSalvo);
+  $('avDica').hidden = !tem; $('avTirar').hidden = !tem;
+  $('avAbrir').textContent = tem ? 'Editar meu personagem' : 'Criar meu personagem';
+  if (!tem) { box.classList.remove('rd-pers', 'rd-rev'); return; }
+  box.appendChild(AV.cena(avSalvo, true));
+  avPara = AV.revezar(box, { foto: 3500, pers: 3500, atraso: -1500 });
+}
+function avRender() {
+  const cod = (P && P.avatar) || '';
+  if (avCarregado === cod + '|' + (P && P.codigo)) return; avCarregado = cod + '|' + (P && P.codigo);
+  avSalvo = AV.ler(cod) ? cod : '';
+  avCard();
+}
 
 /* links do painel (WhatsApp) */
 const links = () => document.querySelectorAll('[data-link]').forEach(a => { const u = C[a.dataset.link] || C[a.dataset.fallback]; if (u) a.href = u; });

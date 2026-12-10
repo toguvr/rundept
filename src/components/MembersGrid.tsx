@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { SITE } from '@/config/site';
 import { fmt } from '@/lib/crew-client';
 import type { Membro } from '@/lib/types';
@@ -19,6 +19,18 @@ function Foto({ m }: { m: Membro }) {
 }
 
 type Estado = 'carregando' | 'fora' | 'dentro';
+
+type RdAvatar = { ler: (c: string) => unknown; cena: (c: string) => HTMLElement; revezar: (el: HTMLElement, o?: Record<string, number>) => () => void };
+let avatarJs: Promise<RdAvatar | null> | null = null;
+function carregaAvatar(): Promise<RdAvatar | null> {
+  const w = window as unknown as { RD_AVATAR?: RdAvatar };
+  if (w.RD_AVATAR) return Promise.resolve(w.RD_AVATAR);
+  return avatarJs || (avatarJs = new Promise(ok => {
+    const sc = document.createElement('script'); sc.src = '/assets/js/avatar.js';
+    sc.onload = () => ok(w.RD_AVATAR || null); sc.onerror = () => ok(null);
+    document.head.appendChild(sc);
+  }));
+}
 
 function sessao(): { token?: string } {
   try { return JSON.parse(localStorage.getItem('rd-sessao') || 'null') || {}; } catch { return {}; }
@@ -76,6 +88,24 @@ export default function MembersGrid() {
     return membros.filter(m => String(m.nome).toLowerCase().includes(t) || String(m.instagram || '').toLowerCase().includes(t) || (tn !== '' && String(m.numero) === tn));
   }, [q, membros]);
 
+  // personagem: no card, a foto e o personagem (num cenário de Volta Redonda) se revezam
+  const gridRef = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const ul = gridRef.current;
+    if (!ul || !list.some(m => m.avatar)) return;
+    let vivo = true; const paras: (() => void)[] = [];
+    carregaAvatar().then(AV => {
+      if (!AV || !vivo) return;
+      ul.querySelectorAll<HTMLElement>('.mph[data-av]').forEach((d, i) => {
+        const c = d.dataset.av || ''; if (!AV.ler(c)) return;
+        d.querySelectorAll('.rd-cena').forEach(x => x.remove());
+        d.appendChild(AV.cena(c));
+        paras.push(AV.revezar(d, { atraso: (i % 4) * 1100 }));
+      });
+    });
+    return () => { vivo = false; paras.forEach(f => f()); ul.querySelectorAll('.rd-cena').forEach(x => x.remove()); };
+  }, [list]);
+
   if (estado === 'carregando') return <p className="empty">Carregando…</p>;
 
   if (estado === 'fora') return (
@@ -101,7 +131,7 @@ export default function MembersGrid() {
         </div>
         <label className="field search">Buscar<input type="search" placeholder="Nome, @instagram ou Nº" autoComplete="off" value={q} onChange={e => setQ(e.target.value)} /></label>
       </div>
-      <ul className="grid" aria-live="polite">
+      <ul className="grid" aria-live="polite" ref={gridRef}>
         {erro && <li className="empty">{erro}</li>}
         {!erro && !list.length && <li className="empty">{membros.length ? 'Ninguém encontrado com esse nome ou número.' : 'Carregando…'}</li>}
         {list.map((m, i) => {
@@ -109,7 +139,7 @@ export default function MembersGrid() {
           const ig = String(m.instagram || '').replace(/^@/, '');
           return (
             <li key={nn || i} id={nn ? 'n' + nn : undefined} className={`mcard${nn && nn === mine ? ' me' : ''}`}>
-              <div className="mph">{nn && <span className="mnum">Nº {nn}</span>}<Foto m={m} /></div>
+              <div className="mph" data-av={m.avatar || undefined}>{nn && <span className="mnum">Nº {nn}</span>}<Foto m={m} /></div>
               <div className="minfo">
                 <b>{m.nome}</b>
                 {ig && <a href={`https://www.instagram.com/${ig}/`} target="_blank" rel="noopener">@{ig}</a>}

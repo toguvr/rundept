@@ -1,0 +1,1 @@
+ALTER TABLE "membros" ADD COLUMN "avatar" text DEFAULT '' NOT NULL;

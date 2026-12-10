@@ -5,7 +5,7 @@ import * as R from '@/lib/repo';
 /*
   API do site (mesmo contrato do antigo app da planilha):
   GET  ?action=stats|membros|agenda|config            (públicos; membros só com número, nome e foto)
-  POST {action, ...}  cadastro, entrar, codigoSenha, novaSenha, sair, eu, checkin, meuCard, trocarSenha, membros
+  POST {action, ...}  cadastro, entrar, codigoSenha, novaSenha, sair, eu, checkin, meuCard, meuAvatar, trocarSenha, membros
        {action:'admin', senha, op, ...}                painel /admin e tela do objetivo
 */
 export const dynamic = 'force-dynamic';
@@ -45,6 +45,7 @@ const ACOES: Record<string, { f: Acao; atualiza?: boolean }> = {
   eu: { f: R.eu },
   checkin: { f: R.checkin, atualiza: true },
   meuCard: { f: R.meuCard, atualiza: true },
+  meuAvatar: { f: R.meuAvatar, atualiza: true },
   trocarSenha: { f: R.trocarSenha },
   membros: { f: R.membrosLogado },
 };

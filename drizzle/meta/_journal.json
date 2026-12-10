@@ -15,6 +15,13 @@
       "when": 1796845758843,
       "tag": "0001_sem_funcao",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796931936865,
+      "tag": "0002_avatar",
+      "breakpoints": true
     }
   ]
 }

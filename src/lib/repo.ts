@@ -94,7 +94,7 @@ export async function membrosPublicos(completo: boolean) {
   const rows = await db().select({ m: M, km: km.km }).from(M).leftJoin(km, eq(km.membroId, M.id))
     .where(and(eq(M.mostrar, true), eq(M.revisar, false), ne(M.foto, ''))).orderBy(asc(M.numero));   // sem foto, o card não aparece
   return rows.map(({ m, km }) => completo
-    ? { numero: m.numero, nome: m.nome, instagram: m.instagram || '', foto: urlFoto(m.foto), destaque: m.destaque, desde: m.desde, km: r1(Number(km || 0)) }
+    ? { numero: m.numero, nome: m.nome, instagram: m.instagram || '', foto: urlFoto(m.foto), destaque: m.destaque, desde: m.desde, km: r1(Number(km || 0)), avatar: m.avatar }
     : { numero: m.numero, nome: m.nome, foto: urlFoto(m.foto) });
 }
 
@@ -145,7 +145,7 @@ async function perfil(m: Membro) {
   return {
     perfil: {
       numero: m.numero, codigo: cod(m.numero), nome: m.nome, instagram: m.instagram || '', email: m.email,
-      foto: urlFoto(m.foto), destaque: m.destaque,
+      foto: urlFoto(m.foto), destaque: m.destaque, avatar: m.avatar,
       mostrar: m.mostrar ? 'sim' : 'não', revisar: m.revisar ? 'sim' : '',
       km: r1(km), treinos, historico: hist.map(h => ({ ...h, km: r1(h.km) })),
       checkoutHoje: hist[0]?.dia === hojeBR(), checkoutAberto: aberto, kmMax: KM_MAX,
@@ -301,6 +301,32 @@ export async function meuCard(d: Record<string, unknown>) {
   return { ok: true, aviso, ...(await perfil(atual)) };
 }
 
+/* personagem (assets/js/avatar.js): sexo.camisa.short.pele.olhos.rosto.cabelo.boné.barba.óculos.tênis.tatuagens */
+const AV_MAX = [8, 8, 8, 7, 8, 16, 16, 8, 16, 8];
+export function normAvatar(v: unknown): string {
+  const t = String(v ?? '').trim();
+  if (!t) return '';
+  const p = t.split('.');
+  if (p.length !== 12 || !/^[mf]$/.test(p[0])) throw new Erro('Personagem inválido. Monta de novo.');
+  const nums = p.slice(1, 11).map((x, i) => {
+    const n = /^\d{1,2}$/.test(x) ? Number(x) : -1;
+    if (n < 0 || n > AV_MAX[i]) throw new Erro('Personagem inválido. Monta de novo.');
+    return n;
+  });
+  const tat = p[11] === '0' ? [] : p[11].split('-').map(x => (/^\d{1,2}$/.test(x) ? Number(x) : 0));
+  if (tat.length > 40 || tat.some(n => n < 1 || n > 40)) throw new Erro('Personagem inválido. Monta de novo.');
+  return [p[0], ...nums, [...new Set(tat)].sort((a, b) => a - b).join('-') || '0'].join('.');
+}
+
+/** Área do membro: salva (ou tira, se vazio) o personagem. Entra direto, sem conferência. */
+export async function meuAvatar(d: Record<string, unknown>) {
+  const m = await membroDoToken(d.token);
+  if (!m) return SAIR();
+  const avatar = normAvatar(d.avatar);
+  const [atual] = await db().update(M).set({ avatar, atualizadoEm: new Date() }).where(eq(M.id, m.id)).returning();
+  return { ok: true, aviso: avatar ? 'Personagem salvo.' : 'Personagem tirado do card.', ...(await perfil(atual)) };
+}
+
 export async function trocarSenha(d: Record<string, unknown>) {
   const m = await membroDoToken(d.token);
   if (!m) return SAIR();
@@ -451,7 +477,7 @@ export async function objetivo() {
   const [[{ km }], [{ km: antes }], feed] = await Promise.all([
     db().select({ km: kmSql }).from(C).where(periodo),
     db().select({ km: kmSql }).from(C).where(lt(C.dia, inicio)),
-    db().select({ nome: M.nome, numero: M.numero, foto: M.foto, km: C.km, carona: C.carona, hora: C.criadoEm })
+    db().select({ nome: M.nome, numero: M.numero, foto: M.foto, avatar: M.avatar, km: C.km, carona: C.carona, hora: C.criadoEm })
       .from(C).innerJoin(M, eq(M.id, C.membroId)).where(periodo).orderBy(desc(C.criadoEm)).limit(40),
   ]);
   let metas = normMetas(c.objetivoMetas);
@@ -460,6 +486,6 @@ export async function objetivo() {
   return {
     ok: true, meta: metas[metas.length - 1].km, metas, liberados: Math.max(0, Math.min(50, Math.floor(Number(c.objetivosConcluidos) || 0))), titulo: c.objetivoTitulo || '', jornada: manual !== '' && !isNaN(Number(manual)) ? Number(manual) : r1(antes),
     inicio, fim, km: r1(km),
-    feed: feed.map(f => ({ nome: curto(f.nome), numero: f.numero, foto: urlFoto(f.foto), km: r1(f.km), carona: f.carona, hora: f.hora.toISOString() })),
+    feed: feed.map(f => ({ nome: curto(f.nome), numero: f.numero, foto: urlFoto(f.foto), avatar: f.avatar, km: r1(f.km), carona: f.carona, hora: f.hora.toISOString() })),
   };
 }

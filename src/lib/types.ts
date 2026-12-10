@@ -8,6 +8,7 @@ export type Membro = {
   destaque?: string;
   desde?: string | number;
   km?: number;
+  avatar?: string;
 };
 
 export type AgendaRow = {

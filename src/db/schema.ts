@@ -20,6 +20,7 @@ export const membros = pgTable('membros', {
   desde: text('desde').notNull().default(''),
   mostrar: boolean('mostrar').notNull().default(false),
   revisar: boolean('revisar').notNull().default(false),
+  avatar: text('avatar').notNull().default(''),       // código do personagem (assets/js/avatar.js); vazio = sem
   criadoEm: timestamp('criado_em', { withTimezone: true }).notNull().defaultNow(),
   atualizadoEm: timestamp('atualizado_em', { withTimezone: true }).notNull().defaultNow(),
 }, t => [uniqueIndex('membros_email').on(t.email).where(sql`${t.email} <> ''`)]);

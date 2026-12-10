@@ -243,7 +243,7 @@ let kmEnviado = 0;
 function proximo() {
   while (fila.length) {
     const n = fila.shift(); kmEnviado = Math.round((kmEnviado + (n.carona ? 0 : Number(n.km) || 0)) * 10) / 10;
-    manda({ rd: 'checkout', nome: n.nome, numero: n.numero, km: n.km, carona: n.carona, total: kmEnviado, chave: chave(n) });
+    manda({ rd: 'checkout', nome: n.nome, numero: n.numero, avatar: n.avatar || '', km: n.km, carona: n.carona, total: kmEnviado, chave: chave(n) });
   }
 }
 

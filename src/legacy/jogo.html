@@ -118,6 +118,7 @@
   <div id="carregando">Carregando…</div>
 </div></div>
 
+<script src="/assets/js/avatar.js"></script>
 <script>
 /* =====================================================================
    RUN DEPT · TELA DO OBJETIVO (4:3)
@@ -243,7 +244,7 @@ const largura = (src, h) => { const im = IMG[src]; return im && im.width ? im.wi
 const faixaOutdoor = o => [o.wx, o.wx + largura('sprites/outdoor_' + o.n + '.png', 300)];
 const faixaBandeira = b => [b.wx, b.wx + largura('sprites/flag_' + b.n + '.png', 330)];
 const PLACA_W = 270, FOLGA = 40;
-const faixaPlaca = o => [o.wx - 6, o.wx + PLACA_W + 6];
+const faixaPlaca = o => [o.wx - 6, o.wx + PLACA_W + (o.it && o.it.avatar ? 170 : 6)];   // com personagem ao lado, a faixa é maior
 const cruza = (a, b) => a[0] < b[1] + FOLGA && b[0] < a[1] + FOLGA;
 const temPublicidade = f => OUTDOORS.some(o => cruza(f, faixaOutdoor(o))) || BANDEIRAS.some(b => cruza(f, faixaBandeira(b)));
 const temPlaca = f => OBJ.some(o => cruza(f, faixaPlaca(o)));
@@ -427,8 +428,17 @@ function fotoPixel(src, n){ const k = src + n; if (FOTOPX[k]) return FOTOPX[k];
     x.drawImage(im, (im.width - s) / 2, (im.height - s) * 0.12, s, s, 0, 0, n, n); }; im.src = src; return c; }
 function px(x, y, w, h, c){ g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
 function textoPx(t, x, y, tam, cor, al = 'left'){ g.font = `700 ${tam}px Silkscreen, monospace`; g.fillStyle = cor; g.textAlign = al; g.textBaseline = 'top'; g.fillText(t, Math.round(x), Math.round(y)); }
+// personagem do membro (assets/js/avatar.js) em pé ao lado da placa, comemorando
+const AVPX = {};
+function avatarDe(cod){ if (!cod || !window.RD_AVATAR || !RD_AVATAR.ler(cod)) return null;
+  if (!AVPX[cod]){ const c = document.createElement('canvas'); c.pronto = false; RD_AVATAR.desenhar(c, cod).then(() => c.pronto = true); AVPX[cod] = c; }
+  return AVPX[cod].pronto ? AVPX[cod] : null; }
 function desenharPlaca(o){
-  const x = Math.round(o.wx - camX); if (x < -320 || x > W + 40) return;
+  const x = Math.round(o.wx - camX); if (x < -520 || x > W + 40) return;
+  const av = avatarDe(o.it.avatar);
+  if (av){ const h = 236, w = h / 2, ax = x + 270 + 26, ay = peY() + 8, pulo = Math.abs(Math.sin(performance.now() / 260)) * 10;
+    g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(ax + w / 2, ay - 4, w * .36, 7, 0, 0, Math.PI * 2); g.fill();
+    g.imageSmoothingEnabled = false; g.drawImage(av, Math.round(ax), Math.round(ay - h - pulo), Math.round(w), Math.round(h)); }
   const base = peY() - 46, w = 270, h = 132, y = base - 120 - h;
   px(x + w / 2 - 6, y + h, 12, base - (y + h), '#2b2b2b'); px(x + w / 2 - 6, y + h, 4, base - (y + h), '#444');
   px(x - 6, y - 6, w + 12, h + 12, '#0b0b0b'); px(x, y, w, h, '#e11d24'); px(x + 8, y + 8, w - 16, h - 16, '#f4efe6');
@@ -468,7 +478,7 @@ function iniciarMomento(){
   const it = FILA.shift();
   momento = { it, k0: ESTADO.kmVisto, k1: it.total }; modo = 'momento'; modoT = 0; ocioso = 0; desdePausa++;
   let wx = camX + W + 60;
-  for (let k = 0; k < 80 && temPublicidade(faixaPlaca({ wx })); k++) wx += 30;
+  for (let k = 0; k < 80 && temPublicidade(faixaPlaca({ wx, it })); k++) wx += 30;
   OBJ.push({ wx, it });
   DUPLA.forEach(r => r.acao = null);
   try { parent.postMessage({ rd: 'mostrando', chave: it.chave }, '*'); } catch (e) {}
@@ -654,7 +664,9 @@ const SIM = !EMBUTIDO;
 function simular(carona){
   const m = MEMBROS[Math.floor(Math.random() * MEMBROS.length)];
   const km = carona ? 0 : Math.round((4 + Math.random() * 21) * 10) / 10;
-  ESTADO.km += km; novoCheckout({ nome: m.nome, km, carona, total: ESTADO.km }); }
+  ESTADO.km += km; novoCheckout({ nome: m.nome, km, carona, total: ESTADO.km, avatar: Math.random() < .75 ? avatarSorteado() : '' }); }
+function avatarSorteado(){ const r = n => 1 + Math.floor(Math.random() * n), t = (p, n) => Math.random() < p ? r(n) : 0, g = Math.random() < .5 ? 'm' : 'f';
+  return [g, r(8), r(8), r(8), r(7), r(8), t(.85, 16), t(.4, 16), g === 'm' ? t(.5, 8) : 0, t(.35, 16), r(8), Math.random() < .5 ? r(40) : 0].join('.'); }
 function pular(){ ESTADO.km += 50; ESTADO.kmVisto += 50; if (momento){ momento.k0 += 50; momento.k1 += 50; } FILA.forEach(f => f.total += 50); }
 
 /* ---------------- início ---------------- */
@@ -679,7 +691,7 @@ function pular(){ ESTADO.km += 50; ESTADO.kmVisto += 50; if (momento){ momento.k
       if (m.inicial){ ESTADO.km = ESTADO.kmVisto = Number(m.km) || 0;
         Q.extra = new Set(REGUA().filter(d => d.it && d.km <= ESTADO.kmVisto).map(d => d.it)); TENDAS.forEach(t => t.itens = itensAgora()); }
       ESTADO.rec = REGUA().slice(0, -1).filter(d => d.km <= ESTADO.kmVisto).length; }   // recompensas já passadas não são anunciadas de novo
-    if (m.rd === 'checkout'){ ESTADO.km = Number(m.total) || ESTADO.km; novoCheckout({ nome: m.nome, numero: m.numero, km: Number(m.km) || 0, carona: !!m.carona, total: Number(m.total) || ESTADO.km, chave: m.chave }); } });
+    if (m.rd === 'checkout'){ ESTADO.km = Number(m.total) || ESTADO.km; novoCheckout({ nome: m.nome, numero: m.numero, avatar: typeof m.avatar === 'string' ? m.avatar.slice(0, 80) : '', km: Number(m.km) || 0, carona: !!m.carona, total: Number(m.total) || ESTADO.km, chave: m.chave }); } });
   try { parent.postMessage({ rd: 'pronto' }, '*'); } catch (e) {}
   if (SIM){
     const agenda = () => { simular(Math.random() < 0.15); setTimeout(agenda, 12000 + Math.random() * 8000); };
