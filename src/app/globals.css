@@ -318,6 +318,12 @@ html.logado .lbl-out,html:not(.logado) .lbl-in{display:none}
 .cph .n{position:absolute;top:10px;left:10px;z-index:2;padding:4px 10px;border-radius:999px;background:var(--red);font-family:var(--f-d);font-weight:800;font-size:12px}
 .ci{display:grid;gap:2px;padding:12px 14px 14px}
 .ci b{font-family:var(--f-d);font-weight:700;font-size:16px;letter-spacing:-0.01em;line-height:1.15}
+.ci small{font-family:var(--f-m);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#a8a49b}
+.crew-mq{cursor:grab;user-select:none;-webkit-user-select:none}
+.crew-mq.arrastando{cursor:grabbing}
+.crew-mq.arrastando .cc{pointer-events:none}
+.crew-mq img{-webkit-user-drag:none}
+.mq-dica{margin:2px 20px 0;font-family:var(--f-m);font-size:11px;letter-spacing:.06em;color:#e7c9c9;opacity:.85}
 .mem-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin:0 20px;padding-top:20px;border-top:1px solid rgba(237,233,225,.18);font-size:12px;color:#e7c9c9}
 @media (min-width:860px){
   .mem{padding:0 var(--gut)}

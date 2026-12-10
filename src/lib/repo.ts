@@ -76,6 +76,18 @@ export async function stats(): Promise<Stats> {
 
 const kmPorMembro = () => db().select({ membroId: C.membroId, km: sql<number>`sum(${C.km})`.as('km') }).from(C).groupBy(C.membroId).as('km');
 
+/** Cards da home: quem marcou mais presença (check-outs) no mês vem primeiro. Empate não favorece ninguém: sorteia a ordem. */
+export async function membrosHome() {
+  const mes = hojeBR().slice(0, 7);
+  const pres = db().select({ membroId: C.membroId, n: sql<number>`count(*)`.as('n') }).from(C)
+    .where(sql`${C.dia} like ${mes + '-%'}`).groupBy(C.membroId).as('pres');
+  const rows = await db().select({ m: M, n: pres.n }).from(M).leftJoin(pres, eq(pres.membroId, M.id))
+    .where(and(eq(M.mostrar, true), eq(M.revisar, false), ne(M.foto, '')));
+  return rows.map(({ m, n }) => ({ numero: m.numero, nome: m.nome, foto: urlFoto(m.foto), presencas: Number(n || 0), sorteio: Math.random() }))
+    .sort((a, b) => b.presencas - a.presencas || a.sorteio - b.sorteio)
+    .map(({ sorteio: _s, ...r }) => r);
+}
+
 /** Cards liberados. `completo` (só para quem está logado) inclui Instagram e km. */
 export async function membrosPublicos(completo: boolean) {
   const km = kmPorMembro();

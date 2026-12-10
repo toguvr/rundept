@@ -11,7 +11,7 @@ export async function getStats(): Promise<Stats | null> {
 }
 
 /** Cards da home (número, nome e foto), só os liberados. */
-export async function getMembrosHome(): Promise<{ numero: number | null; nome: string; foto: string }[]> {
+export async function getMembrosHome(): Promise<{ numero: number | null; nome: string; foto: string; presencas?: number }[]> {
   if (!temBanco) return (membrosLocal as Membro[]).filter(m => m.nome && m.numero != null).map(({ numero, nome, foto }) => ({ numero, nome, foto }));
-  try { return await R.membrosPublicos(false); } catch (e) { console.error('[membros home]', e); return []; }
+  try { return await R.membrosHome(); } catch (e) { console.error('[membros home]', e); return []; }
 }
