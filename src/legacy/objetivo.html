@@ -231,7 +231,7 @@ setTimeout(async () => {
 
 /* ---------- atualização ---------- */
 const chave = r => [r.hora, r.nome, r.km, r.carona].join('|');
-let pedindo = false;
+let pedindo = false, periodoAtual = '';
 async function tick(primeira) {
   if (pedindo && !primeira) return;   // o pedido anterior ainda não voltou
   pedindo = true;
@@ -242,6 +242,10 @@ async function tick(primeira) {
   r.feed.forEach(x => visto.add(chave(x)));
   D = r;
   manda({ rd: 'estado', meta: r.meta, metas: r.metas || [], liberados: r.liberados || 0, publi: Array.isArray(r.publi) ? r.publi : null, jornada: r.jornada || 0, semana: r.inicio === r.fim ? dataBr(r.inicio) : dataBr(r.inicio) + ' a ' + dataBr(r.fim) });
+  // o objetivo virou (datas novas, dia novo depois do fim, check-outs apagados): zera a régua e o jogo sem recarregar a TV
+  const periodo = r.inicio + '|' + r.fim;
+  if (!primeira && (periodo !== periodoAtual || (Number(r.km) || 0) < kmEnviado - 0.05)) { fila = []; recVistas.clear(); recPrimeira = true; primeira = true; }
+  periodoAtual = periodo;
   if (primeira) { kmEnviado = Number(r.km) || 0; estadoInicial = { rd: 'estado', inicial: true, meta: r.meta, metas: r.metas || [], liberados: r.liberados || 0, publi: Array.isArray(r.publi) ? r.publi : null, km: kmEnviado, jornada: r.jornada || 0, semana: r.inicio === r.fim ? dataBr(r.inicio) : dataBr(r.inicio) + ' a ' + dataBr(r.fim) }; if (jogoPronto) manda(estadoInicial); desenha(r, []); return; }
   if (novos.length) { novos.reverse().forEach(n => fila.push(n)); proximo(); }
 }
@@ -255,7 +259,7 @@ function proximo() {
 }
 
 /* ---------- desenho ---------- */
-const recVistas = new Set(); let recPrimeira = true;
+const recVistas = new Set(); let recPrimeira = true;   // (zerados quando o objetivo vira)
 // mesma regra do jogo: item escolhido no admin ou adivinhado pelo texto da recompensa
 const SPRITE_ITEM = { som: 'som', cafe: 'cafe', bolo: 'bolo', galao: 'galao', iso: 'iso', massa: 'massa_parado', banheira: 'banheira', massaf: 'massaf_parado' };
 const PISTAS = [['som', /\bsom\b|caixa|m[uú]sica/], ['cafe', /caf[eé]/], ['bolo', /bolo|bolinho/], ['galao', /gal[aã]o|[aá]gua/], ['iso', /isot|gatorade|\biso\b/], ['banheira', /banheira|gelo/], ['massa', /massag/]];

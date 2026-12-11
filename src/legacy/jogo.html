@@ -705,6 +705,9 @@ function pular(){ ESTADO.km += 50; ESTADO.kmVisto += 50; if (momento){ momento.k
       if (m.liberados != null && !(CHEGADA && CHEGADA.ok)){ Q.lib = clamp(Number(m.liberados) || 0, 0, LIBERA.length); }
       ligaItens();
       if (m.inicial){ ESTADO.km = ESTADO.kmVisto = Number(m.km) || 0;
+        // objetivo novo (ou zerado): limpa fila, placas e chegada do anterior
+        FILA.length = 0; OBJ.length = 0; CHEGADA = null; CONFETE.length = 0;
+        if (momento){ momento = null; modo = 'trote'; modoT = 0; }
         Q.extra = new Set(REGUA().filter(d => d.it && d.km <= ESTADO.kmVisto).map(d => d.it)); TENDAS.forEach(t => t.itens = itensAgora()); }
       ESTADO.rec = REGUA().slice(0, -1).filter(d => d.km <= ESTADO.kmVisto).length; }   // recompensas já passadas não são anunciadas de novo
     if (m.rd === 'checkout'){ ESTADO.km = Number(m.total) || ESTADO.km; novoCheckout({ nome: m.nome, numero: m.numero, avatar: typeof m.avatar === 'string' ? m.avatar.slice(0, 80) : '', km: Number(m.km) || 0, carona: !!m.carona, total: Number(m.total) || ESTADO.km, chave: m.chave }); } });

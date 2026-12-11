@@ -477,8 +477,12 @@ function publiAtivas(v: unknown): string[] {
 export async function objetivo() {
   const c = await config();
   const hoje = hojeBR();
-  const inicio = /^\d{4}-\d{2}-\d{2}$/.test(c.objetivoInicio || '') ? c.objetivoInicio : hoje;
-  const fim = /^\d{4}-\d{2}-\d{2}$/.test(c.objetivoFim || '') && c.objetivoFim >= inicio ? c.objetivoFim : inicio;
+  let inicio = /^\d{4}-\d{2}-\d{2}$/.test(c.objetivoInicio || '') ? c.objetivoInicio : hoje;
+  let fim = /^\d{4}-\d{2}-\d{2}$/.test(c.objetivoFim || '') && c.objetivoFim >= inicio ? c.objetivoFim : inicio;
+  // a régua sempre segue as datas: objetivo que já terminou não fica mostrando km velhos;
+  // passa a contar só os check-outs de hoje (zerado) até o painel receber datas novas
+  const encerrado = fim < hoje;
+  if (encerrado) { inicio = hoje; fim = hoje; }
   const periodo = and(gte(C.dia, inicio), lte(C.dia, fim));
   // jornada: onde a dupla parou = todos os km antes deste objetivo (o painel pode fixar outro valor)
   const manual = String(c.jornadaKm ?? '').trim();
@@ -493,7 +497,7 @@ export async function objetivo() {
   const curto = (n: string) => { const p = n.trim().split(/\s+/); return p.length > 1 ? `${p[0]} ${p[p.length - 1][0]}.` : n; };
   return {
     ok: true, meta: metas[metas.length - 1].km, metas, liberados: Math.max(0, Math.min(50, Math.floor(Number(c.objetivosConcluidos) || 0))), titulo: c.objetivoTitulo || '', publi: publiAtivas(c.publiAtivas), jornada: manual !== '' && !isNaN(Number(manual)) ? Number(manual) : r1(antes),
-    inicio, fim, km: r1(km),
+    inicio, fim, encerrado, km: r1(km),
     feed: feed.map(f => ({ nome: curto(f.nome), numero: f.numero, foto: urlFoto(f.foto), avatar: f.avatar, km: r1(f.km), carona: f.carona, hora: f.hora.toISOString() })),
   };
 }
