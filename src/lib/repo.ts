@@ -22,7 +22,7 @@ const TZ = 'America/Sao_Paulo';
 const SESSAO_DIAS = 180;
 const CODIGO_MIN = 20;
 export const LINKS = ['fotos', 'fotosEvento', 'whatsappGrupo', 'loja', 'doacao', 'instagram'] as const;
-const OBJETIVO = ['objetivoKm', 'objetivoTitulo', 'objetivoInicio', 'objetivoFim', 'jornadaKm', 'objetivosConcluidos'] as const;
+const OBJETIVO = ['objetivoKm', 'objetivoTitulo', 'objetivoInicio', 'objetivoFim', 'jornadaKm', 'objetivosConcluidos', 'publiAtivas'] as const;
 
 export const normIg = (ig: unknown) => {
   const s = String(ig ?? '').trim().replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, '').replace(/[?#].*$/, '').replace(/\/+$/, '');
@@ -466,6 +466,14 @@ export async function removerMembro(numero: unknown) {
 }
 
 /** Tela do objetivo (TV da tenda): km do período e os check-outs mais recentes. */
+/* publicidade no percurso do jogo: quais marcas aparecem (vazio/sem config = todas; "-" = nenhuma) */
+const PUBLI = ['stridex', 'bt', 'life', 'mova', 'nirvana', 'anuncie'];
+function publiAtivas(v: unknown): string[] {
+  const t = String(v ?? '').trim();
+  if (!t) return PUBLI;
+  return PUBLI.filter(n => t.split(/[,\s]+/).includes(n));
+}
+
 export async function objetivo() {
   const c = await config();
   const hoje = hojeBR();
@@ -484,7 +492,7 @@ export async function objetivo() {
   if (!metas.length) metas = [{ km: Number(c.objetivoKm) || 300, recompensa: '' }];
   const curto = (n: string) => { const p = n.trim().split(/\s+/); return p.length > 1 ? `${p[0]} ${p[p.length - 1][0]}.` : n; };
   return {
-    ok: true, meta: metas[metas.length - 1].km, metas, liberados: Math.max(0, Math.min(50, Math.floor(Number(c.objetivosConcluidos) || 0))), titulo: c.objetivoTitulo || '', jornada: manual !== '' && !isNaN(Number(manual)) ? Number(manual) : r1(antes),
+    ok: true, meta: metas[metas.length - 1].km, metas, liberados: Math.max(0, Math.min(50, Math.floor(Number(c.objetivosConcluidos) || 0))), titulo: c.objetivoTitulo || '', publi: publiAtivas(c.publiAtivas), jornada: manual !== '' && !isNaN(Number(manual)) ? Number(manual) : r1(antes),
     inicio, fim, km: r1(km),
     feed: feed.map(f => ({ nome: curto(f.nome), numero: f.numero, foto: urlFoto(f.foto), avatar: f.avatar, km: r1(f.km), carona: f.carona, hora: f.hora.toISOString() })),
   };

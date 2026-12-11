@@ -234,8 +234,8 @@ async function tick(primeira) {
   const novos = r.feed.filter(x => !visto.has(chave(x)));
   r.feed.forEach(x => visto.add(chave(x)));
   D = r;
-  manda({ rd: 'estado', meta: r.meta, metas: r.metas || [], liberados: r.liberados || 0, jornada: r.jornada || 0, semana: r.inicio === r.fim ? dataBr(r.inicio) : dataBr(r.inicio) + ' a ' + dataBr(r.fim) });
-  if (primeira) { kmEnviado = Number(r.km) || 0; estadoInicial = { rd: 'estado', inicial: true, meta: r.meta, metas: r.metas || [], liberados: r.liberados || 0, km: kmEnviado, jornada: r.jornada || 0, semana: r.inicio === r.fim ? dataBr(r.inicio) : dataBr(r.inicio) + ' a ' + dataBr(r.fim) }; if (jogoPronto) manda(estadoInicial); desenha(r, []); return; }
+  manda({ rd: 'estado', meta: r.meta, metas: r.metas || [], liberados: r.liberados || 0, publi: Array.isArray(r.publi) ? r.publi : null, jornada: r.jornada || 0, semana: r.inicio === r.fim ? dataBr(r.inicio) : dataBr(r.inicio) + ' a ' + dataBr(r.fim) });
+  if (primeira) { kmEnviado = Number(r.km) || 0; estadoInicial = { rd: 'estado', inicial: true, meta: r.meta, metas: r.metas || [], liberados: r.liberados || 0, publi: Array.isArray(r.publi) ? r.publi : null, km: kmEnviado, jornada: r.jornada || 0, semana: r.inicio === r.fim ? dataBr(r.inicio) : dataBr(r.inicio) + ' a ' + dataBr(r.fim) }; if (jogoPronto) manda(estadoInicial); desenha(r, []); return; }
   if (novos.length) { novos.reverse().forEach(n => fila.push(n)); proximo(); }
 }
 // cada check-out novo vai para o jogo (placa passando, ~8 s) e entra na lista com a foto quando aparece lá

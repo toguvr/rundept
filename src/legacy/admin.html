@@ -179,6 +179,12 @@ button.kpi{font:inherit;color:inherit;text-align:left;cursor:pointer}
 .toast.bad{background:var(--red);color:var(--paper)}
 .busy{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(11,11,11,.55)}
 .busy span{padding:12px 18px;border-radius:14px;background:#121211;border:1px solid var(--line);font-size:13px}
+.publi{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pb{position:relative;display:grid;gap:6px;padding:8px;border-radius:14px;border:1px solid var(--line);cursor:pointer;opacity:.45;transition:opacity .15s,border-color .15s}
+.pb:has(input:checked){opacity:1;border-color:var(--red)}
+.pb input{position:absolute;top:8px;right:8px;width:18px;height:18px;accent-color:var(--red)}
+.pb img{width:100%;aspect-ratio:677/420;object-fit:contain}
+.pb span{font-size:12px}
 </style>
 </head>
 <body>
@@ -295,6 +301,10 @@ button.kpi{font:inherit;color:inherit;text-align:left;cursor:pointer}
         </div>
         <label class="f"><span>Jornada: km onde a semana começa</span><input name="jornadaKm" type="number" min="0" max="1000" step="0.1" inputmode="decimal" placeholder="Automático"><small>A dupla corre do Barreira Cravo até o sul da Bahia (1.000 km). Deixe vazio: cada objetivo novo larga sozinho de onde a dupla parou (soma dos check-outs antes do começo). Preencha só para forçar outro ponto.</small></label>
         <label class="f"><span>Objetivos já batidos</span><input name="objetivosConcluidos" type="number" min="0" max="50" step="1" inputmode="numeric" placeholder="0"><small>Quantas semanas o crew já bateu a meta (sem contar a atual). Cada objetivo batido libera um item na tenda do jogo, nesta ordem: caixa de som, café, bolinho da vovó, galão de água, isotônico, massagista, banheira de gelo, massagista 2. Quando a meta da semana é batida, o próximo item já aparece na hora.</small></label>
+      </div>
+      <div class="box">
+        <div class="rg-h"><h3>Publicidade no percurso</h3><small>Marque as placas que aparecem no jogo da TV (outdoors e wind banners). Desmarcadas somem do percurso; sem nenhuma marcada, o percurso fica sem publicidade.</small></div>
+        <div class="publi" id="publi"></div>
       </div>
       <div class="box">
         <div class="rg-h"><h3>Régua de recompensas</h3><small>Uma ou mais metas no mesmo dia. Cada meta tem os km que o crew precisa somar e a recompensa que ela desbloqueia. A última é a linha de chegada do jogo. Em "Imagem na tenda" você escolhe o item que aparece na tenda do jogo quando a meta é batida; no automático ele é escolhido pelo texto da recompensa (café, galão, isotônico, bolinho, banheira, massagem, caixa de som).</small></div>
@@ -466,7 +476,12 @@ function marca(d) { sujo = d; $('saveSt').textContent = d ? 'Alteração não sa
 addEventListener('beforeunload', e => { if (sujo) { e.preventDefault(); e.returnValue = ''; } });
 
 function render() { if (!D) return; rResumo(); rLinks(); rAgenda(); rMembros(); rObj(); }
-function rObj() { const f = $('fObj'); OBJ.forEach(k => f[k].value = D.config[k] || ''); REG = lerJson(D.config.objetivoMetas); if (!REG.length) REG = [{ km: Number(D.config.objetivoKm) || 300, recompensa: '' }]; desenhaRegua(); rModelos(); }
+const PUBLI = [['stridex', 'Stridex'], ['bt', 'BT Vision'], ['life', 'Life Contábil'], ['mova', 'Mova Recovery'], ['nirvana', 'Nirvana'], ['anuncie', 'Anuncie aqui']];
+function rPubli() {
+  const t = String(D.config.publiAtivas || '').trim(), on = t ? t.split(/[,\s]+/) : PUBLI.map(p => p[0]);
+  $('publi').innerHTML = PUBLI.map(([k, n]) => `<label class="pb"><input type="checkbox" value="${k}"${on.includes(k) ? ' checked' : ''}><img src="../objetivo/jogo/sprites/outdoor_${k}.png" alt="" loading="lazy"><span>${n}</span></label>`).join('');
+}
+function rObj() { const f = $('fObj'); OBJ.forEach(k => f[k].value = D.config[k] || ''); REG = lerJson(D.config.objetivoMetas); if (!REG.length) REG = [{ km: Number(D.config.objetivoKm) || 300, recompensa: '' }]; desenhaRegua(); rModelos(); rPubli(); }
 /* ---------- régua de recompensas + modelos ---------- */
 let REG = [];
 const lerJson = v => { try { const a = JSON.parse(v || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
@@ -593,6 +608,7 @@ $('btnSalvar').addEventListener('click', async () => {
   } else if (aba === 'objetivo') {
     const f = $('fObj'), v = {}; OBJ.forEach(k => v[k] = f[k].value.trim());
     const r = reguaLimpa(); if (!r) return; v.objetivoMetas = r;
+    const pb = [...$('publi').querySelectorAll('input:checked')].map(x => x.value); v.publiAtivas = pb.length ? pb.join(',') : '-';
     if (v.objetivoFim && v.objetivoInicio && v.objetivoFim < v.objetivoInicio) { toast('O fim não pode ser antes do começo.', true); return; }
     if (await chama('salvarConfig', { valores: v })) { marca(false); render(); }
   } else if (aba === 'agenda') {

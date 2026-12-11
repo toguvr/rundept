@@ -226,11 +226,17 @@ const peY = () => Math.round(HF * CEN.pe);
 
 /* wind banners dos parceiros: aparecem ao longo da passarela e ao lado da tenda */
 const PARCEIROS = ['stridex', 'bt', 'life', 'mova', 'nirvana'];
-const RODIZIO_BANDEIRA = ['stridex', 'bt', 'anuncie', 'life', 'mova', 'anuncie', 'nirvana'];
-const RODIZIO_OUTDOOR = ['stridex', 'anuncie', 'bt', 'life', 'anuncie', 'mova', 'nirvana', 'anuncie'];
+const RODIZIO_BANDEIRA_TODOS = ['stridex', 'bt', 'anuncie', 'life', 'mova', 'anuncie', 'nirvana'];
+const RODIZIO_OUTDOOR_TODOS = ['stridex', 'anuncie', 'bt', 'life', 'anuncie', 'mova', 'nirvana', 'anuncie'];
+// o painel marca quais placas estão ativas; as desmarcadas saem do rodízio (sem nenhuma, o percurso fica sem publicidade)
+let RODIZIO_BANDEIRA = RODIZIO_BANDEIRA_TODOS.slice(), RODIZIO_OUTDOOR = RODIZIO_OUTDOOR_TODOS.slice();
+function publiAtivas(lista){ if (!Array.isArray(lista)) return; const ok = n => lista.includes(n);
+  RODIZIO_BANDEIRA = RODIZIO_BANDEIRA_TODOS.filter(ok); RODIZIO_OUTDOOR = RODIZIO_OUTDOOR_TODOS.filter(ok);
+  for (let i = OUTDOORS.length - 1; i >= 0; i--) if (!ok(OUTDOORS[i].n)) OUTDOORS.splice(i, 1);
+  for (let i = BANDEIRAS.length - 1; i >= 0; i--) if (!ok(BANDEIRAS[i].n)) BANDEIRAS.splice(i, 1); }
 /* outdoors na beira da estrada: atrás da grade, de tempo em tempo */
 const OUTDOORS = []; let proxOutdoor = 1400, qualOutdoor = 0;
-function novoOutdoor(wx){ OUTDOORS.push({ wx, n: RODIZIO_OUTDOOR[qualOutdoor++ % RODIZIO_OUTDOOR.length] }); }
+function novoOutdoor(wx){ if (!RODIZIO_OUTDOOR.length) return; OUTDOORS.push({ wx, n: RODIZIO_OUTDOOR[qualOutdoor++ % RODIZIO_OUTDOOR.length] }); }
 function desenharOutdoors(){
   const yb = CEN.base * HF / CEN.alt;
   OUTDOORS.forEach(o => { const im = IMG['sprites/outdoor_' + o.n + '.png']; if (!im) return;
@@ -250,7 +256,7 @@ const temPublicidade = f => OUTDOORS.some(o => cruza(f, faixaOutdoor(o))) || BAN
 const temPlaca = f => OBJ.some(o => cruza(f, faixaPlaca(o)));
 const temOutdoor = f => OUTDOORS.some(o => cruza(f, faixaOutdoor(o)));      // publicidade nunca na frente de outra
 const temBandeira = f => BANDEIRAS.some(b => cruza(f, faixaBandeira(b)));
-function novaBandeira(wx){ BANDEIRAS.push({ wx, n: RODIZIO_BANDEIRA[qualBandeira++ % RODIZIO_BANDEIRA.length] }); }
+function novaBandeira(wx){ if (!RODIZIO_BANDEIRA.length) return; BANDEIRAS.push({ wx, n: RODIZIO_BANDEIRA[qualBandeira++ % RODIZIO_BANDEIRA.length] }); }
 function desenharBandeiras(){
   BANDEIRAS.forEach(b => { const im = IMG['sprites/flag_' + b.n + '.png']; if (!im) return;
     const h = 330, w = im.width * h / im.height, x = Math.round(b.wx - camX); if (x > W || x + w < 0) return;
@@ -686,6 +692,7 @@ function pular(){ ESTADO.km += 50; ESTADO.kmVisto += 50; if (momento){ momento.k
   legenda('Largada na tenda Run Dept · esperando o primeiro check-out', 6000);
   addEventListener('message', e => { const m = e.data || {};
     if (m.rd === 'estado'){ ESTADO.metas = (Array.isArray(m.metas) ? m.metas : []).map(d => ({ km: Number(d.km) || 0, recompensa: String(d.recompensa || ''), item: String(d.item || '') })).filter(d => d.km > 0).sort((a, b) => a.km - b.km); ESTADO.meta = Number(m.meta) || 300; ESTADO.inicio = Number(m.jornada) || 0; ESTADO.semana = m.semana || '';
+      publiAtivas(m.publi);
       if (m.liberados != null && !(CHEGADA && CHEGADA.ok)){ Q.lib = clamp(Number(m.liberados) || 0, 0, LIBERA.length); }
       ligaItens();
       if (m.inicial){ ESTADO.km = ESTADO.kmVisto = Number(m.km) || 0;
