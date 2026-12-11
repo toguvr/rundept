@@ -200,8 +200,12 @@ let SIM = false, senha = '', D = null, visto = new Set(), fila = [], timer = nul
 /* ---------- entrar ---------- */
 async function pede() {
   if (SIM) return sim.estado();
-  const r = await fetch(C.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'admin', senha, op: 'objetivo' }) });
-  return r.json();
+  // internet lenta: desiste em 15 s em vez de deixar pedidos acumulando
+  const ab = new AbortController(), to = setTimeout(() => ab.abort(), 15000);
+  try {
+    const r = await fetch(C.api, { method: 'POST', signal: ab.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'admin', senha, op: 'objetivo' }) });
+    return await r.json();
+  } finally { clearTimeout(to); }
 }
 function abre() { $('vLogin').hidden = true; $('vTela').hidden = false; $('live').classList.toggle('sim', SIM); $('liveTxt').textContent = SIM ? 'Simulação' : 'Ao vivo'; tick(true); clearInterval(timer); timer = setInterval(tick, SIM ? 2500 : 6000); acorda(); }
 $('fLogin').addEventListener('submit', async e => {
@@ -227,8 +231,11 @@ setTimeout(async () => {
 
 /* ---------- atualização ---------- */
 const chave = r => [r.hora, r.nome, r.km, r.carona].join('|');
+let pedindo = false;
 async function tick(primeira) {
-  let r; try { r = await pede(); } catch (e) { $('liveTxt').textContent = 'Reconectando…'; return; }
+  if (pedindo && !primeira) return;   // o pedido anterior ainda não voltou
+  pedindo = true;
+  let r; try { r = await pede(); } catch (e) { $('liveTxt').textContent = 'Reconectando…'; return; } finally { pedindo = false; }
   if (!r || !r.ok) { if (r && r.auth === false) { try { localStorage.removeItem('rd-tela'); } catch (e) {} location.reload(); } return; }
   $('liveTxt').textContent = SIM ? 'Simulação' : 'Ao vivo';
   const novos = r.feed.filter(x => !visto.has(chave(x)));

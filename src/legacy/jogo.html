@@ -157,6 +157,10 @@ const CEN = { larg: 8192, alt: 1024, ov: 400, base: 912, chaoY0: 839, chao: 'cen
   zoom: Number(new URLSearchParams(location.search).get('zoom')) || 1,
   trechos: [{ img: 'cenarios/trecho1.webp', base: 912 }, { img: 'cenarios/trecho2.webp', base: 910 },
             { img: 'cenarios/trecho3.webp', base: 901 }, { img: 'cenarios/trecho4.webp', base: 871 }] };
+// cada trecho vai em 4 ladrilhos de 1280 px (62,5% do original, o tamanho em que ele aparece na tela):
+// imagem de 8192 px passa do limite de textura de muita TV/tablet e trava o navegador
+const LADRILHOS = 4;
+CEN.trechos.forEach((t, i) => t.lad = Array.from({ length: LADRILHOS }, (_, j) => 'cenarios/trecho' + (i + 1) + '_' + j + '.webp'));
 const PASSO = CEN.larg - CEN.ov, TOTALX = CEN.trechos.length * PASSO + CEN.ov;
 const ANCORA = [[0, 1638], [35, 4833], [60, 5570], [93, 7782], [130, 10577], [140, 13772], [207, 15329],
                 [272, 17386], [306, 19844], [340, 21810], [420, 23203], [605, 25424], [660, 26489],
@@ -207,11 +211,12 @@ function desenharFundo(){
   const alvo = clamp((xk + deriva) * sc - W * 0.5, 0, TOTALX * sc - W);
   panoX = panoX == null ? alvo : lerp(panoX, alvo, 0.03);
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-  CEN.trechos.forEach((t, i) => { const im = IMG[t.img]; if (!im) return;
+  CEN.trechos.forEach((t, i) => {
     const x = i * PASSO * sc - panoX, w = CEN.larg * sc; if (x > W || x + w < 0) return;
-    const sx = Math.max(0, -x / sc), ex = Math.min(CEN.larg, (W - x) / sc);   // só o pedaço visível
-    const k = im.width / CEN.larg;
-    g.drawImage(im, sx * k, 0, (ex - sx) * k, im.height, x + sx * sc, 0, (ex - sx) * sc, yb); });
+    const lw = w / LADRILHOS;
+    for (let j = 0; j < LADRILHOS; j++){ const im = IMG[t.lad[j]]; if (!im) continue;
+      const a = Math.round(x + j * lw), b = Math.round(x + (j + 1) * lw); if (a > W || b < 0) continue;   // bordas arredondadas: sem fresta entre ladrilhos
+      g.drawImage(im, 0, 0, im.width, im.height, a, 0, b - a, yb); } });
   desenharOutdoors();
   const ch = IMG[CEN.chao]; if (!ch) return;
   const hs = HF / CEN.alt, wc = ch.width * hs, y = CEN.chaoY0 * hs, hc = ch.height * hs;
@@ -482,7 +487,9 @@ function proximaAcao(i){ if (!SACOLA[i].length) SACOLA[i] = Object.keys(ACOES).s
 function novoCheckout(it){ FILA.push(it); }
 function iniciarMomento(){
   const it = FILA.shift();
-  momento = { it, k0: ESTADO.kmVisto, k1: it.total }; modo = 'momento'; modoT = 0; ocioso = 0; desdePausa++;
+  // muitos check-outs de uma vez: placas mais rápidas, para a TV não ficar minutos atrasada
+  const dur = FILA.length >= 6 ? 3800 : FILA.length >= 3 ? 5600 : MOMENTO;
+  momento = { it, k0: ESTADO.kmVisto, k1: it.total, dur }; modo = 'momento'; modoT = 0; ocioso = 0; desdePausa++;
   let wx = camX + W + 60;
   for (let k = 0; k < 80 && temPublicidade(faixaPlaca({ wx, it })); k++) wx += 30;
   OBJ.push({ wx, it });
@@ -522,16 +529,16 @@ function passo(dt){
   else if (modo === 'trote'){
     const cansou = Math.min(DUPLA[0].est, DUPLA[1].est) < 0.35;
     // a cada 1 a 3 check-outs (ou cansados, ou depois de um tempo trotando) tem pausa antes do próximo momento
-    if ((cansou || desdePausa >= alvoCheckouts) && modoT > 900) rumoTenda();
+    if ((cansou || desdePausa >= alvoCheckouts) && modoT > 900 && FILA.length < 3) rumoTenda();   // fila grande: segue direto, sem pausa
     else if (FILA.length) iniciarMomento();
     else rumoTenda();   // sem km novo: volta pra tenda
   } else if (modo === 'rumo'){
     // segue trotando até a tenda chegar no meio da tela e para nela
     if (rumo && rumo.wx - camX <= TX + vel / 2.4) { rumo = null; iniciarPausa(); }
   } else if (modo === 'momento'){
-    const t = clamp(modoT / (MOMENTO - 1500), 0, 1);
+    const t = clamp(modoT / (momento.dur - 1500), 0, 1);
     ESTADO.kmVisto = lerp(momento.k0, momento.k1, t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
-    if (modoT > MOMENTO){ ESTADO.kmVisto = momento.k1; momento = null; modo = 'trote'; modoT = 0; if (!FILA.length) rumoTenda(); }
+    if (modoT > momento.dur){ ESTADO.kmVisto = momento.k1; momento = null; modo = 'trote'; modoT = 0; if (!FILA.length) rumoTenda(); }
   } else if (modo === 'pausa'){
     DUPLA.forEach(r => r.est = clamp(r.est + dt * 0.13, 0, 1));
     // só sai da tenda quando chega km novo; enquanto isso vão trocando o que fazem
@@ -677,7 +684,7 @@ function pular(){ ESTADO.km += 50; ESTADO.kmVisto += 50; if (momento){ momento.k
 
 /* ---------------- início ---------------- */
 (async () => {
-  const lista = [...CEN.trechos.map(t => t.img), CEN.chao, TENDA.img, ...[...PARCEIROS, 'anuncie'].map(n => 'sprites/flag_' + n + '.png'), ...[...PARCEIROS, 'anuncie'].map(n => 'sprites/outdoor_' + n + '.png')];
+  const lista = [...CEN.trechos.flatMap(t => t.lad), CEN.chao, TENDA.img, ...[...PARCEIROS, 'anuncie'].map(n => 'sprites/flag_' + n + '.png'), ...[...PARCEIROS, 'anuncie'].map(n => 'sprites/outdoor_' + n + '.png')];
   for (const id of ['ela', 'ele']) for (const q of QUADROS) lista.push('sprites/' + id + '_' + q + '.png');
   CAO_QUADROS.forEach(q => lista.push('sprites/cao_' + q + '.png'));
   TENDA_SP.forEach(q => lista.push('sprites/' + q + '.png'));
@@ -707,7 +714,12 @@ function pular(){ ESTADO.km += 50; ESTADO.kmVisto += 50; if (momento){ momento.k
       if (e.key === 'ArrowRight') pular(); if (e.key === 'u') liberar(); if (e.key === 'f') document.documentElement.requestFullscreen?.(); });
   }
   let ant = performance.now(), acc = 0;
-  const quadro = t => { const dt = Math.min(0.05, (t - ant) / 1000); ant = t; DT = dt; passo(dt); desenhar(); acc += dt; if (acc > 0.1){ hud(); acc = 0; } requestAnimationFrame(quadro); };
+  // o próximo quadro é pedido antes de tudo: um erro num quadro nunca congela a tela
+  let erros = 0;
+  const quadro = t => { requestAnimationFrame(quadro);
+    const dt = Math.min(0.05, (t - ant) / 1000); ant = t; DT = dt;
+    try { passo(dt); desenhar(); acc += dt; if (acc > 0.1){ hud(); acc = 0; } }
+    catch (e){ if (erros++ < 5) console.error('[jogo]', e); } };
   requestAnimationFrame(quadro);
 })();
 </script>
