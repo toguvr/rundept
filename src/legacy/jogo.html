@@ -225,9 +225,9 @@ function desenharFundo(){
 const peY = () => Math.round(HF * CEN.pe);
 
 /* wind banners dos parceiros: aparecem ao longo da passarela e ao lado da tenda */
-const PARCEIROS = ['stridex', 'bt', 'life', 'mova', 'nirvana'];
-const RODIZIO_BANDEIRA_TODOS = ['stridex', 'bt', 'anuncie', 'life', 'mova', 'anuncie', 'nirvana'];
-const RODIZIO_OUTDOOR_TODOS = ['stridex', 'anuncie', 'bt', 'life', 'anuncie', 'mova', 'nirvana', 'anuncie'];
+const PARCEIROS = ['nutriday', 'stridex', 'bt', 'life', 'mova', 'nirvana'];
+const RODIZIO_BANDEIRA_TODOS = ['nutriday', 'stridex', 'bt', 'anuncie', 'life', 'nutriday', 'mova', 'anuncie', 'nirvana'];
+const RODIZIO_OUTDOOR_TODOS = ['nutriday', 'stridex', 'anuncie', 'bt', 'life', 'nutriday', 'anuncie', 'mova', 'nirvana', 'anuncie'];
 // o painel marca quais placas estão ativas; as desmarcadas saem do rodízio (sem nenhuma, o percurso fica sem publicidade)
 let RODIZIO_BANDEIRA = RODIZIO_BANDEIRA_TODOS.slice(), RODIZIO_OUTDOOR = RODIZIO_OUTDOOR_TODOS.slice();
 function publiAtivas(lista){ if (!Array.isArray(lista)) return; const ok = n => lista.includes(n);

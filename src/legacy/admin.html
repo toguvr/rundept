@@ -476,7 +476,7 @@ function marca(d) { sujo = d; $('saveSt').textContent = d ? 'Alteração não sa
 addEventListener('beforeunload', e => { if (sujo) { e.preventDefault(); e.returnValue = ''; } });
 
 function render() { if (!D) return; rResumo(); rLinks(); rAgenda(); rMembros(); rObj(); }
-const PUBLI = [['stridex', 'Stridex'], ['bt', 'BT Vision'], ['life', 'Life Contábil'], ['mova', 'Mova Recovery'], ['nirvana', 'Nirvana'], ['anuncie', 'Anuncie aqui']];
+const PUBLI = [['nutriday', 'Nutri Day Festival'], ['stridex', 'Stridex'], ['bt', 'BT Vision'], ['life', 'Life Contábil'], ['mova', 'Mova Recovery'], ['nirvana', 'Nirvana'], ['anuncie', 'Anuncie aqui']];
 function rPubli() {
   const t = String(D.config.publiAtivas || '').trim(), on = t ? t.split(/[,\s]+/) : PUBLI.map(p => p[0]);
   $('publi').innerHTML = PUBLI.map(([k, n]) => `<label class="pb"><input type="checkbox" value="${k}"${on.includes(k) ? ' checked' : ''}><img src="../objetivo/jogo/sprites/outdoor_${k}.png" alt="" loading="lazy"><span>${n}</span></label>`).join('');

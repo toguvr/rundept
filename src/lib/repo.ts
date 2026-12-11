@@ -467,7 +467,7 @@ export async function removerMembro(numero: unknown) {
 
 /** Tela do objetivo (TV da tenda): km do período e os check-outs mais recentes. */
 /* publicidade no percurso do jogo: quais marcas aparecem (vazio/sem config = todas; "-" = nenhuma) */
-const PUBLI = ['stridex', 'bt', 'life', 'mova', 'nirvana', 'anuncie'];
+const PUBLI = ['nutriday', 'stridex', 'bt', 'life', 'mova', 'nirvana', 'anuncie'];
 function publiAtivas(v: unknown): string[] {
   const t = String(v ?? '').trim();
   if (!t) return PUBLI;
