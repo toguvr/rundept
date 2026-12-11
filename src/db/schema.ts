@@ -41,6 +41,7 @@ export const checkins = pgTable('checkins', {
   km: doublePrecision('km').notNull().default(0),
   tempo: integer('tempo').notNull().default(0),       // segundos (0 = não informou)
   carona: boolean('carona').notNull().default(false), // foi pra tenda sem correr
+  presencial: boolean('presencial').notNull().default(false), // feito pelo QR da TV na tenda: só esse conta no objetivo/jogo
   criadoEm: timestamp('criado_em', { withTimezone: true }).notNull().defaultNow(),
 }, t => [uniqueIndex('checkins_dia_membro').on(t.dia, t.membroId), index('checkins_membro').on(t.membroId), index('checkins_dia').on(t.dia)]);
 

@@ -44,6 +44,7 @@ const ACOES: Record<string, { f: Acao; atualiza?: boolean }> = {
   sair: { f: R.sair },
   eu: { f: R.eu },
   checkin: { f: R.checkin, atualiza: true },
+  presenca: { f: R.presenca },
   meuCard: { f: R.meuCard, atualiza: true },
   meuAvatar: { f: R.meuAvatar, atualiza: true },
   trocarSenha: { f: R.trocarSenha },
@@ -76,7 +77,7 @@ async function admin(d: Record<string, unknown>) {
   if (!(await R.senhaOk(d.senha))) return { ok: false, auth: false, erro: 'Senha incorreta.' };
   const op = d.op;
   if (op === 'login' || op === 'dados') return R.dadosAdmin();
-  if (op === 'objetivo') return R.objetivo();
+  if (op === 'objetivo') return { ...(await R.objetivo()), qr: await R.qrTenda() };
   if (op === 'salvarConfig') { await R.salvarConfig((d.valores || {}) as Record<string, unknown>); atualizaSite(); return R.dadosAdmin('Salvo. O site já está atualizado.'); }
   if (op === 'salvarModelos') { await R.salvarModelos(d.modelos); return R.dadosAdmin(String(d.aviso || 'Modelos atualizados.').slice(0, 80)); }
   if (op === 'salvarAgenda') { await R.salvarAgenda(d.itens); atualizaSite(); return R.dadosAdmin('Agenda salva. O site já está atualizado.'); }

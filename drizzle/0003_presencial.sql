@@ -1,0 +1,1 @@
+ALTER TABLE "checkins" ADD COLUMN "presencial" boolean DEFAULT false NOT NULL;

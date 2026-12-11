@@ -1,4 +1,7 @@
 import 'server-only';
+import { createHmac } from 'node:crypto';
+import QRCode from 'qrcode';
+import { SITE } from '@/config/site';
 import { and, asc, count, desc, eq, gte, lt, lte, ne, sql } from 'drizzle-orm';
 import { db, schema } from '@/db';
 import { emailBoasVindas, emailCodigo, temEmail } from './email';
@@ -129,6 +132,34 @@ async function membroDoToken(token: unknown): Promise<Membro | null> {
   return r.m;
 }
 
+/* ---------------- presença na tenda (QR da TV) ----------------
+  Só o check-out feito pelo QR code da TV conta no objetivo e no jogo. O QR leva um código que muda a cada 30 s
+  (vale ~90 s); quem escaneia troca o código por um passe de presença que vale 40 min (dá tempo de entrar na conta).
+  Foto do QR mandada no grupo vence em um minuto e meio. Sem passe, o check-out vai só para o histórico da pessoa. */
+const QR_JANELA = 30_000, QR_VALE = 3, PASSE_MIN = 40;
+const segredoQr = () => sha256(`rd-presenca|${process.env.ADMIN_SENHA || ''}|${process.env.DATABASE_URL || process.env.POSTGRES_URL || ''}`);
+const assina = (s: string) => createHmac('sha256', segredoQr()).update(s).digest('base64url');
+const codigoQr = (j: number) => assina(`qr:${j}`).slice(0, 12);
+
+/** QR da TV (só vai para a tela logada): SVG com o código da janela atual. */
+export async function qrTenda() {
+  const url = `${SITE.url}/area/?t=${codigoQr(Math.floor(Date.now() / QR_JANELA))}`;   // curto: QR com quadradinhos maiores
+  return QRCode.toString(url, { type: 'svg', margin: 1, errorCorrectionLevel: 'L', color: { dark: '#0b0b0b', light: '#ffffff' } });
+}
+
+/** Escaneou o QR da TV: troca o código (se ainda vale) por um passe de presença. */
+export async function presenca(d: Record<string, unknown>) {
+  const t = txt(d.t, 20), j = Math.floor(Date.now() / QR_JANELA);
+  const vale = !!t && Array.from({ length: QR_VALE }, (_, i) => codigoQr(j - i)).some(c => iguais(c, t));
+  if (!vale) return { ok: false, erro: 'Esse QR code já venceu. Escaneia de novo o da TV, na tenda.' };
+  const ate = Date.now() + PASSE_MIN * 60_000;
+  return { ok: true, presenca: `${ate}.${assina(`passe:${ate}:${hojeBR()}`).slice(0, 22)}`, ate };
+}
+const passeOk = (v: unknown) => {
+  const [ate, sig] = String(v ?? '').split('.');
+  return !!sig && Number(ate) > Date.now() && iguais(sig, assina(`passe:${ate}:${hojeBR()}`).slice(0, 22));
+};
+
 async function checkoutAberto() {
   const extras = String((await config()).diasCheckout || '').split(/[,;\s]+/).filter(Boolean);
   return domingoBR() || extras.includes(hojeBR());
@@ -137,7 +168,7 @@ async function checkoutAberto() {
 /** O que a área do membro mostra. */
 async function perfil(m: Membro) {
   const [hist, [{ km, treinos }], crew, aberto] = await Promise.all([
-    db().select({ dia: C.dia, km: C.km, tempo: C.tempo, carona: C.carona }).from(C).where(eq(C.membroId, m.id)).orderBy(desc(C.dia)).limit(30),
+    db().select({ dia: C.dia, km: C.km, tempo: C.tempo, carona: C.carona, presencial: C.presencial }).from(C).where(eq(C.membroId, m.id)).orderBy(desc(C.dia)).limit(30),
     db().select({ km: kmSql, treinos: sql<number>`count(*) filter (where not ${C.carona})`.mapWith(Number) }).from(C).where(eq(C.membroId, m.id)),
     stats(),
     checkoutAberto(),
@@ -148,7 +179,7 @@ async function perfil(m: Membro) {
       foto: urlFoto(m.foto), destaque: m.destaque, avatar: m.avatar,
       mostrar: m.mostrar ? 'sim' : 'não', revisar: m.revisar ? 'sim' : '',
       km: r1(km), treinos, historico: hist.map(h => ({ ...h, km: r1(h.km) })),
-      checkoutHoje: hist[0]?.dia === hojeBR(), checkoutAberto: aberto, kmMax: KM_MAX,
+      checkoutHoje: hist[0]?.dia === hojeBR(), checkoutTenda: hist[0]?.dia === hojeBR() && hist[0].presencial, checkoutAberto: aberto, kmMax: KM_MAX,
     },
     crew,
   };
@@ -266,10 +297,20 @@ export async function checkin(d: Record<string, unknown>) {
   if (!carona && !(km > 0 && km <= KM_MAX)) throw new Erro(`Coloca uma distância entre 0,1 e ${KM_MAX} km.`);
   const tempo = carona ? 0 : lerTempo(d.tempo);
   if (tempo > 12 * 3600) throw new Erro('Confere o tempo.');
-  const novo = await db().insert(C).values({ dia: hojeBR(), membroId: m.id, km: r1(km), tempo, carona })
-    .onConflictDoNothing().returning({ id: C.id });
-  if (!novo.length) throw new Erro('Você já fez o check-out de hoje. Valeu!');
-  const aviso = carona ? 'Check-out feito: hoje você tá de carona!' : `${String(r1(km)).replace('.', ',')} km somados. Valeu!`;
+  const presencial = passeOk(d.presenca);
+  const v = { dia: hojeBR(), membroId: m.id, km: r1(km), tempo, carona, presencial };
+  const novo = await db().insert(C).values(v).onConflictDoNothing().returning({ id: C.id });
+  if (!novo.length) {
+    // já tinha feito pela área (só histórico) e agora escaneou o QR na tenda: passa a contar no objetivo
+    const subiu = presencial && (await db().update(C).set({ ...v, criadoEm: new Date() })
+      .where(and(eq(C.membroId, m.id), eq(C.dia, v.dia), eq(C.presencial, false))).returning({ id: C.id })).length;
+    if (!subiu) throw new Erro('Você já fez o check-out de hoje. Valeu!');
+  }
+  const kmTx = `${String(r1(km)).replace('.', ',')} km`;
+  const aviso = presencial
+    ? (carona ? 'Check-out feito: hoje você tá de carona na tenda!' : `${kmTx} somados no objetivo da tenda. Valeu!`)
+    : (carona ? 'Carona anotada no seu histórico. Pra aparecer no objetivo, faz pelo QR code da TV na tenda.'
+      : `${kmTx} no seu histórico. Pra somar no objetivo da tenda, faz o check-out pelo QR code da TV.`);
   return { ok: true, aviso, ...(await perfil(m)) };
 }
 
@@ -483,12 +524,13 @@ export async function objetivo() {
   // passa a contar só os check-outs de hoje (zerado) até o painel receber datas novas
   const encerrado = fim < hoje;
   if (encerrado) { inicio = hoje; fim = hoje; }
-  const periodo = and(gte(C.dia, inicio), lte(C.dia, fim));
+  const tenda = eq(C.presencial, true);   // só o que foi feito pelo QR da TV
+  const periodo = and(tenda, gte(C.dia, inicio), lte(C.dia, fim));
   // jornada: onde a dupla parou = todos os km antes deste objetivo (o painel pode fixar outro valor)
   const manual = String(c.jornadaKm ?? '').trim();
   const [[{ km }], [{ km: antes }], feed] = await Promise.all([
     db().select({ km: kmSql }).from(C).where(periodo),
-    db().select({ km: kmSql }).from(C).where(lt(C.dia, inicio)),
+    db().select({ km: kmSql }).from(C).where(and(tenda, lt(C.dia, inicio))),
     db().select({ nome: M.nome, numero: M.numero, foto: M.foto, avatar: M.avatar, km: C.km, carona: C.carona, hora: C.criadoEm })
       .from(C).innerJoin(M, eq(M.id, C.membroId)).where(periodo).orderBy(desc(C.criadoEm)).limit(40),
   ]);

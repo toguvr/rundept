@@ -699,9 +699,12 @@ function pular(){ ESTADO.km += 50; ESTADO.kmVisto += 50; if (momento){ momento.k
   novaTenda(TX);   // largada na tenda
   novaBandeira(1100); novaBandeira(-215);
   legenda('Largada na tenda Run Dept · esperando o primeiro check-out', 6000);
+  let QR_ATUAL = '';
   addEventListener('message', e => { const m = e.data || {};
     if (m.rd === 'estado'){ ESTADO.metas = (Array.isArray(m.metas) ? m.metas : []).map(d => ({ km: Number(d.km) || 0, recompensa: String(d.recompensa || ''), item: String(d.item || '') })).filter(d => d.km > 0).sort((a, b) => a.km - b.km); ESTADO.meta = Number(m.meta) || 300; ESTADO.inicio = Number(m.jornada) || 0; ESTADO.semana = m.semana || '';
       publiAtivas(m.publi);
+      // QR da tenda: muda a cada 30 s (só quem está na frente da TV consegue o check-out que conta)
+      if (typeof m.qr === 'string' && m.qr.startsWith('<svg') && m.qr !== QR_ATUAL){ QR_ATUAL = m.qr; const q = document.querySelector('#qr img'); q.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(m.qr); document.querySelector('#qr .url').textContent = 'Só vale aqui na tenda'; }
       if (m.liberados != null && !(CHEGADA && CHEGADA.ok)){ Q.lib = clamp(Number(m.liberados) || 0, 0, LIBERA.length); }
       ligaItens();
       if (m.inicial){ ESTADO.km = ESTADO.kmVisto = Number(m.km) || 0;

@@ -101,6 +101,8 @@ body{min-height:100svh}
 .hist li:last-child{border-bottom:0}
 .hist b{font-family:var(--f-d);font-weight:800;font-size:16px}
 .btn.carona{border-style:dashed;font-size:14px}
+.local{margin:0;padding:10px 12px;border-radius:10px;font-size:12.5px;line-height:1.5;background:rgba(127,127,127,.12);border:1px dashed rgba(127,127,127,.45)}
+.local.sim{background:rgba(46,160,67,.14);border:1px solid rgba(46,160,67,.55);font-weight:600}
 /* stickers pro story (gerados depois do check-out, na ID Run Dept) */
 .stk{display:grid;gap:10px;padding-top:4px}
 .stk-h b{display:block;font-family:var(--f-d);font-weight:800;font-size:18px;letter-spacing:-0.02em}
@@ -251,6 +253,7 @@ body.avaberto{overflow:hidden}
       <section class="box ck" id="checkout" aria-labelledby="h-ck">
         <h2 id="h-ck">Check-out do treino <span class="st" id="ckSt"></span></h2>
         <p class="mut" id="ckTxt" style="margin:0;font-size:13px;line-height:1.6"></p>
+        <p class="local" id="ckLocal" hidden></p>
         <form id="fCk" class="gp" style="gap:12px" hidden>
           <label class="kmin"><span class="sr">Quantos km você fez</span><input id="ckKm" inputmode="decimal" placeholder="0" autocomplete="off"><span>km</span></label>
           <fieldset class="f" style="border:0;margin:0;padding:0;min-width:0"><span>Tempo do treino (opcional)</span>
@@ -262,7 +265,7 @@ body.avaberto{overflow:hidden}
           <div class="quick" id="ckQuick"><button type="button">5</button><button type="button">10</button><button type="button">15</button><button type="button">21,1</button><button type="button">42,2</button></div>
           <button class="btn red wide" type="submit">Fazer check-out</button>
           <button class="btn wide carona" type="button" id="btnCarona">Hoje só vim pra tenda: tô de carona</button>
-          <small class="mut" style="font-size:11px;line-height:1.5">Não treinou e veio só pela resenha (e pelo bolinho da vovó)? Faz o check-out de carona: você aparece no objetivo do crew com 0 km.</small>
+          <small class="mut" style="font-size:11px;line-height:1.5">Não treinou e veio só pela resenha (e pelo bolinho da vovó)? Faz o check-out de carona: pelo QR code da TV, você aparece no objetivo do crew com 0 km.</small>
         </form>
         <p class="msg" id="ckMsg" role="status"></p>
         <div class="stk" id="stk" hidden>
@@ -398,6 +401,17 @@ async function chama(data) {
   catch (e) { return { ok: false, erro: 'Sem conexão. Confere a internet e tenta de novo.' }; }
 }
 const comToken = d => Object.assign({ token: (S.get() || {}).token }, d);
+/* presença na tenda: o QR da TV traz ?t=código; vira um passe (40 min) que faz o check-out contar no objetivo */
+const PASSE = 'rd-presenca';
+const passe = () => { try { const p = JSON.parse(localStorage.getItem(PASSE) || 'null'); return p && p.ate > Date.now() ? p.presenca : ''; } catch (e) { return ''; } };
+(async () => {
+  const q = new URLSearchParams(location.search), t = q.get('t'); if (!t) return; await 0;
+  q.delete('t'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + '#checkout');
+  const r = DEMO ? { ok: true, presenca: 'demo', ate: Date.now() + 2400e3 } : await chama({ action: 'presenca', t });
+  if (r.ok) { try { localStorage.setItem(PASSE, JSON.stringify({ presenca: r.presenca, ate: r.ate })); } catch (e) {} toast('Você tá na tenda! Seu check-out conta pro objetivo do crew.'); }
+  else toast(r.erro || 'Esse QR code já venceu. Escaneia de novo o da TV.', true);
+  if (typeof P !== 'undefined' && P) render();
+})();
 function sessaoAcabou(r) { if (r && r.sair) { S.clear(); mostra('auth'); $('eMsg').className = 'msg bad'; $('eMsg').textContent = r.erro || 'Entra de novo.'; return true; } return false; }
 const hoje = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 
@@ -467,12 +481,16 @@ function render() {
   $('aEmail').textContent = P.email; $('aUser').value = P.email;
   // km
   $('kmMeu').textContent = fmt(P.km); $('kmTreinos').textContent = P.treinos || 0; $('kmCrew').textContent = fmt(CREW && CREW.km);
-  $('hist').innerHTML = (P.historico || []).length ? P.historico.map(h => { const [y, m, d] = h.dia.split('-').map(Number); return `<li><span>${DIAS[new Date(y, m - 1, d).getDay()]} · ${String(d).padStart(2, '0')}.${String(m).padStart(2, '0')}.${String(y).slice(2)}</span><b>${h.carona ? 'de carona' : fmt(h.km) + ' km' + (h.tempo > 0 ? ' · ' + fmtTempo(h.tempo) : '')}</b></li>`; }).join('') : '<li><span class="mut">Seu primeiro check-out aparece aqui.</span></li>';
+  $('hist').innerHTML = (P.historico || []).length ? P.historico.map(h => { const [y, m, d] = h.dia.split('-').map(Number); return `<li><span>${DIAS[new Date(y, m - 1, d).getDay()]} · ${String(d).padStart(2, '0')}.${String(m).padStart(2, '0')}.${String(y).slice(2)}</span><b>${h.carona ? 'de carona' : fmt(h.km) + ' km' + (h.tempo > 0 ? ' · ' + fmtTempo(h.tempo) : '')}${h.presencial ? ' · tenda' : ''}</b></li>`; }).join('') : '<li><span class="mut">Seu primeiro check-out aparece aqui.</span></li>';
   // check-out
   const st = $('ckSt'), box = $('checkout');
   $('stk').hidden = !P.checkoutHoje; if (P.checkoutHoje) stickers();
-  if (P.checkoutHoje) { st.className = 'st done'; st.textContent = 'Feito hoje'; $('ckTxt').textContent = (P.historico[0] || {}).carona ? 'Hoje você tá de carona. Valeu pela presença na tenda! O próximo check-out abre no domingo.' : 'Check-out de hoje feito: ' + fmt((P.historico[0] || {}).km) + ' km. Valeu! O próximo abre no domingo da tenda.'; $('fCk').hidden = true; box.classList.remove('on'); }
-  else if (P.checkoutAberto) { st.className = 'st open'; st.textContent = 'Aberto hoje'; $('ckTxt').textContent = 'Terminou o treino? Coloca quantos km você fez. Soma nos seus km e na conta do crew.'; $('fCk').hidden = false; box.classList.add('on'); }
+  const naTenda = !!passe(), h0 = P.historico[0] || {};
+  $('ckLocal').hidden = !(P.checkoutAberto && (!P.checkoutHoje || !P.checkoutTenda)); $('ckLocal').className = 'local' + (naTenda ? ' sim' : '');
+  $('ckLocal').textContent = naTenda ? '✓ Você tá na tenda: este check-out soma no objetivo do crew' : 'Fora da tenda: fica só no seu histórico. Pra somar no objetivo do crew, faz pelo QR code da TV na tenda.';
+  if (P.checkoutHoje && !(naTenda && !P.checkoutTenda)) { st.className = 'st done'; st.textContent = 'Feito hoje'; $('ckTxt').textContent = !P.checkoutTenda ? 'Check-out de hoje no seu histórico: ' + (h0.carona ? 'de carona' : fmt(h0.km) + ' km') + '. Ele não soma no objetivo do crew: pra isso, escaneia o QR code da TV na tenda.' : h0.carona ? 'Hoje você tá de carona. Valeu pela presença na tenda! O próximo check-out abre no domingo.' : 'Check-out de hoje feito na tenda: ' + fmt(h0.km) + ' km no objetivo do crew. Valeu! O próximo abre no domingo da tenda.'; $('fCk').hidden = true; box.classList.remove('on'); }
+  else if (P.checkoutHoje) { st.className = 'st open'; st.textContent = 'Na tenda'; $('ckTxt').textContent = 'Seu check-out de hoje ficou só no histórico. Agora que você tá na tenda, faz de novo aqui pra somar no objetivo do crew.'; $('fCk').hidden = false; box.classList.add('on'); }
+  else if (P.checkoutAberto) { st.className = 'st open'; st.textContent = naTenda ? 'Na tenda' : 'Aberto hoje'; $('ckTxt').textContent = naTenda ? 'Terminou o treino? Coloca quantos km você fez. Soma nos seus km e no objetivo do crew.' : 'Terminou o treino? Coloca quantos km você fez. Fica no seu histórico.'; $('fCk').hidden = false; box.classList.add('on'); }
   else { st.className = 'st closed'; st.textContent = 'Fechado'; $('ckTxt').textContent = 'O check-out abre no domingo da tenda (a partir das 07h00, no Barreira Cravo) e nos dias de sessão do crew.'; $('fCk').hidden = true; box.classList.remove('on'); }
   // card
   $('cNome').value = P.nome || ''; $('cIg').value = P.instagram || ''; $('cMostrar').checked = P.mostrar === 'sim' || P.revisar === 'sim';
@@ -645,14 +663,14 @@ $('fCk').addEventListener('submit', async e => {
   if ([th, tm, ts].some(isNaN) || th > 12 || tm > 59 || ts > 59) { m.className = 'msg bad'; m.textContent = 'Confere o tempo: minutos e segundos vão de 0 a 59.'; return; }
   const tempo = th || tm || ts ? th + ':' + String(tm).padStart(2, '0') + ':' + String(ts).padStart(2, '0') : '';
   const b = e.target.querySelector('[type=submit]'); b.disabled = true; m.className = 'msg'; m.textContent = 'Somando…';
-  const r = await chama(comToken({ action: 'checkin', km: v, tempo }));
+  const r = await chama(comToken({ action: 'checkin', km: v, tempo, presenca: passe() }));
   b.disabled = false; if (sessaoAcabou(r)) return;
   if (!r.ok) { m.className = 'msg bad'; m.textContent = r.erro; return; }
   m.textContent = ''; P = r.perfil; CREW = r.crew; render(); RD_CREW.countUp($('kmMeu'), P.km, 900); toast(r.aviso || 'Check-out feito.'); $('ckKm').value = ''; ['ckH', 'ckMin', 'ckSeg'].forEach(id => $(id).value = '');
 });
 $('btnCarona').addEventListener('click', async () => {
   const m = $('ckMsg'), b = $('btnCarona'); b.disabled = true; m.className = 'msg'; m.textContent = 'Subindo na carona…';
-  const r = await chama(comToken({ action: 'checkin', carona: true }));
+  const r = await chama(comToken({ action: 'checkin', carona: true, presenca: passe() }));
   b.disabled = false; if (sessaoAcabou(r)) return;
   if (!r.ok) { m.className = 'msg bad'; m.textContent = r.erro; return; }
   m.textContent = ''; P = r.perfil; CREW = r.crew; render(); toast(r.aviso || 'Check-out de carona feito.');
