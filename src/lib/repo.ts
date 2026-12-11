@@ -302,7 +302,7 @@ export async function meuCard(d: Record<string, unknown>) {
 }
 
 /* personagem (assets/js/avatar.js): sexo.camisa.short.pele.olhos.rosto.cabelo.boné.barba.óculos.tênis.tatuagens */
-const AV_MAX = [8, 8, 8, 7, 8, 16, 16, 8, 16, 8];
+const AV_MAX = [8, 8, 8, 7, 8, 24, 16, 8, 16, 64];   // cabelo: 16 no masculino, 24 no feminino (o avatar.js corta)
 export function normAvatar(v: unknown): string {
   const t = String(v ?? '').trim();
   if (!t) return '';

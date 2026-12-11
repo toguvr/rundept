@@ -24,19 +24,23 @@ window.RD_AVATAR = (() => {
     pele: { nome: 'Pele', itens: ['Muito clara', 'Clara', 'Oliva clara', 'Bronzeada', 'Morena', 'Morena escura', 'Negra', 'Negra retinta'] },
     olhos: { nome: 'Olhos', itens: ['Castanhos', 'Escuros', 'Mel', 'Verdes', 'Azuis', 'Cinzas', 'Azul-claros'] },
     rosto: { nome: 'Rosto', itens: ['Tranquilo', 'Sorrisão', 'Focado', 'Suave', 'Lábios marcados', 'Meio sorriso', 'Cansado e feliz', 'Piscadinha'] },
-    cabelo: { nome: 'Cabelo', sem: 'Careca', itens: ['Raspado', 'Degradê cacheado', 'Twists', 'Black power', 'Rabo de cavalo', 'Cacheado curto', 'Tranças', 'Ondulado claro',
-      'Máquina zero', 'Máquina com risco', 'Degradê baixo', 'Social curto', 'Caesar', 'Espetado', 'Platinado', 'Moicano curto'] },
+    cabelo: { nome: 'Cabelo', sem: 'Careca', m: ['Raspado', 'Degradê cacheado', 'Twists', 'Black power', 'Rabo de cavalo', 'Cacheado curto', 'Tranças', 'Ondulado claro',
+      'Máquina zero', 'Máquina com risco', 'Degradê baixo', 'Social curto', 'Caesar', 'Espetado', 'Platinado', 'Moicano curto'],
+      f: ['Liso longo', 'Ondulado longo', 'Cacheado volumoso', 'Black power', 'Chanel', 'Pixie', 'Rabo de cavalo alto', 'Rabo baixo', 'Tranças boxeadora', 'Franja desfiada', 'Dreads', 'Coque alto',
+      'Liso longo escuro', 'Ondulado longo escuro', 'Cacheado volumoso escuro', 'Black power escuro', 'Chanel escuro', 'Pixie escuro', 'Rabo de cavalo alto escuro', 'Rabo baixo escuro', 'Tranças boxeadora escuras', 'Franja desfiada escura', 'Dreads escuros', 'Coque alto escuro'] },
     bone: { nome: 'Boné', sem: 'Sem boné', itens: ['Boné 5 painéis preto', 'Boné vermelho', 'Viseira', 'Bucket vermelho', 'Boné para trás', 'Faixa vermelha', 'Gorro', 'Trucker',
       'Boné preto "Rd."', 'Boné vermelho "Rd."', 'Viseira "Run Dept."', 'Bucket "Rd."', 'Boné para trás preto', 'Faixa "Rd."', 'Gorro "Rd."', 'Trucker "Run Dept."'] },
     barba: { nome: 'Barba', sem: 'Sem barba', itens: ['Por fazer', 'Curta', 'Lenhador', 'Cavanhaque', 'Bigode', 'Contorno', 'Bigode + mosca', 'Cheia'] },
     oculos: { nome: 'Óculos', sem: 'Sem óculos', itens: ['Esportivo espelhado', 'Máscara vermelha', 'Redondo de grau', 'Retangular de grau', 'Wayfarer', 'Grandão', 'Aviador', 'Na testa',
       'Esportivo branco', 'Quadrado branco', 'Meia armação espelhado', 'Máscara azul', 'Redondo amarelo', 'Clubmaster', 'Futurista prata', 'Esportivo vermelho'] },
-    tenis: { nome: 'Tênis', sem: 'Descalço', itens: ['Amortecido preto', 'Placa de carbono', 'Treino branco', 'Retrô cinza', 'Knit vermelho', 'Couro branco', 'Lona cano alto', 'Neon de prova'] },
+    tenis: { nome: 'Tênis', sem: 'Descalço', itens: ["Modelo 01 · laranja com verde", "Modelo 02 · verde-limão", "Modelo 03 · vermelho com azul", "Modelo 04 · laranja", "Modelo 05 · azul-claro com coral", "Modelo 06 · vermelho", "Modelo 07 · azul com rosa", "Modelo 08 · cinza com verde-limão", "Modelo 09 · vermelho com coral", "Modelo 10 · grafite com laranja", "Modelo 11 · roxo com verde-limão", "Modelo 12 · azul com branco", "Modelo 13 · laranja", "Modelo 14 · verde-limão com verde", "Modelo 15 · branco com cinza", "Modelo 16 · cinza", "Modelo 17 · branco com laranja", "Modelo 18 · verde-limão com verde", "Modelo 19 · branco com azul", "Modelo 20 · azul-claro", "Modelo 21 · verde com azul", "Modelo 22 · vermelho com laranja", "Modelo 23 · cinza com grafite", "Modelo 24 · azul-claro com roxo", "Modelo 25 · vermelho", "Modelo 26 · grafite com verde-limão", "Modelo 27 · vermelho com branco", "Modelo 28 · branco com amarelo", "Modelo 29 · amarelo com laranja", "Modelo 30 · azul com vermelho", "Modelo 31 · branco com rosa", "Modelo 32 · azul", "Modelo 33 · verde-limão com branco", "Modelo 34 · coral com vermelho", "Modelo 35 · azul", "Modelo 36 · verde-limão com verde", "Modelo 37 · laranja com branco", "Modelo 38 · azul-claro", "Modelo 39 · branco com coral", "Modelo 40 · verde com branco", "Modelo 41 · vermelho com branco", "Modelo 42 · grafite com cinza", "Modelo 43 · amarelo com rosa", "Modelo 44 · azul com coral", "Modelo 45 · verde-limão com amarelo", "Modelo 46 · branco com roxo", "Modelo 47 · branco com laranja", "Modelo 48 · grafite com azul", "Modelo 49 · branco com cinza", "Modelo 50 · rosa com amarelo", "Modelo 51 · vermelho com coral", "Modelo 52 · verde com azul-claro", "Modelo 53 · verde com azul-claro", "Modelo 54 · laranja com branco", "Modelo 55 · roxo com rosa", "Modelo 56 · azul-claro com branco", "Modelo 57 · vermelho com branco", "Modelo 58 · verde-limão", "Modelo 59 · branco com verde-limão", "Modelo 60 · branco com azul", "Modelo 61 · grafite com coral", "Modelo 62 · azul-claro com verde", "Modelo 63 · branco com roxo", "Modelo 64 · grafite com azul-claro"] },
     tatuagens: { nome: 'Tatuagens', m: T_M, f: T_F, grupos: [['Braços e corpo', 1, 16], ['Old school', 17, 24], ['Pernas', 25, 32], ['Tronco', 33, 40]] }
   };
   const OLHOS = [null, [52, 32, 22], [176, 112, 40], [60, 140, 74], [62, 122, 200], [128, 140, 150], [110, 186, 236]];
   const PADRAO = { g: 'm', camisa: 1, short: 1, pele: 5, olhos: 1, rosto: 1, cabelo: 0, bone: 0, barba: 0, oculos: 0, tenis: 3, tatuagens: [] };
-  const MAX = { camisa: 8, short: 8, pele: 8, olhos: 7, rosto: 8, cabelo: 16, bone: 16, barba: 8, oculos: 16, tenis: 8 };
+  const MAX = { camisa: 8, short: 8, pele: 8, olhos: 7, rosto: 8, cabelo: 16, bone: 16, barba: 8, oculos: 16, tenis: 64 };
+  // o corpo feminino tem os próprios cabelos e não tem barba
+  const max = (k, g) => g === 'f' && k === 'cabelo' ? 24 : g === 'f' && k === 'barba' ? 0 : MAX[k];
 
   function ler(cod) {
     if (!cod) return null;
@@ -47,8 +51,9 @@ window.RD_AVATAR = (() => {
       const v = p[i]; if (v === undefined || v === '') return;
       if (k === 'g') o.g = v === 'f' ? 'f' : 'm';
       else if (k === 'tatuagens') o.tatuagens = v.split('-').map(Number).filter(n => n >= 1 && n <= 40);
-      else o[k] = Math.max(0, Math.min(MAX[k], parseInt(v, 10) || 0));
+      else o[k] = Math.max(0, parseInt(v, 10) || 0);
     });
+    Object.keys(MAX).forEach(k => { o[k] = Math.min(max(k, o.g), o[k]); });
     ['short', 'pele', 'olhos', 'rosto'].forEach(k => { if (!o[k]) o[k] = PADRAO[k]; });
     return o;
   }
@@ -73,7 +78,7 @@ window.RD_AVATAR = (() => {
     const ctx = cv.getContext('2d', { willReadFrequently: true }); ctx.imageSmoothingEnabled = false;
     const [corpo, cam, sho, rosto, iris, cab, bon, bar, ocu, ten, tat, P] = await Promise.all([
       img('corpo_' + g), o.camisa ? img('camisa_' + g) : null, img('short_' + g), img('rosto_' + g), o.olhos > 1 ? img('iris_' + g) : null,
-      o.cabelo ? img('cabelo_' + g) : null, o.bone ? img('bone_' + g) : null, o.barba ? img('barba_' + g) : null, o.oculos ? img('oculos_' + g) : null,
+      o.cabelo ? img('cabelo_' + g) : null, o.bone ? img('bone_' + g) : null, o.barba && g === 'm' ? img('barba_' + g) : null, o.oculos ? img('oculos_' + g) : null,
       o.tenis ? img('tenis') : null, o.tatuagens.length ? img('tatuagem_' + g) : null, pele()]);
     ctx.clearRect(0, 0, W, H);
     quadro(ctx, corpo, 0); quadro(ctx, sho, o.short - 1); quadro(ctx, cam, o.camisa - 1); quadro(ctx, rosto, o.rosto - 1);
@@ -146,9 +151,15 @@ window.RD_AVATAR = (() => {
     }
     return () => { R.vivo = false; clearTimeout(R.t); set(false); el.classList.remove('rd-rev'); };
   }
+  // miniatura lateral do tênis (desenho do modelo), para a escolha no criador
+  const TL = [160, 96];
+  async function lado(n) {
+    const im = await img('tenis_lado'); const cv = document.createElement('canvas'); cv.width = TL[0]; cv.height = TL[1];
+    if (im) cv.getContext('2d').drawImage(im, (n - 1) * TL[0], 0, TL[0], TL[1], 0, 0, TL[0], TL[1]); return cv;
+  }
   function elemento(cod, cls) {
     const cv = document.createElement('canvas'); cv.className = 'rd-avatar' + (cls ? ' ' + cls : ''); cv.width = W; cv.height = H;
     cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Personagem do membro'); desenhar(cv, cod); return cv;
   }
-  return { W, H, CAMPOS, OPCOES, PADRAO, MAX, ler, codigo, desenhar, elemento, cena, revezar };
+  return { W, H, CAMPOS, OPCOES, PADRAO, MAX, max, ler, codigo, desenhar, elemento, cena, revezar, lado };
 })();

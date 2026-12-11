@@ -178,6 +178,9 @@ details.conta summary::-webkit-details-marker{display:none}
 .avops button[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
 .avops button canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
 .avops button .sem{position:absolute;inset:0;display:grid;place-items:center;padding:4px;text-align:center;font-family:var(--f-m);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#8a877f}
+.avops button.lado{aspect-ratio:5/3;background:#ECE9E1}
+.avops button.lado .sem{color:#555}
+.avops button.lado canvas{object-fit:contain}
 .avops .grp{grid-column:1/-1;margin:8px 0 0;font-family:var(--f-m);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#a8a49b}
 body.avaberto{overflow:hidden}
 .mph .rd-cena{border-radius:inherit}
@@ -699,7 +702,7 @@ function avNomeDe(k, v) {
   if (k === 'tatuagens') return v.length ? v.map(n => avLista(k)[n - 1]).join(' + ') : 'Sem tatuagem';
   return v ? avLista(k)[v - 1] : (o.sem || 'Sem');
 }
-const avValores = k => k === 'g' ? ['m', 'f'] : (AV_OPC.includes(k) ? [0] : []).concat(Array.from({ length: AV.MAX[k] }, (_, i) => i + 1));
+const avValores = k => k === 'g' ? ['m', 'f'] : (AV_OPC.includes(k) ? [0] : []).concat(Array.from({ length: AV.max(k, avCfg.g) }, (_, i) => i + 1));
 async function avMini(btn, c, k, g0) {
   const off = document.createElement('canvas'); await AV.desenhar(off, c); if (g0 !== avGen) return;
   const [x, y, w, h] = k === 'tatuagens' ? AV_CROP_T(c.tatuagens[0]) : AV_CROP[k], q = Math.max(w, h), cv = document.createElement('canvas'); cv.width = q; cv.height = q;
@@ -708,11 +711,14 @@ async function avMini(btn, c, k, g0) {
 function avBotao(v, sel, rotulo, c) {
   const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v;
   b.setAttribute('aria-pressed', String(sel)); b.setAttribute('aria-label', rotulo); b.title = rotulo;
-  if (c) avMini(b, c, avTab, avGen); else b.innerHTML = '<span class="sem">' + avEsc(rotulo) + '</span>';
+  if (c && avTab === 'tenis') { const g0 = avGen; AV.lado(v).then(cv => { if (g0 === avGen) { b.classList.add('lado'); b.appendChild(cv); } }); }
+  else if (c) avMini(b, c, avTab, avGen); else b.innerHTML = '<span class="sem">' + avEsc(rotulo) + '</span>';
+  if (avTab === 'tenis') b.classList.add('lado');
   return b;
 }
 function avTabsRender() {
-  $('avTabs').innerHTML = AV_TABS.map(k => `<button type="button" role="tab" data-k="${k}" aria-selected="${k === avTab}">${AV.OPCOES[k].nome}${k === 'tatuagens' && avCfg.tatuagens.length ? ' · ' + avCfg.tatuagens.length : ''}</button>`).join('');
+  if (avCfg.g === 'f' && avTab === 'barba') avTab = 'cabelo';
+  $('avTabs').innerHTML = AV_TABS.filter(k => !(k === 'barba' && avCfg.g === 'f')).map(k => `<button type="button" role="tab" data-k="${k}" aria-selected="${k === avTab}">${AV.OPCOES[k].nome}${k === 'tatuagens' && avCfg.tatuagens.length ? ' · ' + avCfg.tatuagens.length : ''}</button>`).join('');
 }
 function avOpsRender() {
   const box = $('avOps'); ++avGen; box.innerHTML = '';
@@ -752,13 +758,13 @@ $('avOps').addEventListener('click', e => {
     avTabsRender(); avPv(); return;
   }
   avCfg[avTab] = avTab === 'g' ? b.dataset.v : Number(b.dataset.v);
-  if (avTab === 'g' && avCfg.g === 'f') avCfg.barba = 0;
+  if (avTab === 'g') { if (avCfg.g === 'f') avCfg.barba = 0; avCfg.cabelo = Math.min(avCfg.cabelo, AV.max('cabelo', avCfg.g)); avTabsRender(); }
   avPv(); avOpsRender();
 });
 $('avSorte').addEventListener('click', () => {
   const r = n => 1 + Math.floor(Math.random() * n), talvez = (p, n) => Math.random() < p ? r(n) : 0, g = Math.random() < .5 ? 'm' : 'f';
   const t = []; for (let i = 0, n = Math.random() < .55 ? 1 + Math.floor(Math.random() * 3) : 0; i < n; i++) { const x = r(40); if (!t.includes(x)) t.push(x); }
-  avCfg = { g, camisa: Math.random() < .12 ? 0 : r(8), short: r(8), pele: r(8), olhos: Math.random() < .6 ? 1 : r(7), rosto: r(8), cabelo: talvez(.85, 16), bone: talvez(.4, 16), barba: g === 'm' ? talvez(.5, 8) : 0, oculos: talvez(.35, 16), tenis: r(8), tatuagens: t.sort((a, z) => a - z) };
+  avCfg = { g, camisa: Math.random() < .12 ? 0 : r(8), short: r(8), pele: r(8), olhos: Math.random() < .6 ? 1 : r(7), rosto: r(8), cabelo: talvez(.85, g === 'f' ? 24 : 16), bone: talvez(.4, 16), barba: g === 'm' ? talvez(.5, 8) : 0, oculos: talvez(.35, 16), tenis: r(64), tatuagens: t.sort((a, z) => a - z) };
   avTabsRender(); avOpsRender(); avPv();
 });
 $('avZerar').addEventListener('click', () => { avCfg = avNovo(); avTabsRender(); avOpsRender(); avPv(); });
