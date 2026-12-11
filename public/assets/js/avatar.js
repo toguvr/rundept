@@ -2,6 +2,7 @@
    Código: sexo.camisa.short.pele.olhos.rosto.cabelo.boné.barba.óculos.tênis.tatuagens
    ex.: "m.1.3.4.1.2.11.10.8.9.6.17-33"  (0 = sem; tatuagens separadas por "-") */
 window.RD_AVATAR = (() => {
+  const V = '?v=20261211';   // troque quando as imagens do personagem mudarem (o navegador guarda /assets por 7 dias)
   const base = (document.currentScript && document.currentScript.src || '').replace(/js\/avatar\.js.*$/, 'avatar/');
   const W = 192, H = 384;
   const CAMPOS = ['g', 'camisa', 'short', 'pele', 'olhos', 'rosto', 'cabelo', 'bone', 'barba', 'oculos', 'tenis', 'tatuagens'];
@@ -60,9 +61,9 @@ window.RD_AVATAR = (() => {
   const codigo = o => CAMPOS.map(k => k === 'tatuagens' ? ((o.tatuagens || []).join('-') || '0') : (o[k] ?? PADRAO[k])).join('.');
 
   const cache = {};
-  const img = n => cache[n] || (cache[n] = new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = base + n + '.png'; }));
+  const img = n => cache[n] || (cache[n] = new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = base + n + '.png' + V; }));
   let peles = null;
-  const pele = () => peles || (peles = fetch(base + 'pele.json').then(r => r.json()).catch(() => null));
+  const pele = () => peles || (peles = fetch(base + 'pele.json' + V).then(r => r.json()).catch(() => null));
   const ehPele = (r, g, b) => {
     const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
     if (mx < 77 || d < 1) return false;

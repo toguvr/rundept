@@ -26,7 +26,7 @@ function carregaAvatar(): Promise<RdAvatar | null> {
   const w = window as unknown as { RD_AVATAR?: RdAvatar };
   if (w.RD_AVATAR) return Promise.resolve(w.RD_AVATAR);
   return avatarJs || (avatarJs = new Promise(ok => {
-    const sc = document.createElement('script'); sc.src = '/assets/js/avatar.js';
+    const sc = document.createElement('script'); sc.src = '/assets/js/avatar.js?v=20261211';
     sc.onload = () => ok(w.RD_AVATAR || null); sc.onerror = () => ok(null);
     document.head.appendChild(sc);
   }));
