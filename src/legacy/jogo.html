@@ -288,9 +288,11 @@ const LIBERA = [   // ordem de liberação. x/base em px da tenda (1x); fora = �
   { id: 'massaf',   nome: 'Massagista 2',      onde: 'fora', dx: 845, quem: 'massaf', k: 196 / 961 },
 ];
 const PABLO_K = 205 / 657;                              // escala do Pablo (em pé = altura dos corredores)
-const FALAS = ['OLHA A FOTO!', 'OLHA A FOTO!', 'BORA CORRER!', 'COLOCA RITMO!', 'PISA FORTE!', 'RUN DEPT NÃO PARA!', 'HIDRATA E VOLTA!', 'ESSE PACE TÁ LINDO!',
-               'MAIS UM KM, CREW!', 'RESPIRA E VAI!', 'TÁ VOANDO!', 'VAMO QUE VAMO!', 'CABEÇA ERGUIDA!', 'SÓ MAIS UM POUCO!'];
-const SAIDA = ['OLHA A FOTO!', 'BORA CORRER!', 'COLOCA RITMO!', 'PISA FORTE!', 'VAI, CREW!', 'TÁ VOANDO!'];
+// frases do Pablo (megafone na tenda)
+const FOTO_FALAS = ['OLHA A FOTO!', 'SEM CARA FEIA PRA FOTO, FAZ FAVOR...'];   // estas chamam o Caio pra foto
+const FALAS = ['BOTA RITMO!', 'TEM ÁGUA GELADINHA AQUI HEIN?!', 'CAFEZIN? VAI?', 'VÃO BORA!', 'AQUI É RUNDEPT, SE LIGÔ?', 'BOOOOOOA!',
+               'SEM CARA FEIA PRA FOTO, FAZ FAVOR...', 'OLHA A FOTO!'];
+const SAIDA = ['VÃO BORA!', 'BOTA RITMO!', 'BOOOOOOA!', 'AQUI É RUNDEPT, SE LIGÔ?'];
 const CAIO_K = 205 / 650;                               // Caio fotógrafo, fixo em todas as tendas
 const CAIO_X = 590;                                     // posição dele: logo depois do Pablo, sempre virado pra esquerda (de onde a dupla vem)
 let flashT = 0;                                         // clarão do flash na tela
@@ -313,7 +315,7 @@ function poeNaTenda(id){ Q.extra.add(id); TENDAS.forEach(t => t.itens.add(id)); 
 function novaTenda(wx){ const t = { wx, itens: itensAgora(), pose: 'pablo5', fala: null, falaT: 0, poseT: 0, toalha: Math.random() < .5,
   caio: 'caio8', caioT: 0, foto: 0, cv: null, cdx: 0 }; TENDAS.push(t); return t; }
 function disparar(t, ajoelhado){ t.caio = ajoelhado ? 'caio5' : 'caio3'; t.caioT = 380; flashT = 1; t.depoisFoto = ajoelhado ? 'caio4' : 'caio2'; }
-function falar(t, txt, ms = 2600){ t.fala = txt; t.falaT = ms; if (txt === 'OLHA A FOTO!' && !t.cv) t.foto = 500; }
+function falar(t, txt, ms = 2600){ t.fala = txt; t.falaT = ms; if (FOTO_FALAS.includes(txt) && !t.cv) t.foto = 500; }
 function spr(n){ return IMG['sprites/' + n + '.png']; }
 function desenhaSp(im, x, base, h){ if (!im) return; const w = im.width * h / im.height;
   g.drawImage(im, Math.round(x - w / 2), Math.round(base - h), Math.round(w), Math.round(h)); }
@@ -332,7 +334,7 @@ function passoTendas(dt){
     t.poseT -= dt * 1000;
     const chegando = (modo === 'rumo' && rumo === t) || (modo === 'largada' && x < 400);
     const aqui = modo === 'pausa' && Math.abs(x - TX) < 80;
-    if (chegando && x < 760 && !t.saudou){ t.saudou = true; t.pose = Math.random() < .5 ? 'pablo1' : 'pablo2'; t.poseT = 1800; falar(t, Math.random() < .5 ? 'OLHA A FOTO!' : FALAS[Math.floor(Math.random() * FALAS.length)]); }
+    if (chegando && x < 760 && !t.saudou){ t.saudou = true; t.pose = Math.random() < .5 ? 'pablo1' : 'pablo2'; t.poseT = 1800; falar(t, Math.random() < .5 ? FOTO_FALAS[Math.floor(Math.random() * FOTO_FALAS.length)] : FALAS[Math.floor(Math.random() * FALAS.length)]); }
     if (aqui && t.poseT <= 0){ t.pose = ['pablo3', 'pablo6', 'pablo4', 'pablo8', 'pablo7', 'pablo1'][Math.floor(Math.random() * 6)]; t.poseT = 1600 + Math.random() * 900;
       if (!t.fala && Math.random() < .45) falar(t, FALAS[Math.floor(Math.random() * FALAS.length)], 2200); }
     if (t.saudou && !aqui && !chegando && !t.despediu && modo !== 'largada'){ t.despediu = true; t.pose = 'pablo2'; t.poseT = 1500; falar(t, SAIDA[Math.floor(Math.random() * SAIDA.length)], 2200); }
@@ -349,7 +351,7 @@ function passoTendas(dt){
       else { t.cv = 'sai'; }
     }
     else if (t.cv === 'sai'){ t.cdx += dt * 420; t.caio = 'caio8'; if (t.cdx > 520){ t.cv = null; } }
-    if (modo === 'largada' && !t.saudou && x < 400 && FILA.length){ t.saudou = true; falar(t, 'BORA CORRER!'); t.pose = 'pablo1'; t.poseT = 2000; }
+    if (modo === 'largada' && !t.saudou && x < 400 && FILA.length){ t.saudou = true; falar(t, 'VÃO BORA!'); t.pose = 'pablo1'; t.poseT = 2000; }
   });
 }
 function desenharTendas(){
