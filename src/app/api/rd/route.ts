@@ -45,6 +45,8 @@ const ACOES: Record<string, { f: Acao; atualiza?: boolean }> = {
   eu: { f: R.eu },
   checkin: { f: R.checkin, atualiza: true },
   presenca: { f: R.presenca },
+  raspadinha: { f: R.raspadinha },
+  raspei: { f: R.raspei },
   meuCard: { f: R.meuCard, atualiza: true },
   meuAvatar: { f: R.meuAvatar, atualiza: true },
   trocarSenha: { f: R.trocarSenha },
@@ -87,6 +89,9 @@ async function admin(d: Record<string, unknown>) {
     return R.dadosAdmin(`Membro Nº ${String(Number(m.numero)).padStart(2, '0')} salvo. O site já está atualizado.`);
   }
   if (op === 'apagarCheckins') { const n = await R.apagarCheckins(d); atualizaSite(); return R.dadosAdmin(`${n} check-out${n === 1 ? '' : 's'} apagado${n === 1 ? '' : 's'}.`); }
+  if (op === 'salvarRaspadinha') { await R.salvarRaspadinha((d.raspadinha || {}) as Record<string, unknown>); return R.dadosAdmin('Raspadinha salva.'); }
+  if (op === 'novaRaspadinha') { await R.novaRaspadinha(); return R.dadosAdmin('Raspadinha zerada: todo mundo pode raspar de novo.'); }
+  if (op === 'entregaRaspadinha') { await R.entregaRaspadinha(d); return R.dadosAdmin(d.entregue === true ? 'Marcado como entregue.' : 'Marcado como não entregue.'); }
   if (op === 'removerMembro') { await R.removerMembro(d.numero); atualizaSite(); return R.dadosAdmin('Membro removido.'); }
   return { ok: false, erro: 'Operação desconhecida.' };
 }

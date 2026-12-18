@@ -29,6 +29,13 @@
       "when": 1796998653828,
       "tag": "0003_presencial",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797624762296,
+      "tag": "0004_raspadinha",
+      "breakpoints": true
     }
   ]
 }

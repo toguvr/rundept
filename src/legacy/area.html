@@ -210,7 +210,7 @@ body.avaberto{overflow:hidden}
       <p class="msg" id="eMsg" role="status"></p>
       <button class="btn link" type="button" data-view="fCodigo" style="justify-self:start">Primeiro acesso ou esqueci minha senha</button>
       <div class="sep">Ainda não é do crew</div>
-      <a class="btn wide" href="../cadastro/">Fazer cadastro</a>
+      <a class="btn wide" href="../cadastro/" id="lnkCad">Fazer cadastro</a>
       <div class="demo" id="demoBox" hidden><span><b style="color:var(--paper)">Em breve.</b> A área do membro ainda não está ligada ao banco do site.</span></div>
     </form>
 
@@ -420,6 +420,7 @@ function mostra(v) { $('vAuth').hidden = v !== 'auth'; $('vApp').hidden = v !== 
 document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { ['fEntrar','fCodigo'].forEach(id => $(id).hidden = id !== b.dataset.view); if (b.dataset.view === 'fCodigo' && $('eEmail').value) $('cEmail').value = $('eEmail').value; }));
 document.querySelectorAll('[data-ver]').forEach(b => b.addEventListener('click', () => { const i = b.parentNode.querySelector('input'); i.type = i.type === 'password' ? 'text' : 'password'; b.textContent = i.type === 'password' ? 'Ver' : 'Ocultar'; }));
 if (!C.api) $('demoBox').hidden = false;
+if (new URLSearchParams(location.search).get('volta') === 'raspadinha') { $('lnkCad').href = '../cadastro/?volta=raspadinha'; }
 if (location.search.includes('primeiro')) $('fEntrar').querySelector('[data-view]').click();
 
 function entrou(r) {
@@ -427,6 +428,7 @@ function entrou(r) {
   P = r.perfil; CREW = r.crew;
   const volta = new URLSearchParams(location.search).get('volta');
   if (volta === 'membros') { location.href = '../membros/' + location.hash; return; }
+  if (volta === 'raspadinha') { location.href = '../raspadinha/'; return; }
   render(); mostra('app');
   if (location.hash) setTimeout(() => { const el = document.querySelector(location.hash); if (el) el.scrollIntoView(); }, 60);
 }

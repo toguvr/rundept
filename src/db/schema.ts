@@ -77,3 +77,17 @@ export const config = pgTable('config', {
   chave: text('chave').primaryKey(),
   valor: text('valor').notNull().default(''),
 });
+
+// raspadinha: uma linha por membro por campanha (o painel abre campanha nova quando quer zerar quem já raspou).
+// Os prêmios e as quantidades ficam no config (chave "raspadinha"); o estoque é quantidade - linhas já sorteadas.
+export const raspadinhas = pgTable('raspadinhas', {
+  id: serial('id').primaryKey(),
+  campanha: text('campanha').notNull(),
+  membroId: integer('membro_id').notNull().references(() => membros.id, { onDelete: 'cascade' }),
+  premioId: text('premio_id').notNull().default(''),   // '' = não foi dessa vez
+  premio: text('premio').notNull().default(''),         // nome do prêmio na hora do sorteio
+  tipo: text('tipo').notNull().default(''),             // fisico | moldura | ''
+  revelada: boolean('revelada').notNull().default(false),
+  entregue: boolean('entregue').notNull().default(false),
+  criadoEm: timestamp('criado_em', { withTimezone: true }).notNull().defaultNow(),
+}, t => [uniqueIndex('raspadinhas_campanha_membro').on(t.campanha, t.membroId), index('raspadinhas_campanha_premio').on(t.campanha, t.premioId)]);

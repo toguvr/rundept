@@ -73,6 +73,8 @@ export default function CadastroForm({ whatsapp }: { whatsapp: string }) {
     if (r.token) {
       try { localStorage.setItem('rd-sessao', JSON.stringify({ token: r.token, nome, codigo: r.codigo })); document.documentElement.classList.add('logado'); } catch { /* ignora */ }
     }
+    // veio do QR da raspadinha: volta direto para raspar
+    if (r.token && new URLSearchParams(location.search).get('volta') === 'raspadinha') { location.href = '/raspadinha/'; return; }
     let codigo = '', numero = 'Nº —', titulo: string | null = null;
     if ('numero' in r && r.numero != null) { codigo = String(r.numero).padStart(2, '0'); numero = 'Nº ' + codigo; }
     else if ('semApi' in r && r.semApi) numero = 'Nº 00';

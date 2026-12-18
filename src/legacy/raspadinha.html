@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Raspadinha · Run Dept.</title>
+<meta name="description" content="Raspadinha da Run Dept.: entre na sua conta, raspe e veja o que você ganhou.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://www.rundept.com.br/raspadinha/">
+<meta name="theme-color" content="#0B0B0B">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Geist+Mono:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="../assets/css/style.css">
+<style>
+body{min-height:100svh;display:grid;grid-template-rows:auto 1fr auto}
+.top{display:flex;justify-content:space-between;align-items:center;padding:16px clamp(16px,4vw,40px)}
+.top .logo{width:108px}
+.top a.sm{font-size:12px;color:#bdb9b0}
+main{display:grid;justify-items:center;align-content:start;gap:22px;padding:8px 16px 48px}
+.k{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#bdb9b0;margin:0;text-align:center}
+.h1{font-family:var(--f-d);font-weight:800;letter-spacing:-0.045em;line-height:.95;margin:0;font-size:clamp(40px,11vw,72px);text-align:center;text-wrap:balance}
+.sub{margin:0;max-width:34ch;text-align:center;color:#bdb9b0;font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:999px;border:1px solid rgba(237,233,225,.3);background:transparent;color:var(--paper);font-family:var(--f-d);font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--paper)}
+.btn.fill{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.btn.red{background:var(--red);border-color:var(--red)}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.acts{display:grid;gap:10px;width:min(100%,360px)}
+.msgbox{display:grid;gap:14px;justify-items:center;width:min(100%,380px);padding:26px 22px;border-radius:24px;background:#121211;border:1px solid var(--line);text-align:center}
+.msgbox p{margin:0;color:#bdb9b0;font-size:13px}
+
+/* a raspadinha */
+.ticket{position:relative;width:min(100%,360px);aspect-ratio:3/4;border-radius:26px;overflow:hidden;background:#151513;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.55);user-select:none;-webkit-user-select:none;touch-action:none}
+.premio{position:absolute;inset:0;display:grid;grid-template-rows:1fr auto;justify-items:center;align-items:center;gap:10px;padding:26px 20px 24px;text-align:center;background:radial-gradient(circle at 50% 30%,#2a1a12,#121211 70%)}
+.premio.nao{background:radial-gradient(circle at 50% 30%,#1f1f1d,#121211 70%)}
+.premio .img{width:78%;max-height:100%;aspect-ratio:1;object-fit:contain;border-radius:16px}
+.premio .ico{font-size:110px;line-height:1}
+.premio .tx{display:grid;gap:6px}
+.premio .tx small{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#f3a7aa}
+.premio.nao .tx small{color:#bdb9b0}
+.premio .tx b{font-family:var(--f-d);font-weight:800;font-size:26px;line-height:1.02;letter-spacing:-0.03em;text-wrap:balance}
+#capa{position:absolute;inset:0;width:100%;height:100%;cursor:grab;transition:opacity .6s}
+#capa.some{opacity:0;pointer-events:none}
+.dica{font-size:12px;color:#8a877f;margin:0;text-align:center}
+
+.ret{display:grid;gap:8px;width:min(100%,380px);padding:18px;border-radius:20px;background:#1a0f0f;border:1px solid rgba(225,29,36,.45);text-align:center}
+.ret b{font-family:var(--f-d);font-size:18px}
+.ret p{margin:0;font-size:13px;color:#d9d4ca}
+.ret .who{display:inline-flex;justify-self:center;gap:8px;align-items:center;padding:6px 12px;border-radius:999px;background:var(--red);font-family:var(--f-d);font-weight:800}
+
+/* moldura */
+.mold{display:grid;gap:12px;width:min(100%,380px);justify-items:center}
+.mold img{width:min(100%,300px);border-radius:16px;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.upl{position:relative;overflow:hidden}
+.upl input{position:absolute;inset:0;opacity:0;cursor:pointer}
+
+#confete{position:fixed;inset:0;pointer-events:none;z-index:40}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:80;max-width:calc(100% - 32px);padding:12px 18px;border-radius:14px;background:var(--paper);color:var(--ink);font-size:13px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.toast.bad{background:var(--red);color:var(--paper)}
+.carregando{color:#8a877f;font-size:13px}
+.raspa{display:grid;gap:22px;justify-items:center;width:100%}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top">
+  <a href="../" aria-label="Run Dept., início"><img class="logo" src="../assets/logo/horizontal-creme.svg" alt="Run Dept." width="108" height="27"></a>
+  <a class="sm" href="../area/">Minha área</a>
+</header>
+
+<main id="tela">
+  <p class="carregando" id="carregando">Carregando a sua raspadinha…</p>
+
+  <!-- sem conta -->
+  <section class="msgbox" id="vLogin" hidden>
+    <p class="k">Raspadinha</p>
+    <h1 class="h1" style="font-size:40px">Entra pra raspar<i class="dot"></i></h1>
+    <p>Cada membro raspa uma vez. Entra na sua conta ou faz o cadastro: depois você volta direto para cá.</p>
+    <div class="acts"><a class="btn fill" href="../area/?volta=raspadinha">Entrar na minha conta</a><a class="btn" href="../cadastro/?volta=raspadinha">Fazer cadastro</a></div>
+  </section>
+
+  <!-- fechada / acabou -->
+  <section class="msgbox" id="vFechada" hidden>
+    <p class="k" id="fK">Raspadinha</p>
+    <h1 class="h1" style="font-size:38px" id="fTit">Ainda não abriu<i class="dot"></i></h1>
+    <p id="fTx">Fica de olho: a raspadinha abre no evento.</p>
+    <a class="btn" href="../area/">Ir para minha área</a>
+  </section>
+
+  <!-- a raspadinha -->
+  <section class="raspa" id="vRaspa" hidden>
+    <div style="display:grid;gap:10px;justify-items:center">
+      <p class="k" id="rTit">Raspadinha Run Dept.</p>
+      <h1 class="h1" id="rH">Raspa aí, <span id="rNome"></span><i class="dot"></i></h1>
+    </div>
+    <div class="ticket" id="ticket">
+      <div class="premio" id="premio"></div>
+      <canvas id="capa" aria-label="Raspe com o dedo para descobrir o prêmio"></canvas>
+    </div>
+    <p class="dica" id="dica">Passa o dedo na raspadinha.</p>
+
+    <div class="ret" id="vRet" hidden>
+      <b>Mostra esta tela na tenda</b>
+      <p>O time confere e te entrega o prêmio.</p>
+      <span class="who" id="retQuem"></span>
+    </div>
+
+    <div class="mold" id="vMold" hidden>
+      <p class="sub">Tira uma foto e ela vem na moldura do evento, pronta para o story.</p>
+      <img id="moldPv" alt="Sua foto na moldura do evento" hidden>
+      <div class="acts">
+        <span class="btn red upl" id="moldTirar">Tirar minha foto<input type="file" accept="image/*" capture="user" id="moldFoto" aria-label="Tirar ou escolher a foto"></span>
+        <span class="btn upl" id="moldGaleria">Escolher da galeria<input type="file" accept="image/*" id="moldFoto2" aria-label="Escolher uma foto da galeria"></span>
+        <button class="btn fill" type="button" id="moldShare" hidden>Compartilhar / salvar</button>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="checker" aria-hidden="true"></div>
+<canvas id="confete" aria-hidden="true"></canvas>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/crew.js"></script>
+<script>
+{
+const C = window.RD_CONFIG || {}, $ = id => document.getElementById(id), S = RD_CREW.sessao;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let tT; function toast(m, bad) { const t = $('toast'); t.textContent = m; t.className = 'toast' + (bad ? ' bad' : ''); t.hidden = false; clearTimeout(tT); tT = setTimeout(() => t.hidden = true, 3600); }
+async function chama(d) {
+  if (!C.api) return { ok: false, erro: 'A raspadinha ainda não está ligada.' };
+  try { const r = await fetch(C.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) }); return await r.json(); }
+  catch (e) { return { ok: false, erro: 'Sem conexão. Confere a internet e tenta de novo.' }; }
+}
+const mostra = id => { ['carregando', 'vLogin', 'vFechada', 'vRaspa'].forEach(k => $(k).hidden = k !== id); };
+const carregaImg = (src, cors) => new Promise(ok => { if (!src) return ok(null); const i = new Image(); if (cors) i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+let R = null;
+
+/* ---------- abrir ---------- */
+(async () => {
+  const s = S.get();
+  if (!s || !s.token) { mostra('vLogin'); return; }
+  const r = await chama({ action: 'raspadinha', token: s.token });
+  if (r.sair) { S.clear(); mostra('vLogin'); return; }
+  if (!r.ok) { $('fK').textContent = 'Raspadinha'; $('fTit').innerHTML = 'Deu ruim<i class="dot"></i>'; $('fTx').textContent = r.erro || 'Tenta de novo em instantes.'; mostra('vFechada'); return; }
+  R = Object.assign({ codigo: s.codigo }, r);   // o servidor manda o número certo
+  if (r.titulo) { $('fK').textContent = r.titulo; $('rTit').textContent = r.titulo; }
+  if (!r.ativa) { mostra('vFechada'); return; }
+  if (r.acabou) { $('fTit').innerHTML = 'Acabaram as raspadinhas<i class="dot"></i>'; $('fTx').textContent = 'Todas já foram raspadas. Valeu por correr com a gente!'; mostra('vFechada'); return; }
+  $('rNome').textContent = r.nome || '';
+  await montaPremio(); mostra('vRaspa');
+  if (r.revelada) revela(false); else montaCapa();
+})();
+
+async function montaPremio() {
+  const p = $('premio');
+  if (!R.ganhou) { p.className = 'premio nao'; p.innerHTML = '<span class="ico" aria-hidden="true">🏃</span><span class="tx"><small>Não foi dessa vez</small><b>Valeu por correr com a gente!</b></span>'; return; }
+  const moldura = R.tipo === 'moldura';
+  // na moldura a "foto" do prêmio é o PNG da moldura: na raspadinha aparece um ícone
+  const img = !moldura && R.foto ? await carregaImg(R.foto) : null;
+  p.className = 'premio';
+  p.innerHTML = (img ? `<img class="img" src="${esc(R.foto)}" alt="">` : `<span class="ico" aria-hidden="true">${moldura ? '📸' : '🎁'}</span>`)
+    + `<span class="tx"><small>Você ganhou</small><b>${esc(R.premio)}</b></span>`;
+}
+
+/* ---------- a capa prateada ---------- */
+let capa, cx, raspando = false, ult = null, feita = false, passos = 0;
+async function montaCapa() {
+  capa = $('capa'); const r = capa.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+  capa.width = Math.round(r.width * dpr); capa.height = Math.round(r.height * dpr);
+  cx = capa.getContext('2d', { willReadFrequently: true }); cx.scale(dpr, dpr);
+  const W = r.width, H = r.height;
+  const g = cx.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, '#d9d6cf'); g.addColorStop(.35, '#f4f2ee'); g.addColorStop(.55, '#b9b5ad'); g.addColorStop(.8, '#ebe8e2'); g.addColorStop(1, '#a9a59d');
+  cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+  // textura de raspadinha
+  for (let i = 0; i < 1400; i++) { cx.fillStyle = Math.random() < .5 ? 'rgba(255,255,255,.35)' : 'rgba(0,0,0,.07)'; cx.fillRect(Math.random() * W, Math.random() * H, 1.4, 1.4); }
+  // xadrez em cima e embaixo
+  const q = 10; for (let y of [0, H - q * 2]) for (let x = 0; x < W; x += q) for (let k = 0; k < 2; k++) { if (((x / q) + k) % 2) { cx.fillStyle = '#0B0B0B'; cx.fillRect(x, y + k * q, q, q); } }
+  try { await document.fonts.load(`800 40px 'Bricolage Grotesque'`); } catch (e) {}
+  cx.fillStyle = '#0B0B0B'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  cx.font = `800 ${Math.round(W * .13)}px 'Bricolage Grotesque', Arial`; cx.fillText('RASPE', W / 2, H * .44); cx.fillText('AQUI', W / 2, H * .44 + W * .13);
+  cx.fillStyle = '#E11D24'; cx.fillRect(W / 2 + cx.measureText('AQUI').width / 2 + 4, H * .44 + W * .13 + W * .02, W * .03, W * .03);
+  cx.fillStyle = 'rgba(11,11,11,.6)'; cx.font = `500 ${Math.round(W * .035)}px 'Geist Mono', monospace`; cx.fillText('RUN DEPT. · CREW DE CORRIDA', W / 2, H * .78);
+  const logo = await carregaImg('../assets/logo/monograma-creme.svg');
+  if (logo) { const s = W * .22, cxx = W / 2, cy = H * .14 + s / 2; cx.fillStyle = '#0B0B0B'; cx.beginPath(); cx.arc(cxx, cy, s * .62, 0, Math.PI * 2); cx.fill(); cx.drawImage(logo, cxx - s / 2 + s * .1, cy - s / 2 + s * .1, s * .8, s * .8); }
+  cx.globalCompositeOperation = 'destination-out';
+  const pos = e => { const b = capa.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  const risca = (a, b) => { cx.lineWidth = W * .13; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.stroke(); };
+  capa.addEventListener('pointerdown', e => { if (feita) return; raspando = true; capa.setPointerCapture(e.pointerId); ult = pos(e); risca(ult, [ult[0] + .1, ult[1]]); $('dica').textContent = 'Isso! Continua raspando…'; });
+  capa.addEventListener('pointermove', e => { if (!raspando || feita) return; const p = pos(e); risca(ult, p); ult = p; if (++passos % 8 === 0) confere(); });
+  const solta = () => { raspando = false; ult = null; if (!feita) confere(); };
+  capa.addEventListener('pointerup', solta); capa.addEventListener('pointercancel', solta);
+}
+function confere() {
+  const d = cx.getImageData(0, 0, capa.width, capa.height).data; let vazio = 0, n = 0;
+  for (let i = 3; i < d.length; i += 4 * 37) { n++; if (d[i] < 40) vazio++; }
+  if (vazio / n > .5) revela(true);
+}
+async function revela(agora) {
+  feita = true; const c = $('capa'); c.classList.add('some'); setTimeout(() => c.hidden = true, 650);
+  $('dica').hidden = true;
+  $('rH').innerHTML = R.ganhou ? 'Ganhou<i class="dot"></i>' : 'Quase<i class="dot"></i>';
+  if (R.ganhou && R.tipo !== 'moldura') { $('retQuem').textContent = 'Nº ' + String(R.codigo || '').padStart(2, '0') + ' · ' + (R.nome || ''); $('vRet').hidden = false; }
+  if (R.ganhou && R.tipo === 'moldura') $('vMold').hidden = false;
+  if (agora) { if (R.ganhou) confete(); chama({ action: 'raspei', token: (S.get() || {}).token }); try { navigator.vibrate && navigator.vibrate(R.ganhou ? [60, 40, 120] : 40); } catch (e) {} }
+}
+
+/* ---------- confete ---------- */
+function confete() {
+  const cv = $('confete'), x = cv.getContext('2d'); cv.width = innerWidth; cv.height = innerHeight;
+  const cores = ['#E11D24', '#EDE9E1', '#ffd977', '#9be0ab', '#f3a7aa'];
+  const ps = Array.from({ length: 160 }, () => ({ x: innerWidth / 2 + (Math.random() - .5) * 120, y: innerHeight * .45, vx: (Math.random() - .5) * 14, vy: -Math.random() * 16 - 6, r: Math.random() * 6 + 4, c: cores[Math.random() * cores.length | 0], a: Math.random() * 6, va: (Math.random() - .5) * .3 }));
+  const t0 = performance.now();
+  const passo = t => { x.clearRect(0, 0, cv.width, cv.height); ps.forEach(p => { p.vy += .45; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); x.restore(); });
+    if (t - t0 < 4000) requestAnimationFrame(passo); else x.clearRect(0, 0, cv.width, cv.height); };
+  requestAnimationFrame(passo);
+}
+
+/* ---------- moldura do evento (sticker virtual) ---------- */
+let molduraBlob = null;
+async function moldura(file) {
+  try { await Promise.all([document.fonts.load(`800 100px 'Bricolage Grotesque'`), document.fonts.load(`500 30px 'Geist Mono'`)]); } catch (e) {}
+  const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => createImageBitmap(file));
+  const r = Math.max(W / bmp.width, H / bmp.height), w = bmp.width * r, h = bmp.height * r;
+  x.fillStyle = '#0B0B0B'; x.fillRect(0, 0, W, H); x.drawImage(bmp, (W - w) / 2, (H - h) / 2, w, h);
+  const png = R.foto ? await carregaImg(R.foto, true) : null;
+  if (png) x.drawImage(png, 0, 0, W, H);
+  else await molduraPadrao(x, W, H);
+  try { return await new Promise((ok, err) => cv.toBlob(b => b ? ok(b) : err(new Error('vazio')), 'image/jpeg', .92)); }
+  catch (e) { // a moldura enviada não deixou exportar (CORS): usa a padrão
+    x.fillStyle = '#0B0B0B'; x.fillRect(0, 0, W, H); x.drawImage(bmp, (W - w) / 2, (H - h) / 2, w, h); await molduraPadrao(x, W, H);
+    return await new Promise(ok => cv.toBlob(ok, 'image/jpeg', .92));
+  }
+}
+async function molduraPadrao(x, W, H) {
+  const B = 36, logo = await carregaImg('../assets/logo/horizontal-creme.svg');
+  // bordas pretas com fio vermelho
+  x.fillStyle = '#0B0B0B'; x.fillRect(0, 0, W, B); x.fillRect(0, H - B, W, B); x.fillRect(0, 0, B, H); x.fillRect(W - B, 0, B, H);
+  x.strokeStyle = '#E11D24'; x.lineWidth = 6; x.strokeRect(B + 3, B + 3, W - 2 * B - 6, H - 2 * B - 6);
+  // topo: degradê com a logo
+  let g = x.createLinearGradient(0, B, 0, 380); g.addColorStop(0, 'rgba(11,11,11,.85)'); g.addColorStop(1, 'rgba(11,11,11,0)');
+  x.fillStyle = g; x.fillRect(B + 6, B + 6, W - 2 * B - 12, 340);
+  if (logo) x.drawImage(logo, 90, 100, 360, 90);
+  // base: faixa com o nome do evento, xadrez e o site
+  g = x.createLinearGradient(0, H - 620, 0, H - B); g.addColorStop(0, 'rgba(11,11,11,0)'); g.addColorStop(.45, 'rgba(11,11,11,.85)'); g.addColorStop(1, 'rgba(11,11,11,.96)');
+  x.fillStyle = g; x.fillRect(B + 6, H - 620, W - 2 * B - 12, 620 - B - 6);
+  const titulo = (R.titulo || 'Raspadinha Run Dept.').toUpperCase();
+  x.fillStyle = '#EDE9E1'; x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+  let fs = 104; x.font = `800 ${fs}px 'Bricolage Grotesque', Arial`;
+  const linhas = []; let atual = '';
+  titulo.split(/\s+/).forEach(p => { const t = atual ? atual + ' ' + p : p; if (x.measureText(t).width > W - 180 && atual) { linhas.push(atual); atual = p; } else atual = t; }); if (atual) linhas.push(atual);
+  const ls = linhas.slice(-3); let y = H - 230 - (ls.length - 1) * fs * .95;
+  ls.forEach(l => { x.fillText(l, 90, y); y += fs * .95; });
+  const fim = x.measureText(ls[ls.length - 1]).width; x.fillStyle = '#E11D24'; x.fillRect(90 + fim + 12, y - fs * .95 - 22, 22, 22);
+  const hoje = new Date(); x.fillStyle = 'rgba(237,233,225,.75)'; x.font = `500 30px 'Geist Mono', monospace`;
+  x.fillText(`${String(hoje.getDate()).padStart(2, '0')}.${String(hoje.getMonth() + 1).padStart(2, '0')}.${String(hoje.getFullYear()).slice(2)} · RUNDEPT.COM.BR`, 92, H - 150);
+  const q = 22; for (let i = 0, X = B + 6; X + q <= W - B - 6; i++, X += q) for (let k = 0; k < 2; k++) if ((i + k) % 2) { x.fillStyle = '#EDE9E1'; x.fillRect(X, H - B - 6 - q * 2 + k * q, q, q); }
+}
+async function usaFoto(input) {
+  const file = input.files[0]; input.value = ''; if (!file) return;
+  $('moldTirar').querySelector('input').disabled = true; toast('Montando a sua foto…');
+  try {
+    molduraBlob = await moldura(file);
+    const pv = $('moldPv'); if (pv.src) URL.revokeObjectURL(pv.src); pv.src = URL.createObjectURL(molduraBlob); pv.hidden = false;
+    $('moldShare').hidden = false; $('moldTirar').firstChild.textContent = 'Tirar outra foto';
+    toast('Pronto! Compartilha no story.');
+  } catch (e) { toast('Não deu pra ler essa foto. Tenta outra.', true); }
+  finally { $('moldTirar').querySelector('input').disabled = false; }
+}
+$('moldFoto').addEventListener('change', e => usaFoto(e.target));
+$('moldFoto2').addEventListener('change', e => usaFoto(e.target));
+$('moldShare').addEventListener('click', async () => {
+  if (!molduraBlob) return;
+  const arq = new File([molduraBlob], 'rundept-moldura.jpg', { type: 'image/jpeg' });
+  try { if (navigator.canShare && navigator.canShare({ files: [arq] })) { await navigator.share({ files: [arq], title: 'Run Dept.' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(molduraBlob); a.download = arq.name; document.body.appendChild(a); a.click(); a.remove(); toast('Foto salva.');
+});
+}
+</script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 import 'server-only';
-import { createHmac } from 'node:crypto';
+import { createHmac, randomInt } from 'node:crypto';
 import QRCode from 'qrcode';
 import { SITE } from '@/config/site';
 import { and, asc, count, desc, eq, gte, lt, lte, ne, sql } from 'drizzle-orm';
@@ -17,7 +17,7 @@ export { Erro };
   Contas: e-mail + senha (scrypt), sessão por token (o banco guarda só o sha256), código de 6 dígitos por e-mail
   para o primeiro acesso / esqueci a senha.
 */
-const { membros: M, checkins: C, cadastros: CAD, agenda: A, config: CFG, sessoes: S } = schema;
+const { membros: M, checkins: C, cadastros: CAD, agenda: A, config: CFG, sessoes: S, raspadinhas: RS } = schema;
 type Membro = typeof M.$inferSelect;
 
 export const KM_MAX = 60;
@@ -405,7 +405,7 @@ async function membrosAdmin() {
 
 export async function dadosAdmin(aviso = '') {
   const [cfg, ag, ms, st, [{ n }]] = await Promise.all([config(), agenda(), membrosAdmin(), stats(), db().select({ n: count() }).from(CAD)]);
-  return { ok: true, aviso, config: cfg, agenda: ag, membros: ms, stats: st, cadastros: n };
+  return { ok: true, aviso, config: cfg, agenda: ag, membros: ms, stats: st, cadastros: n, raspadinha: await raspadinhaAdmin(cfg) };
 }
 
 export async function salvarConfig(valores: Record<string, unknown>) {
@@ -542,4 +542,132 @@ export async function objetivo() {
     inicio, fim, encerrado, km: r1(km),
     feed: feed.map(f => ({ nome: curto(f.nome), numero: f.numero, foto: urlFoto(f.foto), avatar: f.avatar, km: r1(f.km), carona: f.carona, hora: f.hora.toISOString() })),
   };
+}
+
+/* ---------------- raspadinha ----------------
+  O painel define quantas raspadinhas existem e os prêmios (quantidade, foto, tipo). Um prêmio pode ficar
+  com "o restante" (ex.: a moldura virtual): a quantidade dele é o total menos os outros prêmios.
+  Cada membro raspa uma vez por campanha. O sorteio é como tirar uma raspadinha do monte: a chance de cada
+  prêmio é o que sobrou dele dividido pelas raspadinhas que sobraram, então nunca sai mais do que o estoque. */
+type TipoPremio = 'fisico' | 'moldura';
+type Premio = { id: string; nome: string; qtd: number; foto: string; tipo: TipoPremio; resto: boolean };
+type Raspa = { ativa: boolean; titulo: string; total: number; campanha: string; premios: Premio[] };
+const RASPA_MAX = 100000;
+
+function lerRaspa(v: unknown): Raspa {
+  let o: Record<string, unknown> = {};
+  try { o = typeof v === 'string' && v ? JSON.parse(v) : (v && typeof v === 'object' ? v as Record<string, unknown> : {}); } catch { o = {}; }
+  const premios = (Array.isArray(o.premios) ? o.premios : []).slice(0, 20).map((x, i) => {
+    const p = (x ?? {}) as Record<string, unknown>;
+    return {
+      id: txt(p.id, 20).replace(/[^a-z0-9]/gi, '') || 'p' + randomInt(1e5, 1e6), nome: txt(p.nome, 60), foto: txt(p.foto, 500),
+      qtd: Math.max(0, Math.min(RASPA_MAX, Math.floor(Number(p.qtd) || 0))), tipo: (p.tipo === 'moldura' ? 'moldura' : 'fisico') as TipoPremio, resto: p.resto === true,
+    };
+  }).filter(p => p.nome);
+  let viu = false; premios.forEach(p => { if (p.resto) { if (viu) p.resto = false; viu = true; } });   // só um fica com o restante
+  return { ativa: o.ativa === true, titulo: txt(o.titulo, 80), total: Math.max(0, Math.min(RASPA_MAX, Math.floor(Number(o.total) || 0))), campanha: txt(o.campanha, 20) || 'c1', premios };
+}
+/** Quantidade de cada prêmio, com o "restante" já calculado. */
+function qtdPremios(r: Raspa) {
+  const fixos = r.premios.filter(p => !p.resto).reduce((a, p) => a + p.qtd, 0);
+  return r.premios.map(p => ({ ...p, qtd: p.resto ? Math.max(0, r.total - fixos) : p.qtd }));
+}
+async function usoRaspa(campanha: string, q: Pick<ReturnType<typeof db>, 'select'> = db()) {
+  const rows = await q.select({ premioId: RS.premioId, n: count() }).from(RS).where(eq(RS.campanha, campanha)).groupBy(RS.premioId);
+  const por: Record<string, number> = {}; let total = 0;
+  rows.forEach(r => { por[r.premioId] = Number(r.n); total += Number(r.n); });
+  return { por, total };
+}
+const premioPublico = (r: { premioId: string; premio: string; tipo: string; revelada: boolean }, cfg: Raspa) => {
+  const p = cfg.premios.find(x => x.id === r.premioId);
+  return { ganhou: !!r.premioId, premio: r.premio, tipo: r.tipo, foto: urlFoto(p?.foto || ''), revelada: r.revelada };
+};
+
+/** Tela /raspadinha/: devolve a raspadinha do membro (sorteia na primeira vez). */
+export async function raspadinha(d: Record<string, unknown>) {
+  const m = await membroDoToken(d.token);
+  if (!m) return SAIR('Entra na sua conta para raspar.');
+  const cfg = lerRaspa((await config()).raspadinha);
+  const base = { ok: true, titulo: cfg.titulo, nome: m.nome.split(/\s+/)[0], codigo: cod(m.numero) };
+  const [ja] = await db().select().from(RS).where(and(eq(RS.campanha, cfg.campanha), eq(RS.membroId, m.id)));
+  if (ja) return { ...base, ativa: true, ...premioPublico(ja, cfg) };
+  if (!cfg.ativa) return { ...base, ativa: false };
+  const premios = qtdPremios(cfg);
+  const r = await db().transaction(async tx => {
+    // um sorteio por vez: o estoque nunca é dado duas vezes
+    await tx.execute(sql`select pg_advisory_xact_lock(7342001)`);
+    const [ja2] = await tx.select().from(RS).where(and(eq(RS.campanha, cfg.campanha), eq(RS.membroId, m.id)));
+    if (ja2) return ja2;
+    const uso = await usoRaspa(cfg.campanha, tx);
+    const sobra = cfg.total - uso.total;
+    if (sobra <= 0) return null;
+    const vivos = premios.map(p => ({ p, n: Math.max(0, p.qtd - (uso.por[p.id] || 0)) })).filter(x => x.n > 0);
+    const monte = Math.max(sobra, vivos.reduce((a, x) => a + x.n, 0));
+    let k = randomInt(0, monte), saiu: Premio | null = null;
+    for (const x of vivos) { if (k < x.n) { saiu = x.p; break; } k -= x.n; }
+    const [novo] = await tx.insert(RS).values({ campanha: cfg.campanha, membroId: m.id, premioId: saiu?.id || '', premio: saiu?.nome || '', tipo: saiu?.tipo || '' }).returning();
+    return novo;
+  });
+  if (!r) return { ...base, ativa: true, acabou: true };
+  return { ...base, ativa: true, ...premioPublico(r, cfg) };
+}
+
+/** Terminou de raspar: na próxima visita o prêmio já aparece descoberto. */
+export async function raspei(d: Record<string, unknown>) {
+  const m = await membroDoToken(d.token);
+  if (!m) return SAIR();
+  const cfg = lerRaspa((await config()).raspadinha);
+  await db().update(RS).set({ revelada: true }).where(and(eq(RS.campanha, cfg.campanha), eq(RS.membroId, m.id)));
+  return { ok: true };
+}
+
+async function raspadinhaAdmin(cfgTudo?: Record<string, string>) {
+  const cfg = lerRaspa((cfgTudo || await config()).raspadinha);
+  const [uso, ganhadores] = await Promise.all([
+    usoRaspa(cfg.campanha),
+    db().select({ id: RS.id, numero: M.numero, nome: M.nome, premio: RS.premio, tipo: RS.tipo, entregue: RS.entregue, hora: RS.criadoEm })
+      .from(RS).innerJoin(M, eq(M.id, RS.membroId)).where(and(eq(RS.campanha, cfg.campanha), ne(RS.premioId, ''))).orderBy(desc(RS.criadoEm)).limit(300),
+  ]);
+  const qr = await QRCode.toString(`${SITE.url}/raspadinha/`, { type: 'svg', margin: 2, errorCorrectionLevel: 'M', color: { dark: '#0b0b0b', light: '#ffffff' } });
+  return {
+    ...cfg, premios: cfg.premios.map(p => ({ ...p, foto: urlFoto(p.foto) })),
+    estoque: qtdPremios(cfg).map(p => ({ id: p.id, qtd: p.qtd, saiu: uso.por[p.id] || 0 })),
+    raspadas: uso.total, semPremio: uso.por[''] || 0, qr,
+    ganhadores: ganhadores.map(g => ({ ...g, hora: g.hora.toISOString() })),
+  };
+}
+
+export async function salvarRaspadinha(v: Record<string, unknown>) {
+  const atual = lerRaspa((await config()).raspadinha);
+  // fotos novas sobem antes; o prêmio guarda só o caminho
+  const lista = (Array.isArray(v.premios) ? v.premios : []).slice(0, 20).map(x => ({ ...((x ?? {}) as Record<string, unknown>) }));
+  for (const p of lista) {
+    p.foto = chaveFoto(txt(p.foto, 500));
+    if (p.fotoNova && txt(p.nome, 60)) p.foto = (await salvarFoto(String(p.fotoNova), `premio-${txt(p.nome, 30)}`, 'raspadinha')) || p.foto;
+    delete p.fotoNova;
+  }
+  const nova = lerRaspa({ ...v, premios: lista, campanha: atual.campanha });
+  if (nova.ativa && !nova.total) throw new Erro('Coloca quantas raspadinhas vão existir.');
+  const fixos = nova.premios.filter(p => !p.resto).reduce((a, p) => a + p.qtd, 0);
+  if (fixos > nova.total) throw new Erro(`Os prêmios somam ${fixos}, mais que as ${nova.total} raspadinhas.`);
+  const ids = new Set<string>();
+  for (const p of nova.premios) { while (ids.has(p.id)) p.id = 'p' + randomInt(1e5, 1e6); ids.add(p.id); }
+  const valor = JSON.stringify(nova);
+  await db().insert(CFG).values({ chave: 'raspadinha', valor }).onConflictDoUpdate({ target: CFG.chave, set: { valor } });
+  // fotos trocadas ou de prêmios removidos saem do storage
+  const ficou = new Set(nova.premios.map(p => p.foto));
+  for (const p of atual.premios) if (p.foto && !ficou.has(p.foto)) await apagarFoto(p.foto);
+}
+
+/** Zera quem já raspou e o estoque usado (os prêmios continuam os mesmos). */
+export async function novaRaspadinha() {
+  const atual = lerRaspa((await config()).raspadinha);
+  const valor = JSON.stringify({ ...atual, campanha: 'c' + Date.now().toString(36) });
+  await db().insert(CFG).values({ chave: 'raspadinha', valor }).onConflictDoUpdate({ target: CFG.chave, set: { valor } });
+}
+
+export async function entregaRaspadinha(d: Record<string, unknown>) {
+  const id = Number(d.id);
+  if (!Number.isInteger(id)) throw new Erro('Prêmio inválido.');
+  await db().update(RS).set({ entregue: d.entregue === true }).where(eq(RS.id, id));
 }

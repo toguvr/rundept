@@ -185,6 +185,27 @@ button.kpi{font:inherit;color:inherit;text-align:left;cursor:pointer}
 .pb input{position:absolute;top:8px;right:8px;width:18px;height:18px;accent-color:var(--red)}
 .pb img{width:100%;aspect-ratio:677/420;object-fit:contain}
 .pb span{font-size:12px}
+/* raspadinha */
+.rp{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.rp li{display:grid;grid-template-columns:84px minmax(0,1fr) 40px;gap:12px;padding:12px;border-radius:16px;border:1px solid var(--line);align-items:start}
+.rp .ft{position:relative;width:84px;height:84px;border-radius:12px;border:1px dashed rgba(237,233,225,.3);background:#0f0f0e center/contain no-repeat;display:grid;place-items:center;font-size:11px;color:#8a877f;text-align:center;cursor:pointer;overflow:hidden}
+.rp .ft input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.rp .ft.tem{border-style:solid}
+.rp .cps{display:grid;gap:10px}
+.rp .lin{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:end}
+.rp .resto{display:flex;gap:8px;align-items:center;font-size:12px;color:#bdb9b0;cursor:pointer}
+.rp .resto input{width:18px;height:18px;accent-color:var(--red)}
+.rp .est{font-size:12px;color:#8a877f}.rp .est b{color:var(--paper)}
+.rp .rm{width:40px;height:48px;border-radius:14px;border:1px solid rgba(237,233,225,.16);background:transparent;color:#bdb9b0;font-size:18px;cursor:pointer}
+.rp .rm:hover{border-color:#f3a7aa;color:#f3a7aa}
+.rsum{font-size:13px;line-height:1.6;color:#bdb9b0;margin:0}.rsum b{color:var(--paper)}.rsum .bad{color:#f3a7aa}
+.qrbox{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center}
+.qrbox .q{background:#fff;border-radius:12px;padding:6px;width:150px;height:150px}.qrbox .q svg{width:100%;height:100%;display:block}
+.qrbox .acts{display:flex;flex-wrap:wrap;gap:8px}
+.gan{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.gan li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);font-size:13px}
+.gan li.ok{opacity:.55}.gan i{font-style:normal;color:#8a877f;font-size:11px;display:block}
+.gan .empty{justify-content:center;color:#8a877f}
 </style>
 </head>
 <body>
@@ -218,6 +239,7 @@ button.kpi{font:inherit;color:inherit;text-align:left;cursor:pointer}
       <button role="tab" type="button" data-tab="agenda" aria-selected="false">Agenda</button>
       <button role="tab" type="button" data-tab="membros" aria-selected="false">Membros <span class="cnt" id="cntRev" hidden></span></button>
       <button role="tab" type="button" data-tab="objetivo" aria-selected="false">Objetivo</button>
+      <button role="tab" type="button" data-tab="raspadinha" aria-selected="false">Raspadinha</button>
     </nav>
   </header>
 
@@ -316,6 +338,39 @@ button.kpi{font:inherit;color:inherit;text-align:left;cursor:pointer}
         </div>
       </div>
       <p class="mut" style="font-size:12px;margin:0">Cada check-out da área do membro aparece na tela em poucos segundos: foto, nome e "ajudou na corrida com X km". Quem só foi pra tenda aparece como "tá de carona".</p>
+    </form>
+  </section>
+
+  <!-- RASPADINHA -->
+  <section class="pane" id="p-raspadinha" role="tabpanel" hidden>
+    <div class="pane-h">
+      <div><h2 class="h1">Raspadinha<i class="dot"></i></h2><p>O membro lê o QR code, entra na conta (ou faz o cadastro) e raspa. Cada um raspa uma vez. Quando alguém ganha, o prêmio sai do estoque na hora.</p></div>
+      <a class="btn sm fill" href="../raspadinha/" target="_blank" rel="noopener">Abrir a raspadinha ↗</a>
+    </div>
+    <form class="stack" id="fRaspa">
+      <div class="box hl">
+        <div class="sw"><div><b>Raspadinha aberta</b><small>Desligada, quem lê o QR vê "a raspadinha ainda não abriu". Quem já raspou continua vendo o prêmio.</small></div><label class="tg"><input type="checkbox" name="ativa" aria-label="Raspadinha aberta"><span></span></label></div>
+        <label class="f"><span>Nome da raspadinha</span><input name="titulo" placeholder="Ex.: Raspadinha Nutri Day"></label>
+        <label class="f"><span>Quantas raspadinhas vão existir</span><input name="total" type="number" min="0" max="100000" step="1" inputmode="numeric" placeholder="100"><small>Quando todas forem raspadas, a raspadinha fecha sozinha.</small></label>
+      </div>
+      <div class="box">
+        <div class="rg-h"><h3>Prêmios</h3><small>Quantos de cada prêmio existem. Marque "fica com o restante" em um prêmio (ex.: a moldura virtual) e ele sai em todas as raspadinhas que sobrarem. Sem nenhum com o restante, as que sobrarem são "não foi dessa vez". A foto aparece para quem ganha. No prêmio do tipo moldura virtual, mande um PNG com o fundo transparente no formato de story (1080×1920): ele vira a moldura da foto da pessoa. Sem PNG, o site usa uma moldura padrão da Run Dept.</small></div>
+        <ul class="rp" id="rpLista"></ul>
+        <button class="btn sm" type="button" id="rpAdd">+ Adicionar prêmio</button>
+        <p class="rsum" id="rpSum"></p>
+      </div>
+      <div class="box">
+        <div class="rg-h"><h3>QR code da raspadinha</h3><small>Imprima ou mostre numa tela. Ele leva para rundept.com.br/raspadinha; quem não está logado entra ou faz o cadastro e volta para raspar.</small></div>
+        <div class="qrbox"><div class="q" id="rpQr"></div><div class="acts"><button class="btn sm" type="button" id="rpQrPng">Baixar QR (PNG)</button><button class="btn sm ghost" type="button" id="rpQrSvg">Baixar SVG</button></div></div>
+      </div>
+      <div class="box">
+        <div class="rg-h"><h3>Quem ganhou</h3><small>Toque para marcar quando entregar o prêmio na tenda.</small></div>
+        <ul class="gan" id="rpGan"></ul>
+      </div>
+      <div class="box">
+        <div class="rg-h"><h3>Começar de novo</h3><small>Zera quem já raspou e o estoque usado, para uma raspadinha nova (outro evento). Os prêmios cadastrados continuam; ajuste as quantidades se precisar.</small></div>
+        <div><button class="btn sm danger" type="button" id="rpZerar">Zerar a raspadinha</button></div>
+      </div>
     </form>
   </section>
 
@@ -460,8 +515,8 @@ function ir(t) {
   if (t !== aba) { sujo = false; render(); }
   aba = t;
   document.querySelectorAll('.tabs [data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
-  ['resumo','links','agenda','membros','objetivo'].forEach(k => $('p-' + k).hidden = k !== t);
-  $('saveBar').hidden = !(t === 'links' || t === 'agenda' || t === 'objetivo');
+  ['resumo','links','agenda','membros','objetivo','raspadinha'].forEach(k => $('p-' + k).hidden = k !== t);
+  $('saveBar').hidden = !(t === 'links' || t === 'agenda' || t === 'objetivo' || t === 'raspadinha');
   marca(false); scrollTo({ top: 0 });
   return true;
 }
@@ -475,13 +530,80 @@ document.querySelectorAll('.qa[data-go]').forEach(b => b.addEventListener('click
 function marca(d) { sujo = d; $('saveSt').textContent = d ? 'Alteração não salva' : 'Tudo salvo'; $('saveSt').className = 'st' + (d ? ' dirty' : ''); }
 addEventListener('beforeunload', e => { if (sujo) { e.preventDefault(); e.returnValue = ''; } });
 
-function render() { if (!D) return; rResumo(); rLinks(); rAgenda(); rMembros(); rObj(); }
+function render() { if (!D) return; rResumo(); rLinks(); rAgenda(); rMembros(); rObj(); rRaspa(); }
 const PUBLI = [['nutriday', 'Nutri Day Festival'], ['stridex', 'Stridex'], ['bt', 'BT Vision'], ['life', 'Life Contábil'], ['mova', 'Mova Recovery'], ['nirvana', 'Nirvana'], ['anuncie', 'Anuncie aqui']];
 function rPubli() {
   const t = String(D.config.publiAtivas || '').trim(), on = t ? t.split(/[,\s]+/) : PUBLI.map(p => p[0]);
   $('publi').innerHTML = PUBLI.map(([k, n]) => `<label class="pb"><input type="checkbox" value="${k}"${on.includes(k) ? ' checked' : ''}><img src="../objetivo/jogo/sprites/outdoor_${k}.png" alt="" loading="lazy"><span>${n}</span></label>`).join('');
 }
 function rObj() { const f = $('fObj'); OBJ.forEach(k => f[k].value = D.config[k] || ''); REG = lerJson(D.config.objetivoMetas); if (!REG.length) REG = [{ km: Number(D.config.objetivoKm) || 300, recompensa: '' }]; desenhaRegua(); rModelos(); rPubli(); }
+/* ---------- raspadinha ---------- */
+let RP = [];
+const RP_PADRAO = { ativa: false, titulo: 'Raspadinha Run Dept.', total: 100, premios: [
+  { nome: 'Camisa feminina GG Run Dept.', qtd: 2, tipo: 'fisico', resto: false, foto: '' },
+  { nome: 'Bolo da vovó', qtd: 1, tipo: 'fisico', resto: false, foto: '' },
+  { nome: 'Sticker virtual: sua foto na moldura do evento', qtd: 0, tipo: 'moldura', resto: true, foto: '' }] };
+const novoId = () => 'p' + Math.random().toString(36).slice(2, 8);
+function rRaspa() {
+  const R = D.raspadinha || null, cfg = R && (R.premios.length || R.total) ? R : RP_PADRAO, f = $('fRaspa');
+  f.ativa.checked = !!cfg.ativa; f.titulo.value = cfg.titulo || ''; f.total.value = cfg.total || '';
+  RP = cfg.premios.map(p => Object.assign({ id: p.id || novoId() }, p, { fotoNova: '' }));
+  desenhaRaspa();
+  $('rpQr').innerHTML = R && R.qr ? R.qr : '';
+  const g = (R && R.ganhadores) || [];
+  $('rpGan').innerHTML = g.length ? g.map(x => { const h = new Date(x.hora); return `<li class="${x.entregue ? 'ok' : ''}"><span><b>${cod(x.numero)} · ${esc(x.nome)}</b><i>${esc(x.premio)} · ${String(h.getDate()).padStart(2, '0')}/${String(h.getMonth() + 1).padStart(2, '0')} ${String(h.getHours()).padStart(2, '0')}:${String(h.getMinutes()).padStart(2, '0')}</i></span>${x.tipo === 'moldura' ? '<span class="st-p on">Virtual</span>' : `<button class="btn sm${x.entregue ? ' ghost' : ''}" type="button" data-ent="${x.id}" data-v="${x.entregue ? '0' : '1'}">${x.entregue ? 'Entregue ✓' : 'Marcar entregue'}</button>`}</li>`; }).join('') : '<li class="empty">Ninguém ganhou ainda.</li>';
+}
+function estoqueDe(p) { const e = ((D.raspadinha || {}).estoque || []).find(x => x.id === p.id); return e || null; }
+function desenhaRaspa() {
+  $('rpLista').innerHTML = RP.map((p, i) => { const src = p.fotoNova || p.foto || '', e = estoqueDe(p);
+    return `<li data-i="${i}"><label class="ft${src ? ' tem' : ''}" style="${src ? `background-image:url('${esc(src)}')` : ''}">${src ? '' : 'Foto<br>(opcional)'}<input type="file" accept="image/*" data-k="foto" aria-label="Foto do prêmio"></label>
+      <div class="cps"><label class="f"><span>Prêmio</span><input data-k="nome" maxlength="60" placeholder="Ex.: Camisa feminina GG" value="${esc(p.nome)}"></label>
+        <div class="lin"><label class="f"><span>Quantos</span><input data-k="qtd" type="number" min="0" step="1" inputmode="numeric" value="${p.resto ? '' : esc(p.qtd)}" placeholder="${p.resto ? 'restante' : '0'}"${p.resto ? ' disabled' : ''}></label>
+          <label class="f"><span>Tipo</span><select data-k="tipo"><option value="fisico"${p.tipo !== 'moldura' ? ' selected' : ''}>Prêmio para retirar na tenda</option><option value="moldura"${p.tipo === 'moldura' ? ' selected' : ''}>Moldura virtual (foto para postar)</option></select></label></div>
+        <label class="resto"><input type="checkbox" data-k="resto"${p.resto ? ' checked' : ''}> Fica com o restante das raspadinhas</label>
+        ${e ? `<span class="est">Já saíram <b>${e.saiu}</b> de ${e.qtd} · sobram <b>${Math.max(0, e.qtd - e.saiu)}</b></span>` : ''}
+        ${src ? '<button class="btn sm ghost" type="button" data-semfoto style="justify-self:start">Tirar a foto</button>' : ''}</div>
+      <button class="rm" type="button" data-rm aria-label="Remover prêmio">×</button></li>`; }).join('');
+  resumoRaspa();
+}
+function resumoRaspa() {
+  const total = Math.max(0, Math.floor(Number($('fRaspa').total.value) || 0)), fixos = RP.filter(p => !p.resto).reduce((a, p) => a + (Math.floor(Number(p.qtd)) || 0), 0);
+  const resto = RP.find(p => p.resto), sobra = total - fixos, R = D.raspadinha || {};
+  const partes = RP.filter(p => p.nome).map(p => `<b>${p.resto ? Math.max(0, sobra) : (Math.floor(Number(p.qtd)) || 0)}</b> ${esc(p.nome)}`);
+  $('rpSum').innerHTML = (sobra < 0 ? `<span class="bad">Os prêmios somam ${fixos}, mais que as ${total} raspadinhas.</span><br>` : '')
+    + `<b>${total}</b> raspadinhas: ${partes.join(' · ') || 'nenhum prêmio'}${!resto && sobra > 0 ? ` · <b>${sobra}</b> "não foi dessa vez"` : ''}.`
+    + (R.raspadas ? `<br>Já raspadas: <b>${R.raspadas}</b> · sobram <b>${Math.max(0, (R.total || 0) - R.raspadas)}</b> (pelo que está salvo).` : '');
+}
+$('rpLista').addEventListener('input', e => { const li = e.target.closest('li'), k = e.target.dataset.k; if (!li || !k || k === 'foto') return; const p = RP[+li.dataset.i];
+  if (k === 'resto') { RP.forEach(x => x.resto = false); p.resto = e.target.checked; if (p.resto) p.qtd = 0; desenhaRaspa(); }
+  else { p[k] = e.target.value; resumoRaspa(); } marca(true); });
+$('rpLista').addEventListener('change', async e => { if (e.target.dataset.k === 'tipo') { RP[+e.target.closest('li').dataset.i].tipo = e.target.value; marca(true); return; }
+  if (e.target.dataset.k !== 'foto') return; const p = RP[+e.target.closest('li').dataset.i], file = e.target.files[0]; if (!file) return;
+  try { const bmp = await createImageBitmap(file), png = file.type === 'image/png', M = png ? 1920 : 1200, r = Math.min(1, M / Math.max(bmp.width, bmp.height));
+    const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * r); cv.height = Math.round(bmp.height * r); cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+    p.fotoNova = png ? cv.toDataURL('image/png') : cv.toDataURL('image/jpeg', 0.85);
+    if (p.fotoNova.length > 3.9e6) { p.fotoNova = ''; toast('Imagem grande demais. Tenta uma menor.', true); return; }
+    marca(true); desenhaRaspa(); } catch (err) { toast('Não deu pra ler essa imagem. Tenta um JPG ou PNG.', true); } });
+$('rpLista').addEventListener('click', e => { const li = e.target.closest('li'); if (!li) return; const i = +li.dataset.i;
+  if (e.target.closest('[data-rm]')) { RP.splice(i, 1); marca(true); desenhaRaspa(); }
+  else if (e.target.closest('[data-semfoto]')) { RP[i].foto = ''; RP[i].fotoNova = ''; marca(true); desenhaRaspa(); } });
+$('rpAdd').addEventListener('click', () => { RP.push({ id: novoId(), nome: '', qtd: 1, tipo: 'fisico', resto: false, foto: '', fotoNova: '' }); marca(true); desenhaRaspa(); const ins = $('rpLista').querySelectorAll('[data-k=nome]'); ins[ins.length - 1].focus(); });
+$('fRaspa').addEventListener('input', e => { if (e.target.closest('#rpLista')) return; marca(true); if (e.target.name === 'total') resumoRaspa(); });
+function raspaLimpa() {
+  const f = $('fRaspa'), total = Math.floor(Number(f.total.value) || 0);
+  const ps = RP.filter(p => String(p.nome || '').trim() || p.fotoNova);
+  if (ps.some(p => !String(p.nome || '').trim())) { toast('Todo prêmio precisa de nome.', true); return null; }
+  const fixos = ps.filter(p => !p.resto).reduce((a, p) => a + (Math.floor(Number(p.qtd)) || 0), 0);
+  if (f.ativa.checked && !total) { toast('Coloca quantas raspadinhas vão existir.', true); f.total.focus(); return null; }
+  if (fixos > total) { toast(`Os prêmios somam ${fixos}, mais que as ${total} raspadinhas.`, true); return null; }
+  return { ativa: f.ativa.checked, titulo: f.titulo.value.trim(), total, premios: ps.map(p => ({ id: p.id, nome: String(p.nome).trim(), qtd: p.resto ? 0 : Math.floor(Number(p.qtd)) || 0, tipo: p.tipo, resto: !!p.resto, foto: p.fotoNova ? '' : (p.foto || ''), fotoNova: p.fotoNova || '' })) };
+}
+$('rpGan').addEventListener('click', async e => { const b = e.target.closest('[data-ent]'); if (!b) return; if (sujo && !confirm('Tem alteração sem salvar na raspadinha. Ela vai ser descartada. Continuar?')) return; if (await chama('entregaRaspadinha', { id: Number(b.dataset.ent), entregue: b.dataset.v === '1' })) { marca(false); render(); } });
+$('rpZerar').addEventListener('click', async () => { if (!confirm('Zerar a raspadinha? Todo mundo vai poder raspar de novo e o estoque volta ao total. A lista de quem ganhou some daqui.')) return; if (sujo && !confirm('Tem alteração sem salvar. Ela vai ser descartada. Continuar?')) return; if (await chama('novaRaspadinha', null, 'Zerando…')) { marca(false); render(); } });
+const baixa = (url, nome) => { const a = document.createElement('a'); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); };
+$('rpQrSvg').addEventListener('click', () => { const s = (D.raspadinha || {}).qr; if (s) baixa(URL.createObjectURL(new Blob([s], { type: 'image/svg+xml' })), 'qr-raspadinha-rundept.svg'); });
+$('rpQrPng').addEventListener('click', () => { const s = (D.raspadinha || {}).qr; if (!s) return; const im = new Image(); im.onload = () => { const cv = document.createElement('canvas'); cv.width = cv.height = 1200; const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.fillStyle = '#fff'; x.fillRect(0, 0, 1200, 1200); x.drawImage(im, 0, 0, 1200, 1200); baixa(cv.toDataURL('image/png'), 'qr-raspadinha-rundept.png'); }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s); });
+
 /* ---------- régua de recompensas + modelos ---------- */
 let REG = [];
 const lerJson = v => { try { const a = JSON.parse(v || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
@@ -611,6 +733,9 @@ $('btnSalvar').addEventListener('click', async () => {
     const pb = [...$('publi').querySelectorAll('input:checked')].map(x => x.value); v.publiAtivas = pb.length ? pb.join(',') : '-';
     if (v.objetivoFim && v.objetivoInicio && v.objetivoFim < v.objetivoInicio) { toast('O fim não pode ser antes do começo.', true); return; }
     if (await chama('salvarConfig', { valores: v })) { marca(false); render(); }
+  } else if (aba === 'raspadinha') {
+    const v = raspaLimpa(); if (!v) return;
+    if (await chama('salvarRaspadinha', { raspadinha: v }, RP.some(p => p.fotoNova) ? 'Enviando as fotos…' : 'Salvando…')) { marca(false); render(); }
   } else if (aba === 'agenda') {
     const falta = AG.findIndex(a => !a.data || !a.titulo);
     if (falta >= 0) { toast('Toda data precisa de dia e título.', true); desenhaAgenda(falta); return; }
