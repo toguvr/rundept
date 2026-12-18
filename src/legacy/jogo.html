@@ -307,8 +307,8 @@ const TENDA_SP = [...Array.from({ length: 8 }, (_, i) => 'caio' + (i + 1)), 'som
    Cada loja só aparece com a publicidade dela marcada no painel (Objetivo › Publicidade no percurso). */
 const LOJAS = [
   { id: 'fornada', sp: 'loja_fornada', dx: -196, h: 262, gente: [{ sp: 'tiago_paes', acena: 'tiago_acena', dx: -96, k: 205 / 440 }] },   // A Fornada: Tiaguinho
-  { id: 'mit', sp: 'loja_mit', dx: 486, h: 262, gente: [{ sp: 'davi_paz', acena: 'davi_acena', dx: 522, k: 207 / 440 },
-                                                     { sp: 'rebeca_bracos', acena: 'rebeca_acena', dx: 600, k: 198 / 420 }] },   // MIT: Davi e Rebeca
+  { id: 'mit', sp: 'loja_mit', dx: 486, h: 262, gente: [{ sp: 'davi_paz', acena: 'davi_acena', dx: 672, k: 207 / 440 },
+                                                     { sp: 'rebeca_bracos', acena: 'rebeca_acena', dx: 760, k: 198 / 420 }] },   // MIT: Davi e Rebeca
 ];
 const LOJA_FUNDO = 22;   // quanto a fachada fica acima do chão (mais longe)
 const lojasAtivas = () => LOJAS.filter(lo => !PUBLI_ON || PUBLI_ON.has(lo.id));
