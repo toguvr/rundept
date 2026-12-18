@@ -230,12 +230,13 @@ function desenharFundo(){
 const peY = () => Math.round(HF * CEN.pe);
 
 /* wind banners dos parceiros: aparecem ao longo da passarela e ao lado da tenda */
-const PARCEIROS = ['nutriday', 'stridex', 'bt', 'life', 'mova', 'nirvana'];
-const RODIZIO_BANDEIRA_TODOS = ['nutriday', 'stridex', 'bt', 'anuncie', 'life', 'nutriday', 'mova', 'anuncie', 'nirvana'];
-const RODIZIO_OUTDOOR_TODOS = ['nutriday', 'stridex', 'anuncie', 'bt', 'life', 'nutriday', 'anuncie', 'mova', 'nirvana', 'anuncie'];
+const PARCEIROS = ['nutriday', 'mit', 'fornada', 'stridex', 'bt', 'life', 'mova', 'nirvana'];
+const RODIZIO_BANDEIRA_TODOS = ['nutriday', 'mit', 'stridex', 'fornada', 'bt', 'anuncie', 'life', 'nutriday', 'mit', 'mova', 'fornada', 'anuncie', 'nirvana'];
+const RODIZIO_OUTDOOR_TODOS = ['nutriday', 'mit', 'fornada', 'stridex', 'anuncie', 'bt', 'life', 'nutriday', 'mit', 'fornada', 'anuncie', 'mova', 'nirvana', 'anuncie'];
 // o painel marca quais placas estão ativas; as desmarcadas saem do rodízio (sem nenhuma, o percurso fica sem publicidade)
 let RODIZIO_BANDEIRA = RODIZIO_BANDEIRA_TODOS.slice(), RODIZIO_OUTDOOR = RODIZIO_OUTDOOR_TODOS.slice();
-function publiAtivas(lista){ if (!Array.isArray(lista)) return; const ok = n => lista.includes(n);
+let PUBLI_ON = null;   // null = todas (antes do painel mandar a lista)
+function publiAtivas(lista){ if (!Array.isArray(lista)) return; const ok = n => lista.includes(n); PUBLI_ON = new Set(lista);
   RODIZIO_BANDEIRA = RODIZIO_BANDEIRA_TODOS.filter(ok); RODIZIO_OUTDOOR = RODIZIO_OUTDOOR_TODOS.filter(ok);
   for (let i = OUTDOORS.length - 1; i >= 0; i--) if (!ok(OUTDOORS[i].n)) OUTDOORS.splice(i, 1);
   for (let i = BANDEIRAS.length - 1; i >= 0; i--) if (!ok(BANDEIRAS[i].n)) BANDEIRAS.splice(i, 1); }
@@ -276,7 +277,7 @@ const TENDAS = [];
    TENDA: Pablo do megafone fica fixo em todas; os itens vão sendo liberados
    a cada objetivo semanal batido e aparecem a partir da tenda seguinte
    =================================================================== */
-const TX = 0;      // posição na tela onde a tenda para (canto esquerdo)
+const TX = 200;    // posição na tela onde a tenda para (deixa a Fornada visível à esquerda e a MIT à direita)
 const LIBERA = [   // ordem de liberação. x/base em px da tenda (1x); fora = à direita da tenda, em px de tela
   { id: 'som',      nome: 'Caixa de som',      onde: 'mesa', sp: 'som',   x: 340, h: 30 },
   { id: 'cafe',     nome: 'Garrafa de café',   onde: 'mesa', sp: 'cafe',  x: 256, h: 50 },
@@ -298,7 +299,19 @@ const CAIO_X = 590;                                     // posição dele: logo 
 let flashT = 0;                                         // clarão do flash na tela
 const TENDA_SP = [...Array.from({ length: 8 }, (_, i) => 'caio' + (i + 1)), 'som', 'cafe', 'bolo', 'galao', 'iso', 'banheira', 'banheira_toalha',
   ...Array.from({ length: 8 }, (_, i) => 'pablo' + (i + 1)), 'massa_parado', 'massa_acena', 'massa_maca', 'massa_alonga',
-  'massaf_parado', 'massaf_acena', 'massaf_maca', 'massaf_alonga'];
+  'massaf_parado', 'massaf_acena', 'massaf_maca', 'massaf_alonga',
+  'loja_fornada', 'tiago_paes', 'tiago_acena', 'loja_mit', 'davi_paz', 'davi_acena', 'rebeca_bracos', 'rebeca_acena'];
+/* lojas parceiras do evento, em volta de cada tenda: A Fornada | tenda | hamburgueria MIT.
+   As fachadas ficam um pouco atrás (mais longe) e os donos na frente das portas.
+   dx = posição em px de tela a partir do canto esquerdo da tenda (negativo = à esquerda).
+   Cada loja só aparece com a publicidade dela marcada no painel (Objetivo › Publicidade no percurso). */
+const LOJAS = [
+  { id: 'fornada', sp: 'loja_fornada', dx: -196, h: 262, gente: [{ sp: 'tiago_paes', acena: 'tiago_acena', dx: -96, k: 205 / 440 }] },   // A Fornada: Tiaguinho
+  { id: 'mit', sp: 'loja_mit', dx: 486, h: 262, gente: [{ sp: 'davi_paz', acena: 'davi_acena', dx: 522, k: 207 / 440 },
+                                                     { sp: 'rebeca_bracos', acena: 'rebeca_acena', dx: 600, k: 198 / 420 }] },   // MIT: Davi e Rebeca
+];
+const LOJA_FUNDO = 22;   // quanto a fachada fica acima do chão (mais longe)
+const lojasAtivas = () => LOJAS.filter(lo => !PUBLI_ON || PUBLI_ON.has(lo.id));
 const Q = { lib: 0, extra: new Set() };                // lib = quantos itens já foram liberados por semanas batidas; extra = itens dos degraus da régua já alcançados
 // degrau da régua -> item da tenda: escolhido no admin ou, no automático, adivinhado pelo texto da recompensa
 const PISTAS = [['som', /\bsom\b|caixa|m[uú]sica/], ['cafe', /caf[eé]/], ['bolo', /bolo|bolinho/], ['galao', /gal[aã]o|[aá]gua/], ['iso', /isot|gatorade|\biso\b/], ['banheira', /banheira|gelo/], ['massa', /massag/]];
@@ -351,6 +364,11 @@ function passoTendas(dt){
       else { t.cv = 'sai'; }
     }
     else if (t.cv === 'sai'){ t.cdx += dt * 420; t.caio = 'caio8'; if (t.cdx > 520){ t.cv = null; } }
+    // os donos das lojas acenam quando a dupla chega, quando ela vai embora e de vez em quando na parada
+    t.dvAc = (t.dvAc || 0) - dt * 1000;
+    if (chegando && x < 900 && !t.dvOi){ t.dvOi = true; t.dvAc = 2600; }
+    if (t.despediu && !t.dvTchau){ t.dvTchau = true; t.dvAc = 2600; }
+    if (aqui && t.dvAc < -2500 && Math.random() < dt * 0.25) t.dvAc = 1800;
     if (modo === 'largada' && !t.saudou && x < 400 && FILA.length){ t.saudou = true; falar(t, 'VÃO BORA!'); t.pose = 'pablo1'; t.poseT = 2000; }
   });
 }
@@ -358,8 +376,16 @@ function desenharTendas(){
   const im = IMG[TENDA.img]; if (!im) return;
   const E = TENDA.esc, w = im.width * E, h = im.height * E, chao = peY() - 6;
   g.imageSmoothingEnabled = false;
-  TENDAS.forEach(t => { const x = Math.round(t.wx - camX); if (x > W + 60 || x + w + 1000 < 0) return;
+  const lojas = lojasAtivas();
+  TENDAS.forEach(t => { const x = Math.round(t.wx - camX); if (x - 300 > W + 60 || x + w + 1000 < 0) return;
     const top = Math.round(chao - h), mesa = top + 272 * E;
+    // fachadas das lojas parceiras (atrás da tenda e dos itens de fora)
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    lojas.forEach(lo => { const lj = spr(lo.sp); if (!lj) return; const lh = lo.h, lw = lj.width * lh / lj.height, lx = x + lo.dx;
+      if (lx > W || lx + lw < 0) return;
+      g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(lx + 8, chao - LOJA_FUNDO - 2, lw - 16, 6);
+      g.drawImage(lj, Math.round(lx), Math.round(chao + 4 - LOJA_FUNDO - lh), Math.round(lw), Math.round(lh)); });
+    g.imageSmoothingEnabled = false;
     if (x < W && x + w > 0){
       g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(x + 10, peY() - 14, w - 20, 10);
       g.drawImage(im, x, top, Math.round(w), Math.round(h));
@@ -373,6 +399,13 @@ function desenharTendas(){
       else { const vez = Math.floor(tt / 2.6 + it.dx) % 3, pose = vez === 2 ? 'alonga' : 'maca';
         const s = spr(it.quem + '_' + pose); if (s) { const hh = s.height * it.k; desenhaSp(s, x + it.dx + 70, chao + 6, hh); } }
     });
+    // donos das lojas na porta
+    const acena = t.dvAc > 0;
+    lojas.forEach(lo => lo.gente.forEach(cfg => {
+      const s = spr(acena ? cfg.acena : cfg.sp); if (!s) return; const cx0 = x + cfg.dx;
+      if (cx0 < -120 || cx0 > W + 120) return;
+      g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(cx0, chao + 2, 30, 6, 0, 0, Math.PI * 2); g.fill();
+      desenhaSp(s, cx0, chao + 6, s.height * cfg.k); }));
     // Pablo, fixo no canto direito da tenda, virado pra esquerda (de onde a dupla vem)
     const p = spr(t.pose); if (p){ const hh = p.height * PABLO_K, ww = p.width * PABLO_K, px0 = x + 490;
       g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(px0, chao + 2, 34, 6, 0, 0, Math.PI * 2); g.fill();

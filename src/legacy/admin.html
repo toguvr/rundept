@@ -325,7 +325,7 @@ button.kpi{font:inherit;color:inherit;text-align:left;cursor:pointer}
         <label class="f"><span>Objetivos já batidos</span><input name="objetivosConcluidos" type="number" min="0" max="50" step="1" inputmode="numeric" placeholder="0"><small>Quantas semanas o crew já bateu a meta (sem contar a atual). Cada objetivo batido libera um item na tenda do jogo, nesta ordem: caixa de som, café, bolinho da vovó, galão de água, isotônico, massagista, banheira de gelo, massagista 2. Quando a meta da semana é batida, o próximo item já aparece na hora.</small></label>
       </div>
       <div class="box">
-        <div class="rg-h"><h3>Publicidade no percurso</h3><small>Marque as placas que aparecem no jogo da TV (outdoors e wind banners). Desmarcadas somem do percurso; sem nenhuma marcada, o percurso fica sem publicidade.</small></div>
+        <div class="rg-h"><h3>Publicidade no percurso</h3><small>Marque as placas que aparecem no jogo da TV (outdoors e wind banners). Desmarcadas somem do percurso; sem nenhuma marcada, o percurso fica sem publicidade. MIT e A Fornada marcadas também põem a loja ao lado da tenda, com os donos acenando.</small></div>
         <div class="publi" id="publi"></div>
       </div>
       <div class="box">
@@ -531,7 +531,7 @@ function marca(d) { sujo = d; $('saveSt').textContent = d ? 'Alteração não sa
 addEventListener('beforeunload', e => { if (sujo) { e.preventDefault(); e.returnValue = ''; } });
 
 function render() { if (!D) return; rResumo(); rLinks(); rAgenda(); rMembros(); rObj(); rRaspa(); }
-const PUBLI = [['nutriday', 'Nutri Day Festival'], ['stridex', 'Stridex'], ['bt', 'BT Vision'], ['life', 'Life Contábil'], ['mova', 'Mova Recovery'], ['nirvana', 'Nirvana'], ['anuncie', 'Anuncie aqui']];
+const PUBLI = [['nutriday', 'Nutri Day Festival'], ['mit', 'MIT Hamburgueria'], ['fornada', 'A Fornada'], ['stridex', 'Stridex'], ['bt', 'BT Vision'], ['life', 'Life Contábil'], ['mova', 'Mova Recovery'], ['nirvana', 'Nirvana'], ['anuncie', 'Anuncie aqui']];
 function rPubli() {
   const t = String(D.config.publiAtivas || '').trim(), on = t ? t.split(/[,\s]+/) : PUBLI.map(p => p[0]);
   $('publi').innerHTML = PUBLI.map(([k, n]) => `<label class="pb"><input type="checkbox" value="${k}"${on.includes(k) ? ' checked' : ''}><img src="../objetivo/jogo/sprites/outdoor_${k}.png" alt="" loading="lazy"><span>${n}</span></label>`).join('');
