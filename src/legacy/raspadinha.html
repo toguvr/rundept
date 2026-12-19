@@ -16,54 +16,112 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Geist+Mono:wght@300;400;500&display=swap">
 <link rel="stylesheet" href="../assets/css/style.css">
 <style>
-body{min-height:100svh;display:grid;grid-template-rows:auto 1fr auto}
+body{min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;overflow-x:clip}
 .top{display:flex;justify-content:space-between;align-items:center;padding:16px clamp(16px,4vw,40px)}
 .top .logo{width:108px}
 .top a.sm{font-size:12px;color:#bdb9b0}
-main{display:grid;justify-items:center;align-content:start;gap:22px;padding:8px 16px 48px}
-.k{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#bdb9b0;margin:0;text-align:center}
-.h1{font-family:var(--f-d);font-weight:800;letter-spacing:-0.045em;line-height:.95;margin:0;font-size:clamp(40px,11vw,72px);text-align:center;text-wrap:balance}
-.sub{margin:0;max-width:34ch;text-align:center;color:#bdb9b0;font-size:13px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:999px;border:1px solid rgba(237,233,225,.3);background:transparent;color:var(--paper);font-family:var(--f-d);font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;white-space:nowrap}
+main{display:grid;justify-items:center;align-content:start;gap:18px;padding:6px 16px 48px}
+.k{display:inline-flex;align-items:center;gap:10px;font-size:11px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:#bdb9b0;margin:0}
+.k::before{content:"";width:7px;height:7px;border-radius:1.5px;background:var(--red)}
+.h1{font-family:var(--f-d);font-weight:800;letter-spacing:-.045em;line-height:.95;margin:0;font-size:clamp(44px,12vw,68px);text-align:center;text-wrap:balance}
+.h1.carimbo{animation:carimbo .7s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes carimbo{0%{transform:scale(2.4) rotate(-8deg);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
+.sub{margin:0;max-width:36ch;text-align:center;color:#bdb9b0;font-size:13px}
+.cab{display:grid;gap:8px;justify-items:center;text-align:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:999px;border:1px solid rgba(237,233,225,.3);background:transparent;color:var(--paper);font-family:var(--f-d);font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;white-space:nowrap;position:relative;overflow:hidden}
 .btn:hover{border-color:var(--paper)}
 .btn.fill{background:var(--paper);color:var(--ink);border-color:var(--paper)}
-.btn.red{background:var(--red);border-color:var(--red)}
-.btn[disabled]{opacity:.5;pointer-events:none}
-.acts{display:grid;gap:10px;width:min(100%,360px)}
+.btn.red{background:var(--red);border-color:var(--red);color:var(--paper)}
+.btn span{color:inherit}
+.btn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.acts{display:grid;gap:10px;width:min(100%,340px)}
 .msgbox{display:grid;gap:14px;justify-items:center;width:min(100%,380px);padding:26px 22px;border-radius:24px;background:#121211;border:1px solid var(--line);text-align:center}
 .msgbox p{margin:0;color:#bdb9b0;font-size:13px}
+.msgbox .h1{font-size:40px}
+.carregando{color:#8a877f;font-size:13px}
+.raspa{display:grid;gap:18px;justify-items:center;width:100%}
+[hidden]{display:none!important}
+button:focus-visible,.btn:focus-within{outline:2px solid var(--red);outline-offset:3px}
 
-/* a raspadinha */
-.ticket{position:relative;width:min(100%,360px);aspect-ratio:3/4;border-radius:26px;overflow:hidden;background:#151513;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.55);user-select:none;-webkit-user-select:none;touch-action:none}
-.premio{position:absolute;inset:0;display:grid;grid-template-rows:1fr auto;justify-items:center;align-items:center;gap:10px;padding:26px 20px 24px;text-align:center;background:radial-gradient(circle at 50% 30%,#2a1a12,#121211 70%)}
-.premio.nao{background:radial-gradient(circle at 50% 30%,#1f1f1d,#121211 70%)}
-.premio .img{width:78%;max-height:100%;aspect-ratio:1;object-fit:contain;border-radius:16px}
-.premio .ico{font-size:110px;line-height:1}
-.premio .tx{display:grid;gap:6px}
-.premio .tx small{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#f3a7aa}
-.premio.nao .tx small{color:#bdb9b0}
-.premio .tx b{font-family:var(--f-d);font-weight:800;font-size:26px;line-height:1.02;letter-spacing:-0.03em;text-wrap:balance}
-#capa{position:absolute;inset:0;width:100%;height:100%;cursor:grab;transition:opacity .6s}
-#capa.some{opacity:0;pointer-events:none}
-.dica{font-size:12px;color:#8a877f;margin:0;text-align:center}
+/* o cartão: um número de peito */
+.bib{position:relative;width:min(100%,360px);border-radius:20px;background:radial-gradient(120% 70% at 20% 0%,#f6f3ec 0,transparent 60%),radial-gradient(90% 60% at 100% 100%,#e2ddd2 0,transparent 70%),var(--paper);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.04);overflow:hidden;user-select:none;-webkit-user-select:none}
+.bib.pula{animation:pula .7s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pula{0%{transform:scale(1)}30%{transform:scale(1.05) rotate(-1.2deg)}60%{transform:scale(.985) rotate(.6deg)}100%{transform:none}}
+.furo{position:absolute;width:11px;height:11px;border-radius:50%;background:var(--ink);box-shadow:inset 0 1px 2px rgba(0,0,0,.6),0 0 0 2px #cfc9bd;z-index:3}
+.furo.a{top:12px;left:12px}.furo.b{top:12px;right:12px}.furo.c{bottom:30px;left:12px}.furo.d{bottom:30px;right:12px}
+.faixa{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--ink);padding:16px 34px 14px}
+.faixa img{width:104px;height:auto;display:block}
+.faixa span{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--paper);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lamina{height:7px;margin:0 34px 0 22px;background:var(--red);clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.miolo{padding:16px 22px 0}
+.gw{position:relative;touch-action:none}
+.grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.slot{position:relative;aspect-ratio:1;border-radius:16px;background:#f7f4ee;box-shadow:inset 0 0 0 1.5px #d7d1c5;display:grid;place-items:center;overflow:hidden}
+.slot svg{width:70%;height:70%;display:block;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.slot img{width:78%;height:78%;object-fit:contain;display:block}
+.slot.on svg,.slot.on img{animation:surge .45s cubic-bezier(.3,1.7,.5,1)}
+@keyframes surge{0%{transform:scale(.6)}100%{transform:none}}
+.slot.ganha{background:#fff;box-shadow:inset 0 0 0 3px var(--red);animation:brilha 1.1s ease-in-out infinite}
+.slot.ganha svg{transform:scale(1.08)}
+.slot.apaga{opacity:.32;filter:grayscale(1)}
+@keyframes brilha{50%{box-shadow:inset 0 0 0 3px var(--red),0 0 0 6px rgba(225,29,36,.18)}}
+#foil{position:absolute;inset:0;width:100%;height:100%;cursor:grab;z-index:2}
+#foil:active{cursor:grabbing}
+.sheen{position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:16px;overflow:hidden;-webkit-mask:var(--mask);mask:var(--mask)}
+.sheen::after{content:"";position:absolute;top:-20%;bottom:-20%;width:38%;left:-50%;transform:skewX(-18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:passa 2.8s ease-in-out infinite}
+.sheen.fora{display:none}
+@keyframes passa{0%{left:-60%}55%,100%{left:130%}}
+.regra{display:grid;gap:10px;margin:14px 0 0;padding:12px 0 0;border-top:1.5px dashed #cbc4b7}
+.regra b{font-family:var(--f-d);font-weight:800;font-size:19px;letter-spacing:-.03em;line-height:1}
+.regra b i{width:.2em;height:.2em}
+.pr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pr span{display:flex;align-items:center;gap:5px;font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;line-height:1.15;color:#3a3833}
+.pr svg,.pr img{width:28px;height:28px;flex:none;object-fit:contain}
+.rod{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:12px 34px 16px}
+.num{font-family:var(--f-d);font-weight:800;letter-spacing:-.06em;line-height:.8;font-size:58px}
+.num small{font-family:var(--f-m);font-weight:500;font-size:11px;letter-spacing:.12em;vertical-align:top;margin-right:4px}
+.quem{text-align:right;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#56524b;line-height:1.5}
+.quem b{display:block;color:var(--ink);font-size:12px;letter-spacing:.1em}
+.xad{height:12px;background:repeating-conic-gradient(var(--ink) 0 25%,var(--paper) 0 50%) 0 0/12px 12px}
+.dica{margin:0;font-size:12px;color:#8a877f;text-align:center;min-height:1.5em}
 
-.ret{display:grid;gap:8px;width:min(100%,380px);padding:18px;border-radius:20px;background:#1a0f0f;border:1px solid rgba(225,29,36,.45);text-align:center}
-.ret b{font-family:var(--f-d);font-size:18px}
-.ret p{margin:0;font-size:13px;color:#d9d4ca}
-.ret .who{display:inline-flex;justify-self:center;gap:8px;align-items:center;padding:6px 12px;border-radius:999px;background:var(--red);font-family:var(--f-d);font-weight:800}
+/* resultado */
+.res{width:min(100%,360px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:18px;border-radius:20px;background:#141412;border:1px solid var(--line);animation:sobe .6s cubic-bezier(.2,1.2,.4,1) both}
+.res.ganhou{background:linear-gradient(160deg,#2a0b0c,#141412 70%);border-color:rgba(225,29,36,.55)}
+.res .ic{width:76px;height:76px;border-radius:18px;background:var(--paper);display:grid;place-items:center;overflow:hidden}
+.res .ic svg{width:78%;height:78%}
+.res .ic img{width:86%;height:86%;object-fit:contain}
+.res small{display:block;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#f3a7aa}
+.res:not(.ganhou) small{color:#bdb9b0}
+.res b{display:block;font-family:var(--f-d);font-weight:800;font-size:25px;line-height:1.02;letter-spacing:-.03em;margin:4px 0 6px}
+.res p{margin:0;font-size:12px;color:#d0cbc1}
+.res .who{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:12px;border-top:1px solid rgba(237,233,225,.12);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#bdb9b0}
+.res .who span:last-child{padding:5px 12px;border-radius:999px;background:var(--red);color:var(--paper);font-family:var(--f-d);font-weight:800;letter-spacing:0;text-transform:none;font-size:13px}
+@keyframes sobe{0%{transform:translateY(24px);opacity:0}100%{transform:none;opacity:1}}
 
 /* moldura */
-.mold{display:grid;gap:12px;width:min(100%,380px);justify-items:center}
-.mold img{width:min(100%,300px);border-radius:16px;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.5)}
-.upl{position:relative;overflow:hidden}
-.upl input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.mold{width:min(100%,360px);display:grid;gap:12px;justify-items:center;animation:sobe .6s cubic-bezier(.2,1.2,.4,1) both}
+.mold h2{margin:0;font-family:var(--f-d);font-weight:800;font-size:26px;letter-spacing:-.03em;text-align:center;text-wrap:balance}
+.mold p{margin:0;font-size:12px;color:#bdb9b0;text-align:center;max-width:34ch}
+.tela{position:relative;width:min(100%,280px);aspect-ratio:9/16;border-radius:22px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.6);background:radial-gradient(80% 60% at 50% 40%,#3b3a37,#1a1918)}
+.tela .ph{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:6px;color:#8a877f;font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+.tela .ph svg{width:84px;height:84px;opacity:.5}
+.tela img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mold small{font-size:11px;color:#77736b;text-align:center}
 
-#confete{position:fixed;inset:0;pointer-events:none;z-index:40}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+.flash{position:fixed;inset:0;background:var(--paper);opacity:0;pointer-events:none;z-index:39}
+.flash.vai{animation:flash .45s ease-out}
+@keyframes flash{0%{opacity:0}25%{opacity:.32}100%{opacity:0}}
+.fita{position:fixed;left:0;right:0;height:30px;z-index:41;pointer-events:none;display:flex}
+.fita i{flex:1;height:100%;background:repeating-conic-gradient(var(--ink) 0 25%,var(--paper) 0 50%) 0 0/15px 15px;box-shadow:0 0 0 3px var(--red),0 10px 30px rgba(0,0,0,.5);transform-origin:right center;animation:estica .28s ease-out both,rompeE .9s .34s cubic-bezier(.5,0,.75,0) forwards}
+.fita i+i{transform-origin:left center;animation:estica .28s ease-out both,rompeD .9s .34s cubic-bezier(.5,0,.75,0) forwards}
+@keyframes estica{0%{transform:scaleX(.2);opacity:0}100%{transform:none;opacity:1}}
+@keyframes rompeE{0%{transform:none}100%{transform:translateX(-80vw) translateY(40px) rotate(-24deg);opacity:0}}
+@keyframes rompeD{0%{transform:none}100%{transform:translateX(80vw) translateY(40px) rotate(24deg);opacity:0}}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:80;max-width:calc(100% - 32px);padding:12px 18px;border-radius:14px;background:var(--paper);color:var(--ink);font-size:13px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
 .toast.bad{background:var(--red);color:var(--paper)}
-.carregando{color:#8a877f;font-size:13px}
-.raspa{display:grid;gap:22px;justify-items:center;width:100%}
-[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -71,14 +129,13 @@ main{display:grid;justify-items:center;align-content:start;gap:22px;padding:8px 
   <a href="../" aria-label="Run Dept., início"><img class="logo" src="../assets/logo/horizontal-creme.svg" alt="Run Dept." width="108" height="27"></a>
   <a class="sm" href="../area/">Minha área</a>
 </header>
-
 <main id="tela">
   <p class="carregando" id="carregando">Carregando a sua raspadinha…</p>
 
   <!-- sem conta -->
   <section class="msgbox" id="vLogin" hidden>
     <p class="k">Raspadinha</p>
-    <h1 class="h1" style="font-size:40px">Entra pra raspar<i class="dot"></i></h1>
+    <h1 class="h1">Entra pra raspar<i class="dot"></i></h1>
     <p>Cada membro raspa uma vez. Entra na sua conta ou faz o cadastro: depois você volta direto para cá.</p>
     <div class="acts"><a class="btn fill" href="../area/?volta=raspadinha">Entrar na minha conta</a><a class="btn" href="../cadastro/?volta=raspadinha">Fazer cadastro</a></div>
   </section>
@@ -86,42 +143,64 @@ main{display:grid;justify-items:center;align-content:start;gap:22px;padding:8px 
   <!-- fechada / acabou -->
   <section class="msgbox" id="vFechada" hidden>
     <p class="k" id="fK">Raspadinha</p>
-    <h1 class="h1" style="font-size:38px" id="fTit">Ainda não abriu<i class="dot"></i></h1>
+    <h1 class="h1" id="fTit">Ainda não abriu<i class="dot"></i></h1>
     <p id="fTx">Fica de olho: a raspadinha abre no evento.</p>
     <a class="btn" href="../area/">Ir para minha área</a>
   </section>
 
   <!-- a raspadinha -->
   <section class="raspa" id="vRaspa" hidden>
-    <div style="display:grid;gap:10px;justify-items:center">
-      <p class="k" id="rTit">Raspadinha Run Dept.</p>
-      <h1 class="h1" id="rH">Raspa aí, <span id="rNome"></span><i class="dot"></i></h1>
-    </div>
-    <div class="ticket" id="ticket">
-      <div class="premio" id="premio"></div>
-      <canvas id="capa" aria-label="Raspe com o dedo para descobrir o prêmio"></canvas>
-    </div>
-    <p class="dica" id="dica">Passa o dedo na raspadinha.</p>
-
-    <div class="ret" id="vRet" hidden>
-      <b>Mostra esta tela na tenda</b>
-      <p>O time confere e te entrega o prêmio.</p>
-      <span class="who" id="retQuem"></span>
+    <div class="cab">
+      <p class="k" id="rTit">Raspadinha</p>
+      <h1 class="h1" id="h">Raspa aí<i class="dot"></i></h1>
+      <p class="sub" id="sub">Ache 3 iguais.</p>
     </div>
 
-    <div class="mold" id="vMold" hidden>
-      <p class="sub">Tira uma foto e ela vem na moldura do evento, pronta para o story.</p>
-      <img id="moldPv" alt="Sua foto na moldura do evento" hidden>
+    <div class="bib" id="bib">
+      <i class="furo a"></i><i class="furo b"></i><i class="furo c"></i><i class="furo d"></i>
+      <div class="faixa"><img src="../assets/logo/horizontal-creme.svg" alt="Run Dept." width="104" height="26"><span id="bTit">Raspadinha</span></div>
+      <div class="lamina"></div>
+      <div class="miolo">
+        <div class="gw" id="gw">
+          <div class="grade" id="grade"></div>
+          <canvas id="foil" aria-label="Raspe os seis quadrados com o dedo"></canvas>
+          <div class="sheen" id="sheen"></div>
+        </div>
+        <div class="regra">
+          <b>Ache 3 iguais<i class="dot"></i></b>
+          <div class="pr" id="legenda"></div>
+        </div>
+      </div>
+      <div class="rod">
+        <div class="num"><small>Nº</small><span id="bNum">00</span></div>
+        <div class="quem">Membro<b id="bNome"></b>Volta Redonda · RJ</div>
+      </div>
+      <div class="xad"></div>
+    </div>
+    <p class="dica" id="dica">Passa o dedo nos seis quadradinhos.</p>
+
+    <section class="res" id="res" hidden></section>
+
+    <section class="mold" id="mold" hidden>
+      <h2 id="moldTit">Sua moldura do evento<i class="dot"></i></h2>
+      <p>Tira uma selfie na corrida: ela já sai na moldura, pronta pro story. Marca a @rundepart.</p>
+      <div class="tela" id="telaM">
+        <div class="ph" id="ph"><svg viewBox="0 0 64 64" fill="none" stroke="#EDE9E1" stroke-width="2.4"><circle cx="32" cy="24" r="10"/><path d="M12 56c0-11 9-18 20-18s20 7 20 18"/></svg>Sua selfie aqui</div>
+        <img id="fotoMold" alt="Sua foto na moldura do evento" hidden>
+        <img id="frame" alt="Moldura do evento">
+      </div>
       <div class="acts">
-        <span class="btn red upl" id="moldTirar">Tirar minha foto<input type="file" accept="image/*" capture="user" id="moldFoto" aria-label="Tirar ou escolher a foto"></span>
-        <span class="btn upl" id="moldGaleria">Escolher da galeria<input type="file" accept="image/*" id="moldFoto2" aria-label="Escolher uma foto da galeria"></span>
+        <label class="btn red" id="moldTirar"><span>Tirar minha selfie</span><input type="file" accept="image/*" capture="user" id="selfie"></label>
+        <label class="btn"><span>Escolher da galeria</span><input type="file" accept="image/*" id="galeria"></label>
         <button class="btn fill" type="button" id="moldShare" hidden>Compartilhar / salvar</button>
       </div>
-    </div>
+      <small id="moldDica">A foto é montada aqui no seu celular: nada é enviado.</small>
+    </section>
   </section>
 </main>
 <div class="checker" aria-hidden="true"></div>
-<canvas id="confete" aria-hidden="true"></canvas>
+<div class="flash" id="flash"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="../assets/js/config.js"></script>
@@ -138,7 +217,24 @@ async function chama(d) {
 }
 const mostra = id => { ['carregando', 'vLogin', 'vFechada', 'vRaspa'].forEach(k => $(k).hidden = k !== id); };
 const carregaImg = (src, cors) => new Promise(ok => { if (!src) return ok(null); const i = new Image(); if (cors) i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
-let R = null;
+const MOLD_PADRAO = '../assets/raspadinha/moldura.png';
+const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const IC = {"bolo": "<svg viewBox=\"0 0 64 64\" aria-hidden=\"true\"><g transform=\"translate(-5.5 -6) scale(1.17)\"> <path d=\"M9 50h46\" stroke=\"#0B0B0B\" stroke-width=\"3.2\" stroke-linecap=\"round\" fill=\"none\"/> <path d=\"M13 47V33c0-9 8.5-15 19-15s19 6 19 15v14z\" fill=\"#0B0B0B\"/> <path d=\"M13 32.5c0-8.5 8.5-14.5 19-14.5s19 6 19 14.5c0 2.6-1.8 4-3.4 4-1.8 0-2.8-1.4-2.8-3.2 0 2.6-1.7 5.2-4 5.2s-3.6-2.3-3.6-4.6c0 2.3-1.8 3.6-5.2 3.6s-5.2-1.3-5.2-3.6c0 2.3-1.3 4.6-3.6 4.6s-4-2.6-4-5.2c0 1.8-1 3.2-2.8 3.2-1.6 0-3.4-1.4-3.4-4z\" fill=\"#EDE9E1\" stroke=\"#0B0B0B\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/> <ellipse cx=\"32\" cy=\"21.5\" rx=\"5.2\" ry=\"2.2\" fill=\"#0B0B0B\"/> <rect x=\"28.6\" y=\"9.5\" width=\"6.8\" height=\"6.8\" rx=\"1.4\" fill=\"#E11D24\"/> <path d=\"M32 16.3v3\" stroke=\"#0B0B0B\" stroke-width=\"2.2\" stroke-linecap=\"round\"/> <path d=\"M21 42h3M30.5 43h3M40 42h3\" stroke=\"#EDE9E1\" stroke-width=\"2.4\" stroke-linecap=\"round\" opacity=\".55\"/> </g></svg>", "camisa": "<svg viewBox=\"0 0 64 64\" aria-hidden=\"true\"> <path d=\"M23 9.5 12 14 5 26l8.5 5 3.5-5.2V55h30V25.8l3.5 5.2 8.5-5-7-12-11-4.5c-.8 4-4.6 6.6-9 6.6s-8.2-2.6-9-6.6z\" fill=\"#0B0B0B\" stroke=\"#0B0B0B\" stroke-width=\"2\" stroke-linejoin=\"round\"/> <path d=\"M23.5 10.2c1 3.6 4.4 6 8.5 6s7.5-2.4 8.5-6\" fill=\"none\" stroke=\"#EDE9E1\" stroke-width=\"2\" stroke-linecap=\"round\"/> <text x=\"29.6\" y=\"38.5\" text-anchor=\"middle\" font-family=\"Bricolage Grotesque, Arial, sans-serif\" font-weight=\"800\" font-size=\"15\" letter-spacing=\"-.6\" fill=\"#EDE9E1\">Rd</text> <rect x=\"38.6\" y=\"33.6\" width=\"4.4\" height=\"4.4\" rx=\".9\" fill=\"#E11D24\"/> <path d=\"M17 47.5h30\" stroke=\"#E11D24\" stroke-width=\"2.6\"/> </svg>", "tenis": "<svg viewBox=\"0 0 64 64\" aria-hidden=\"true\"><g transform=\"translate(-1.5 -12) scale(1.05)\"> <path d=\"M6 41.5c0-3.4 1.8-8.6 4.4-12.4l6.6.8 3.2 4.4 4-1 1.4-8.6c4 .4 7.5 2.6 10.2 5.6l7.6 6.8c3.6.6 8.2 1.6 10.6 3.6 1.6 1.4 2 3.6 1.4 5.8z\" fill=\"#0B0B0B\"/> <path d=\"M4.8 46h56.4c.6 0 1 .5.9 1.1l-.4 2c-.3 1.6-1.7 2.9-3.4 2.9H9.4C6.9 52 4.8 49.9 4.8 47.4z\" fill=\"#EDE9E1\" stroke=\"#0B0B0B\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/> <path d=\"M24 41.5c4-5.5 10.5-7.5 18.5-6\" fill=\"none\" stroke=\"#E11D24\" stroke-width=\"3.2\" stroke-linecap=\"round\"/> <path d=\"M28.5 28.5l3 2.4M32 26.5l3 2.6\" stroke=\"#EDE9E1\" stroke-width=\"2\" stroke-linecap=\"round\"/> </g></svg>", "cronometro": "<svg viewBox=\"0 0 64 64\" aria-hidden=\"true\"> <rect x=\"26\" y=\"5\" width=\"12\" height=\"6\" rx=\"2\" fill=\"#0B0B0B\"/> <path d=\"M32 11v4\" stroke=\"#0B0B0B\" stroke-width=\"3.2\"/> <path d=\"M48.5 15.5l3.2 3.2\" stroke=\"#0B0B0B\" stroke-width=\"3.6\" stroke-linecap=\"round\"/> <circle cx=\"32\" cy=\"37\" r=\"21\" fill=\"#0B0B0B\"/> <circle cx=\"32\" cy=\"37\" r=\"15.5\" fill=\"#EDE9E1\"/> <path d=\"M32 26v2.6M43 37h-2.6M32 48v-2.6M21 37h2.6\" stroke=\"#0B0B0B\" stroke-width=\"2.4\" stroke-linecap=\"round\"/> <path d=\"M32 37 38.5 28.5\" stroke=\"#E11D24\" stroke-width=\"3.2\" stroke-linecap=\"round\"/> <circle cx=\"32\" cy=\"37\" r=\"2.6\" fill=\"#0B0B0B\"/> </svg>", "medalha": "<svg viewBox=\"0 0 64 64\" aria-hidden=\"true\"> <path d=\"M18 4h10l7 22h-10z\" fill=\"#E11D24\"/> <path d=\"M46 4H36l-7 22h10z\" fill=\"#0B0B0B\"/> <circle cx=\"32\" cy=\"41\" r=\"17\" fill=\"#0B0B0B\"/> <circle cx=\"32\" cy=\"41\" r=\"11.5\" fill=\"none\" stroke=\"#EDE9E1\" stroke-width=\"2.4\"/> <path d=\"M32 33.5l2.3 4.8 5.2.7-3.8 3.6.9 5.2-4.6-2.5-4.6 2.5.9-5.2-3.8-3.6 5.2-.7z\" fill=\"#EDE9E1\"/> </svg>", "squeeze": "<svg viewBox=\"0 0 64 64\" aria-hidden=\"true\"> <path d=\"M28.5 3.5h7l1.5 7h-10z\" fill=\"#E11D24\"/> <rect x=\"23\" y=\"10\" width=\"18\" height=\"6\" rx=\"2\" fill=\"#0B0B0B\"/> <path d=\"M21 16h22c2.2 0 4 1.8 4 4v4.5c0 2-1.6 3.4-1.6 5.4s1.6 3.4 1.6 5.4V56c0 2.2-1.8 4-4 4H21c-2.2 0-4-1.8-4-4V35.3c0-2 1.6-3.4 1.6-5.4S17 26.5 17 24.5V20c0-2.2 1.8-4 4-4z\" fill=\"#0B0B0B\"/> <path d=\"M22.5 40h19\" stroke=\"#EDE9E1\" stroke-width=\"2.2\" stroke-linecap=\"round\"/> <text x=\"31.2\" y=\"52.5\" text-anchor=\"middle\" font-family=\"Bricolage Grotesque, Arial, sans-serif\" font-weight=\"800\" font-size=\"10\" letter-spacing=\"-.4\" fill=\"#EDE9E1\">Rd</text> <rect x=\"37.6\" y=\"48.8\" width=\"3.2\" height=\"3.2\" rx=\".6\" fill=\"#E11D24\"/> </svg>", "moldura": "<svg viewBox=\"0 0 64 64\" aria-hidden=\"true\"> <rect x=\"13\" y=\"4\" width=\"38\" height=\"56\" rx=\"5\" fill=\"#0B0B0B\"/> <rect x=\"17\" y=\"12\" width=\"30\" height=\"30\" rx=\"2\" fill=\"#EDE9E1\"/> <circle cx=\"32\" cy=\"24\" r=\"5.6\" fill=\"#0B0B0B\"/> <path d=\"M21 42c0-6.6 4.9-10.6 11-10.6S43 35.4 43 42z\" fill=\"#0B0B0B\"/> <rect x=\"18\" y=\"7\" width=\"13\" height=\"2.6\" rx=\"1\" fill=\"#EDE9E1\"/> <path d=\"M18 47.5h28\" stroke=\"#EDE9E1\" stroke-width=\"3\" stroke-linecap=\"round\"/> <path d=\"M18 53h17\" stroke=\"#EDE9E1\" stroke-width=\"3\" stroke-linecap=\"round\"/> <rect x=\"39.5\" y=\"50\" width=\"6.5\" height=\"6.5\" rx=\"1.2\" fill=\"#E11D24\"/> </svg>"};
+const MONO = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"163.00\" height=\"95.00\" viewBox=\"425.00 463.00 163.00 95.00\"> <g fill=\"#2b2a27\" fill-opacity=\"1\"> <path transform=\"translate(419.985781 556.139609)\" d=\"M 5.328125 0 L 5.328125 -87.917969 L 41.828125 -87.917969 C 45.734375 -87.917969 49.441406 -87.582031 52.949219 -86.917969 C 56.457031 -86.25 59.65625 -85.253906 62.539062 -83.921875 C 65.425781 -82.589844 67.9375 -80.902344 70.066406 -78.859375 C 72.199219 -76.816406 73.839844 -74.394531 74.996094 -71.597656 C 76.148438 -68.800781 76.726562 -65.625 76.726562 -62.074219 C 76.726562 -59.320312 76.261719 -56.722656 75.328125 -54.28125 C 74.394531 -51.839844 72.929688 -49.640625 70.933594 -47.6875 C 68.933594 -45.734375 66.359375 -44.113281 63.207031 -42.824219 C 60.054688 -41.539062 56.300781 -40.628906 51.949219 -40.09375 L 51.949219 -39.03125 C 57.632812 -38.761719 62.03125 -37.652344 65.136719 -35.699219 C 68.246094 -33.746094 70.578125 -31.28125 72.132812 -28.304688 C 73.6875 -25.332031 74.863281 -22.113281 75.660156 -18.648438 L 80.324219 0 L 56.480469 0 L 53.148438 -17.449219 C 52.617188 -20.46875 51.796875 -22.910156 50.683594 -24.777344 C 49.574219 -26.640625 48 -28.019531 45.957031 -28.90625 C 43.914062 -29.792969 41.207031 -30.238281 37.832031 -30.238281 L 26.90625 -30.238281 L 26.90625 0 Z M 26.90625 -46.890625 L 39.429688 -46.890625 C 44.3125 -46.890625 48.042969 -47.820312 50.617188 -49.6875 C 53.195312 -51.550781 54.480469 -54.394531 54.480469 -58.210938 C 54.480469 -62.386719 53.28125 -65.492188 50.886719 -67.535156 C 48.488281 -69.578125 44.847656 -70.601562 39.960938 -70.601562 L 26.90625 -70.601562 Z M 26.90625 -46.890625 \"/> </g> <g fill=\"#2b2a27\" fill-opacity=\"1\"> <path transform=\"translate(493.515962 556.139609)\" d=\"M 29.707031 1.863281 C 24.644531 1.863281 20.09375 0.488281 16.050781 -2.265625 C 12.011719 -5.015625 8.8125 -9.191406 6.460938 -14.785156 C 4.105469 -20.378906 2.929688 -27.441406 2.929688 -35.964844 C 2.929688 -44.046875 3.996094 -50.773438 6.128906 -56.148438 C 8.257812 -61.519531 11.277344 -65.539062 15.1875 -68.203125 C 19.09375 -70.867188 23.667969 -72.199219 28.90625 -72.199219 C 32.992188 -72.199219 36.609375 -71.355469 39.761719 -69.667969 C 42.914062 -67.980469 45.511719 -65.316406 47.554688 -61.675781 C 49.597656 -58.035156 51.019531 -53.28125 51.816406 -47.421875 L 53.015625 -47.421875 C 52.574219 -50.441406 52.128906 -53.417969 51.683594 -56.347656 C 51.242188 -59.277344 50.90625 -62.117188 50.683594 -64.871094 C 50.464844 -67.625 50.351562 -70.199219 50.351562 -72.597656 L 50.351562 -93.246094 L 71.933594 -93.246094 L 71.933594 0 L 53.148438 0 L 53.148438 -21.710938 L 52.21875 -21.710938 C 51.242188 -16.5625 49.753906 -12.234375 47.753906 -8.726562 C 45.757812 -5.21875 43.269531 -2.574219 40.296875 -0.800781 C 37.320312 0.976562 33.789062 1.863281 29.707031 1.863281 Z M 37.296875 -15.320312 C 38.984375 -15.320312 40.628906 -15.695312 42.226562 -16.449219 C 43.824219 -17.207031 45.246094 -18.382812 46.488281 -19.980469 C 47.734375 -21.578125 48.730469 -23.578125 49.488281 -25.976562 C 50.242188 -28.375 50.617188 -31.214844 50.617188 -34.5 L 50.617188 -35.433594 C 50.617188 -38.097656 50.351562 -40.472656 49.820312 -42.558594 C 49.285156 -44.648438 48.578125 -46.421875 47.6875 -47.886719 C 46.800781 -49.351562 45.777344 -50.550781 44.625 -51.484375 C 43.46875 -52.417969 42.25 -53.105469 40.960938 -53.550781 C 39.671875 -53.992188 38.40625 -54.214844 37.164062 -54.214844 C 34.410156 -54.214844 32.101562 -53.28125 30.238281 -51.417969 C 28.375 -49.554688 26.996094 -47.132812 26.109375 -44.15625 C 25.21875 -41.183594 24.777344 -37.964844 24.777344 -34.5 C 24.777344 -31.039062 25.265625 -27.839844 26.242188 -24.910156 C 27.21875 -21.980469 28.640625 -19.648438 30.503906 -17.917969 C 32.371094 -16.183594 34.632812 -15.320312 37.296875 -15.320312 Z M 37.296875 -15.320312 \"/> </g> <path fill-rule=\"nonzero\" fill=\"#E11D24\" fill-opacity=\"1\" d=\"M 568.289062 552.675781 L 568.289062 539.621094 C 568.289062 539.164062 568.378906 538.722656 568.554688 538.296875 C 568.730469 537.871094 568.980469 537.496094 569.304688 537.171875 C 569.628906 536.847656 570.003906 536.597656 570.425781 536.421875 C 570.851562 536.246094 571.292969 536.160156 571.753906 536.160156 L 584.808594 536.160156 C 585.265625 536.160156 585.707031 536.246094 586.132812 536.421875 C 586.558594 536.597656 586.929688 536.847656 587.257812 537.171875 C 587.582031 537.496094 587.832031 537.871094 588.007812 538.296875 C 588.183594 538.722656 588.269531 539.164062 588.269531 539.621094 L 588.269531 552.675781 C 588.269531 553.136719 588.183594 553.578125 588.007812 554 C 587.832031 554.425781 587.582031 554.800781 587.257812 555.125 C 586.929688 555.449219 586.558594 555.699219 586.132812 555.875 C 585.707031 556.050781 585.265625 556.140625 584.808594 556.140625 L 571.753906 556.140625 C 571.292969 556.140625 570.851562 556.050781 570.425781 555.875 C 570.003906 555.699219 569.628906 555.449219 569.304688 555.125 C 568.980469 554.800781 568.730469 554.425781 568.554688 554 C 568.378906 553.578125 568.289062 553.136719 568.289062 552.675781 Z M 568.289062 552.675781 \"/> </svg>";
+
+let R = null, cartas = [], aberto = [], fim = false, ganhouId = null;
+const ICK = {};     // id do prêmio -> html do ícone
+const NOME = {};    // id -> nome
+
+/* ---------- ícone de cada prêmio: pelo nome, senão a foto, senão uma medalha ---------- */
+const sem = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function icone(p) {
+  if (p.tipo === 'moldura') return IC.moldura;
+  const n = sem(p.nome);
+  for (const [k, v] of [['bolo', 'bolo'], ['camis', 'camisa'], ['tenis', 'tenis'], ['medalh', 'medalha'], ['squeeze', 'squeeze'], ['garraf', 'squeeze'], ['cronom', 'cronometro'], ['relog', 'cronometro']]) if (n.includes(k)) return IC[v];
+  if (p.foto) return `<img src="${esc(p.foto)}" alt="" draggable="false">`;
+  return IC.medalha;
+}
 
 /* ---------- abrir ---------- */
 (async () => {
@@ -146,140 +242,222 @@ let R = null;
   if (!s || !s.token) { mostra('vLogin'); return; }
   const r = await chama({ action: 'raspadinha', token: s.token });
   if (r.sair) { S.clear(); mostra('vLogin'); return; }
-  if (!r.ok) { $('fK').textContent = 'Raspadinha'; $('fTit').innerHTML = 'Deu ruim<i class="dot"></i>'; $('fTx').textContent = r.erro || 'Tenta de novo em instantes.'; mostra('vFechada'); return; }
-  R = Object.assign({ codigo: s.codigo }, r);   // o servidor manda o número certo
-  if (r.titulo) { $('fK').textContent = r.titulo; $('rTit').textContent = r.titulo; }
+  if (!r.ok) { $('fTit').innerHTML = 'Deu ruim<i class="dot"></i>'; $('fTx').textContent = r.erro || 'Tenta de novo em instantes.'; mostra('vFechada'); return; }
+  R = Object.assign({ codigo: s.codigo }, r);
+  if (r.titulo) { $('fK').textContent = r.titulo; $('rTit').textContent = r.titulo; $('bTit').textContent = r.titulo; }
   if (!r.ativa) { mostra('vFechada'); return; }
   if (r.acabou) { $('fTit').innerHTML = 'Acabaram as raspadinhas<i class="dot"></i>'; $('fTx').textContent = 'Todas já foram raspadas. Valeu por correr com a gente!'; mostra('vFechada'); return; }
-  $('rNome').textContent = r.nome || '';
-  await montaPremio(); mostra('vRaspa');
-  if (r.revelada) revela(false); else montaCapa();
+  monta();
+  mostra('vRaspa');
+  try { await document.fonts.ready; } catch (e) {}
+  if (r.revelada) { await desenhaFoil(); fim = true; aberto.forEach((v, i) => abre(i, true)); final(false); }
+  else requestAnimationFrame(() => desenhaFoil());
 })();
 
-async function montaPremio() {
-  const p = $('premio');
-  if (!R.ganhou) { p.className = 'premio nao'; p.innerHTML = '<span class="ico" aria-hidden="true">🏃</span><span class="tx"><small>Não foi dessa vez</small><b>Valeu por correr com a gente!</b></span>'; return; }
-  const moldura = R.tipo === 'moldura';
-  // na moldura a "foto" do prêmio é o PNG da moldura: na raspadinha aparece um ícone
-  const img = !moldura && R.foto ? await carregaImg(R.foto) : null;
-  p.className = 'premio';
-  p.innerHTML = (img ? `<img class="img" src="${esc(R.foto)}" alt="">` : `<span class="ico" aria-hidden="true">${moldura ? '📸' : '🎁'}</span>`)
-    + `<span class="tx"><small>Você ganhou</small><b>${esc(R.premio)}</b></span>`;
+/* ---------- monta as 6 casas ---------- */
+const embaralha = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function monta() {
+  const ps = (R.premios || []).slice();
+  ps.forEach(p => { ICK[p.id] = icone(p); NOME[p.id] = p.nome; });
+  ganhouId = R.ganhou ? R.premioId : null;
+  if (ganhouId && !ICK[ganhouId]) { ICK[ganhouId] = icone({ nome: R.premio, tipo: R.tipo, foto: R.foto }); NOME[ganhouId] = R.premio; }
+  // "quase": os outros prêmios aparecem no máximo 2 vezes; se faltar, completa com ícones neutros
+  const outros = ps.map(p => p.id).filter(id => id !== ganhouId);
+  ['tenis', 'cronometro', 'medalha', 'squeeze'].forEach(k => { const id = '_' + k; if (!Object.values(ICK).includes(IC[k])) { ICK[id] = IC[k]; outros.push(id); } });
+  const pool = []; embaralha(outros.slice()).forEach(id => pool.push(id, id));
+  const nResto = ganhouId ? 3 : 6;
+  const resto = pool.slice(0, nResto);
+  cartas = embaralha((ganhouId ? [ganhouId, ganhouId, ganhouId] : []).concat(resto));
+  aberto = Array(6).fill(false);
+  $('grade').innerHTML = cartas.map(c => `<div class="slot">${ICK[c]}</div>`).join('');
+  // legenda: os prêmios do sorteio (até 3)
+  $('legenda').innerHTML = ps.slice(0, 3).map(p => `<span>${ICK[p.id]}${esc(p.nome)}</span>`).join('');
+  $('bNum').textContent = String(R.codigo || '').padStart(2, '0');
+  $('bNome').textContent = R.nome || '';
+  $('sub').textContent = R.temMoldura ? 'Ache 3 iguais. Todo mundo ganha.' : 'Ache 3 iguais.';
 }
 
-/* ---------- a capa prateada ---------- */
-let capa, cx, raspando = false, ult = null, feita = false, passos = 0;
-async function montaCapa() {
-  capa = $('capa'); const r = capa.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
-  capa.width = Math.round(r.width * dpr); capa.height = Math.round(r.height * dpr);
-  cx = capa.getContext('2d', { willReadFrequently: true }); cx.scale(dpr, dpr);
-  const W = r.width, H = r.height;
-  const g = cx.createLinearGradient(0, 0, W, H);
-  g.addColorStop(0, '#d9d6cf'); g.addColorStop(.35, '#f4f2ee'); g.addColorStop(.55, '#b9b5ad'); g.addColorStop(.8, '#ebe8e2'); g.addColorStop(1, '#a9a59d');
-  cx.fillStyle = g; cx.fillRect(0, 0, W, H);
-  // textura de raspadinha
-  for (let i = 0; i < 1400; i++) { cx.fillStyle = Math.random() < .5 ? 'rgba(255,255,255,.35)' : 'rgba(0,0,0,.07)'; cx.fillRect(Math.random() * W, Math.random() * H, 1.4, 1.4); }
-  // xadrez em cima e embaixo
-  const q = 10; for (let y of [0, H - q * 2]) for (let x = 0; x < W; x += q) for (let k = 0; k < 2; k++) { if (((x / q) + k) % 2) { cx.fillStyle = '#0B0B0B'; cx.fillRect(x, y + k * q, q, q); } }
-  try { await document.fonts.load(`800 40px 'Bricolage Grotesque'`); } catch (e) {}
-  cx.fillStyle = '#0B0B0B'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-  cx.font = `800 ${Math.round(W * .13)}px 'Bricolage Grotesque', Arial`; cx.fillText('RASPE', W / 2, H * .44); cx.fillText('AQUI', W / 2, H * .44 + W * .13);
-  cx.fillStyle = '#E11D24'; cx.fillRect(W / 2 + cx.measureText('AQUI').width / 2 + 4, H * .44 + W * .13 + W * .02, W * .03, W * .03);
-  cx.fillStyle = 'rgba(11,11,11,.6)'; cx.font = `500 ${Math.round(W * .035)}px 'Geist Mono', monospace`; cx.fillText('RUN DEPT. · CREW DE CORRIDA', W / 2, H * .78);
-  const logo = await carregaImg('../assets/logo/monograma-creme.svg');
-  if (logo) { const s = W * .22, cxx = W / 2, cy = H * .14 + s / 2; cx.fillStyle = '#0B0B0B'; cx.beginPath(); cx.arc(cxx, cy, s * .62, 0, Math.PI * 2); cx.fill(); cx.drawImage(logo, cxx - s / 2 + s * .1, cy - s / 2 + s * .1, s * .8, s * .8); }
+/* ---------- a camada prateada ---------- */
+const gw = $('gw'), foil = $('foil'), fx = $('fx');
+let cx, dpr = 1, casas = [], logo = null;
+const imgLogo = new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(MONO); });
+const rr = (c, x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
+async function desenhaFoil() {
+  logo = logo || await imgLogo;
+  const b = gw.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1);
+  foil.width = Math.round(b.width * dpr); foil.height = Math.round(b.height * dpr);
+  cx = foil.getContext('2d', { willReadFrequently: true }); cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cx.globalCompositeOperation = 'source-over'; cx.clearRect(0, 0, b.width, b.height);
+  casas = [...$('grade').children].map(s => { const r = s.getBoundingClientRect(); return { x: r.left - b.left, y: r.top - b.top, w: r.width, h: r.height }; });
+  $('sheen').style.setProperty('--mask', casas.map(c => `radial-gradient(#000,#000) ${c.x}px ${c.y}px/${c.w}px ${c.h}px no-repeat`).join(','));
+  casas.forEach(c => {
+    const g = cx.createLinearGradient(c.x, c.y, c.x + c.w, c.y + c.h);
+    g.addColorStop(0, '#c9c4ba'); g.addColorStop(.3, '#f3f1ec'); g.addColorStop(.5, '#aaa59c'); g.addColorStop(.75, '#e6e3dc'); g.addColorStop(1, '#9e998f');
+    cx.save(); rr(cx, c.x, c.y, c.w, c.h, 16); cx.clip();
+    cx.fillStyle = g; cx.fillRect(c.x, c.y, c.w, c.h);
+    for (let k = 0; k < 60; k++) { cx.fillStyle = `rgba(${Math.random() < .5 ? '255,255,255' : '0,0,0'},${Math.random() * .08})`; cx.fillRect(c.x, c.y + Math.random() * c.h, c.w, 1); }
+    if (logo) { const w = c.w * .5, h = w * 95 / 163; cx.globalAlpha = .9; cx.drawImage(logo, c.x + (c.w - w) / 2, c.y + (c.h - h) / 2 - 4, w, h); cx.globalAlpha = 1; }
+    cx.fillStyle = 'rgba(11,11,11,.55)'; cx.font = `500 ${Math.round(c.w * .085)}px 'Geist Mono', monospace`; cx.textAlign = 'center';
+    cx.fillText('RASPE', c.x + c.w / 2, c.y + c.h * .86);
+    cx.restore();
+    cx.save(); rr(cx, c.x + .75, c.y + .75, c.w - 1.5, c.h - 1.5, 15.5); cx.strokeStyle = 'rgba(0,0,0,.18)'; cx.lineWidth = 1.5; cx.stroke(); cx.restore();
+  });
   cx.globalCompositeOperation = 'destination-out';
-  const pos = e => { const b = capa.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
-  const risca = (a, b) => { cx.lineWidth = W * .13; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.stroke(); };
-  capa.addEventListener('pointerdown', e => { if (feita) return; raspando = true; capa.setPointerCapture(e.pointerId); ult = pos(e); risca(ult, [ult[0] + .1, ult[1]]); $('dica').textContent = 'Isso! Continua raspando…'; });
-  capa.addEventListener('pointermove', e => { if (!raspando || feita) return; const p = pos(e); risca(ult, p); ult = p; if (++passos % 8 === 0) confere(); });
-  const solta = () => { raspando = false; ult = null; if (!feita) confere(); };
-  capa.addEventListener('pointerup', solta); capa.addEventListener('pointercancel', solta);
 }
+
+/* ---------- raspar ---------- */
+let raspando = false, ult = null, passos = 0;
+const pos = e => { const b = foil.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+function risca(a, p) {
+  cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.lineWidth = 30;
+  cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(p[0], p[1]); cx.stroke();
+  for (let k = 0; k < 3; k++) { cx.beginPath(); cx.arc(p[0] + (Math.random() - .5) * 26, p[1] + (Math.random() - .5) * 26, 4 + Math.random() * 6, 0, 7); cx.fill(); }
+  poeira(p);
+}
+foil.addEventListener('pointerdown', e => { if (fim || !cx) return; raspando = true; foil.setPointerCapture(e.pointerId); ult = pos(e); risca(ult, [ult[0] + .1, ult[1]]); $('sheen').classList.add('fora'); $('dica').textContent = 'Isso! Continua raspando…'; });
+foil.addEventListener('pointermove', e => { if (!raspando || fim) return; const p = pos(e); risca(ult, p); ult = p; if (++passos % 6 === 0) confere(); });
+const solta = () => { raspando = false; ult = null; if (!fim) confere(); };
+foil.addEventListener('pointerup', solta); foil.addEventListener('pointercancel', solta);
 function confere() {
-  const d = cx.getImageData(0, 0, capa.width, capa.height).data; let vazio = 0, n = 0;
-  for (let i = 3; i < d.length; i += 4 * 37) { n++; if (d[i] < 40) vazio++; }
-  if (vazio / n > .5) revela(true);
+  casas.forEach((c, i) => {
+    if (aberto[i]) return;
+    const d = cx.getImageData(c.x * dpr, c.y * dpr, c.w * dpr, c.h * dpr).data; let v = 0, n = 0;
+    for (let k = 3; k < d.length; k += 4 * 23) { n++; if (d[k] < 40) v++; }
+    if (v / n > .42) abre(i);
+  });
 }
-async function revela(agora) {
-  feita = true; const c = $('capa'); c.classList.add('some'); setTimeout(() => c.hidden = true, 650);
-  $('dica').hidden = true;
-  $('rH').innerHTML = R.ganhou ? 'Ganhou<i class="dot"></i>' : 'Quase<i class="dot"></i>';
-  if (R.ganhou && R.tipo !== 'moldura') { $('retQuem').textContent = 'Nº ' + String(R.codigo || '').padStart(2, '0') + ' · ' + (R.nome || ''); $('vRet').hidden = false; }
-  if (R.ganhou && R.tipo === 'moldura') $('vMold').hidden = false;
-  if (agora) { if (R.ganhou) confete(); chama({ action: 'raspei', token: (S.get() || {}).token }); try { navigator.vibrate && navigator.vibrate(R.ganhou ? [60, 40, 120] : 40); } catch (e) {} }
-}
-
-/* ---------- confete ---------- */
-function confete() {
-  const cv = $('confete'), x = cv.getContext('2d'); cv.width = innerWidth; cv.height = innerHeight;
-  const cores = ['#E11D24', '#EDE9E1', '#ffd977', '#9be0ab', '#f3a7aa'];
-  const ps = Array.from({ length: 160 }, () => ({ x: innerWidth / 2 + (Math.random() - .5) * 120, y: innerHeight * .45, vx: (Math.random() - .5) * 14, vy: -Math.random() * 16 - 6, r: Math.random() * 6 + 4, c: cores[Math.random() * cores.length | 0], a: Math.random() * 6, va: (Math.random() - .5) * .3 }));
-  const t0 = performance.now();
-  const passo = t => { x.clearRect(0, 0, cv.width, cv.height); ps.forEach(p => { p.vy += .45; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); x.restore(); });
-    if (t - t0 < 4000) requestAnimationFrame(passo); else x.clearRect(0, 0, cv.width, cv.height); };
-  requestAnimationFrame(passo);
+function abre(i, quieto) {
+  if (aberto[i]) return; aberto[i] = true;
+  const c = casas[i]; cx.save(); cx.globalCompositeOperation = 'destination-out'; rr(cx, c.x - 2, c.y - 2, c.w + 4, c.h + 4, 17); cx.fill(); cx.restore();
+  $('grade').children[i].classList.add('on');
+  if (quieto) return;
+  estouro(c);
+  try { navigator.vibrate && navigator.vibrate(12); } catch (e) {}
+  if (aberto.every(Boolean)) setTimeout(() => final(true), 380);
 }
 
-/* ---------- moldura do evento (sticker virtual) ---------- */
-let molduraBlob = null;
-async function moldura(file) {
-  try { await Promise.all([document.fonts.load(`800 100px 'Bricolage Grotesque'`), document.fonts.load(`500 30px 'Geist Mono'`)]); } catch (e) {}
+/* ---------- resultado ---------- */
+function final(agora) {
+  if (agora && fim) return;
+  fim = true; foil.style.pointerEvents = 'none'; $('sheen').classList.add('fora'); $('dica').textContent = '';
+  [...$('grade').children].forEach((el, i) => el.classList.add(ganhouId && cartas[i] === ganhouId ? 'ganha' : 'apaga'));
+  const h = $('h'), res = $('res'), grande = R.ganhou && R.tipo !== 'moldura';
+  const temMold = R.ganhou && (R.tipo === 'moldura' || R.temMoldura);
+  h.innerHTML = (R.ganhou ? 'Ganhou' : 'Quase') + '<i class="dot"></i>'; h.className = 'h1'; void h.offsetWidth; if (agora) h.classList.add('carimbo');
+  const quem = `Nº ${esc(String(R.codigo || '').padStart(2, '0'))} · ${esc(R.nome || '')}`;
+  if (!R.ganhou) {
+    $('sub').textContent = 'Não foi dessa vez.';
+    res.className = 'res'; res.innerHTML = `<div class="ic">${IC.medalha}</div><div><small>Não foi dessa vez</small><b>Valeu por correr com a gente!</b><p>Na próxima tem mais.</p></div>`;
+  } else if (grande) {
+    $('sub').textContent = temMold ? '3 iguais! Prêmio na tenda e a moldura de brinde.' : '3 iguais! Retira o prêmio na tenda.';
+    res.className = 'res ganhou';
+    res.innerHTML = `<div class="ic">${ICK[ganhouId]}</div><div><small>Você ganhou</small><b>${esc(R.premio)}</b><p>Mostra esta tela na tenda que o time te entrega.${temMold ? ' A moldura do evento também é sua.' : ''}</p></div><div class="who"><span>Conferência</span><span>${quem}</span></div>`;
+  } else {
+    $('sub').textContent = '3 iguais! Sua moldura tá liberada.';
+    res.className = 'res ganhou';
+    res.innerHTML = `<div class="ic">${IC.moldura}</div><div><small>Você ganhou</small><b>${esc(R.premio)}</b><p>Tira uma selfie aqui embaixo e posta no story.</p></div>`;
+  }
+  if (temMold) { $('frame').src = R.moldura || MOLD_PADRAO; if (R.tipo === 'moldura' && R.premio) $('moldTit').innerHTML = esc(R.premio) + '<i class="dot"></i>'; }
+  if (agora) {
+    if (R.ganhou) comemora(grande);
+    chama({ action: 'raspei', token: (S.get() || {}).token });
+    res.hidden = true; setTimeout(() => { res.hidden = false; }, 1100);
+    if (temMold) setTimeout(() => { $('mold').hidden = false; }, 1500);
+  } else { res.hidden = false; $('mold').hidden = !temMold; }
+}
+
+/* ---------- efeitos: poeira, estouro e confete ---------- */
+const fc = fx.getContext('2d'); let ps = [], rodando = false;
+function tam() { const d = Math.min(2, devicePixelRatio || 1); fx.width = innerWidth * d; fx.height = innerHeight * d; fc.setTransform(d, 0, 0, d, 0, 0); }
+tam(); addEventListener('resize', () => { tam(); if (!fim && cx) { const a = aberto.slice(); desenhaFoil().then(() => a.forEach((v, i) => v && (aberto[i] = false, abre(i, true)))); } });
+function loop() {
+  fc.clearRect(0, 0, innerWidth, innerHeight);
+  ps = ps.filter(p => p.vida > 0 && p.y < innerHeight + 60);
+  for (const p of ps) {
+    p.vy += p.g; p.vx *= p.ar; p.vy *= p.ar; p.x += p.vx + Math.sin(p.f) * p.osc; p.y += p.vy; p.f += p.vf; p.rot += p.vr; p.vida--;
+    fc.globalAlpha = Math.min(1, p.vida / 30); fc.save(); fc.translate(p.x, p.y); fc.rotate(p.rot);
+    const sy = Math.abs(Math.cos(p.f));
+    if (p.t === 'fita') { fc.strokeStyle = p.c; fc.lineWidth = 3; fc.beginPath(); for (let k = 0; k <= 10; k++) fc.lineTo(Math.sin(k * .9 + p.f * 2) * 5, k * 3.2); fc.stroke(); }
+    else if (p.t === 'xad') { const s = p.s / 2; fc.scale(1, sy); fc.fillStyle = '#0B0B0B'; fc.fillRect(-s, -s, p.s, p.s); fc.fillStyle = '#EDE9E1'; fc.fillRect(-s, -s, s, s); fc.fillRect(0, 0, s, s); }
+    else { fc.scale(1, p.t === 'po' ? 1 : sy); fc.fillStyle = p.c; fc.fillRect(-p.s / 2, -p.s / 4, p.s, p.t === 'ponto' ? p.s : p.s / 2); }
+    fc.restore();
+  }
+  fc.globalAlpha = 1;
+  if (ps.length) requestAnimationFrame(loop); else { rodando = false; fc.clearRect(0, 0, innerWidth, innerHeight); }
+}
+const vai = () => { if (!rodando) { rodando = true; requestAnimationFrame(loop); } };
+const PRATA = ['#d9d5cd', '#b7b2a9', '#efece6', '#9f9a91'];
+function poeira(p) {
+  const b = foil.getBoundingClientRect();
+  for (let k = 0; k < 3; k++) ps.push({ t: 'po', x: b.left + p[0] + (Math.random() - .5) * 20, y: b.top + p[1], vx: (Math.random() - .5) * 2, vy: Math.random() * -1.5, g: .28, ar: .98, s: 2 + Math.random() * 3, c: PRATA[Math.random() * 4 | 0], rot: Math.random() * 3, vr: .2, f: 0, vf: .1, osc: 0, vida: 50 });
+  vai();
+}
+function estouro(c) {
+  const b = foil.getBoundingClientRect(), x0 = b.left + c.x + c.w / 2, y0 = b.top + c.y + c.h / 2;
+  for (let k = 0; k < 22; k++) { const an = Math.random() * 6.28, v = 2 + Math.random() * 4; ps.push({ t: 'po', x: x0, y: y0, vx: Math.cos(an) * v, vy: Math.sin(an) * v - 2, g: .3, ar: .97, s: 3 + Math.random() * 4, c: PRATA[Math.random() * 4 | 0], rot: an, vr: .3, f: 0, vf: .1, osc: 0, vida: 60 }); }
+  vai();
+}
+const CORES = ['#E11D24', '#E11D24', '#EDE9E1', '#EDE9E1', '#0B0B0B', '#f3a7aa'];
+function confete(x0, y0, n, ang, abreA, forca) {
+  for (let k = 0; k < n; k++) {
+    const an = ang + (Math.random() - .5) * abreA, v = forca * (.55 + Math.random() * .6), r = Math.random();
+    const t = r < .14 ? 'fita' : r < .3 ? 'xad' : r < .42 ? 'ponto' : 'ret';
+    ps.push({ t, x: x0, y: y0, vx: Math.cos(an) * v, vy: Math.sin(an) * v, g: .22, ar: .985, s: t === 'xad' ? 12 : t === 'ponto' ? 8 : 8 + Math.random() * 7,
+      c: t === 'ponto' ? '#E11D24' : CORES[Math.random() * CORES.length | 0], rot: Math.random() * 6.28, vr: (Math.random() - .5) * .25, f: Math.random() * 6.28, vf: .08 + Math.random() * .12, osc: .6 + Math.random() * 1.2, vida: 260 + Math.random() * 120 });
+  }
+  vai();
+}
+function comemora(grande) {
+  const b = gw.getBoundingClientRect(), yc = b.top + b.height / 2, xc = innerWidth / 2;
+  $('flash').classList.remove('vai'); void $('flash').offsetWidth; $('flash').classList.add('vai');
+  const bib = $('bib'); bib.classList.remove('pula'); void bib.offsetWidth; bib.classList.add('pula');
+  try { navigator.vibrate && navigator.vibrate([60, 40, 120, 40, 60]); } catch (e) {}
+  if (reduz) { confete(xc, yc, 40, -Math.PI / 2, 2.4, 10); return; }
+  const f = document.createElement('div'); f.className = 'fita'; f.style.top = (yc - 15) + 'px'; f.innerHTML = '<i></i><i></i>';
+  document.body.appendChild(f); setTimeout(() => f.remove(), 1400);
+  setTimeout(() => {
+    confete(xc, yc, 120, -Math.PI / 2, 3.2, 15);
+    confete(0, innerHeight, 70, -Math.PI / 3.2, .7, 19);
+    confete(innerWidth, innerHeight, 70, -Math.PI + Math.PI / 3.2, .7, 19);
+  }, 360);
+  setTimeout(() => confete(xc, -10, grande ? 120 : 60, Math.PI / 2, 2.2, 3), 1300);
+  if (grande) setTimeout(() => { confete(0, innerHeight, 60, -Math.PI / 3, .7, 18); confete(innerWidth, innerHeight, 60, -Math.PI + Math.PI / 3, .7, 18); }, 2100);
+}
+
+/* ---------- selfie na moldura ---------- */
+let molduraBlob = null, urlFoto = null;
+async function compoe(file) {
   const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
   const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => createImageBitmap(file));
   const r = Math.max(W / bmp.width, H / bmp.height), w = bmp.width * r, h = bmp.height * r;
-  x.fillStyle = '#0B0B0B'; x.fillRect(0, 0, W, H); x.drawImage(bmp, (W - w) / 2, (H - h) / 2, w, h);
-  const png = R.foto ? await carregaImg(R.foto, true) : null;
+  const fundo = () => { x.fillStyle = '#0B0B0B'; x.fillRect(0, 0, W, H); x.drawImage(bmp, (W - w) / 2, (H - h) / 2, w, h); };
+  const blob = () => new Promise((ok, err) => cv.toBlob(b => b ? ok(b) : err(new Error('vazio')), 'image/jpeg', .92));
+  fundo();
+  const png = await carregaImg(R.moldura || MOLD_PADRAO, !!R.moldura) || await carregaImg(MOLD_PADRAO);
   if (png) x.drawImage(png, 0, 0, W, H);
-  else await molduraPadrao(x, W, H);
-  try { return await new Promise((ok, err) => cv.toBlob(b => b ? ok(b) : err(new Error('vazio')), 'image/jpeg', .92)); }
+  try { return await blob(); }
   catch (e) { // a moldura enviada não deixou exportar (CORS): usa a padrão
-    x.fillStyle = '#0B0B0B'; x.fillRect(0, 0, W, H); x.drawImage(bmp, (W - w) / 2, (H - h) / 2, w, h); await molduraPadrao(x, W, H);
-    return await new Promise(ok => cv.toBlob(ok, 'image/jpeg', .92));
+    fundo(); const p = await carregaImg(MOLD_PADRAO); if (p) x.drawImage(p, 0, 0, W, H); return await blob();
   }
 }
-async function molduraPadrao(x, W, H) {
-  const B = 36, logo = await carregaImg('../assets/logo/horizontal-creme.svg');
-  // bordas pretas com fio vermelho
-  x.fillStyle = '#0B0B0B'; x.fillRect(0, 0, W, B); x.fillRect(0, H - B, W, B); x.fillRect(0, 0, B, H); x.fillRect(W - B, 0, B, H);
-  x.strokeStyle = '#E11D24'; x.lineWidth = 6; x.strokeRect(B + 3, B + 3, W - 2 * B - 6, H - 2 * B - 6);
-  // topo: degradê com a logo
-  let g = x.createLinearGradient(0, B, 0, 380); g.addColorStop(0, 'rgba(11,11,11,.85)'); g.addColorStop(1, 'rgba(11,11,11,0)');
-  x.fillStyle = g; x.fillRect(B + 6, B + 6, W - 2 * B - 12, 340);
-  if (logo) x.drawImage(logo, 90, 100, 360, 90);
-  // base: faixa com o nome do evento, xadrez e o site
-  g = x.createLinearGradient(0, H - 620, 0, H - B); g.addColorStop(0, 'rgba(11,11,11,0)'); g.addColorStop(.45, 'rgba(11,11,11,.85)'); g.addColorStop(1, 'rgba(11,11,11,.96)');
-  x.fillStyle = g; x.fillRect(B + 6, H - 620, W - 2 * B - 12, 620 - B - 6);
-  const titulo = (R.titulo || 'Raspadinha Run Dept.').toUpperCase();
-  x.fillStyle = '#EDE9E1'; x.textBaseline = 'alphabetic'; x.textAlign = 'left';
-  let fs = 104; x.font = `800 ${fs}px 'Bricolage Grotesque', Arial`;
-  const linhas = []; let atual = '';
-  titulo.split(/\s+/).forEach(p => { const t = atual ? atual + ' ' + p : p; if (x.measureText(t).width > W - 180 && atual) { linhas.push(atual); atual = p; } else atual = t; }); if (atual) linhas.push(atual);
-  const ls = linhas.slice(-3); let y = H - 230 - (ls.length - 1) * fs * .95;
-  ls.forEach(l => { x.fillText(l, 90, y); y += fs * .95; });
-  const fim = x.measureText(ls[ls.length - 1]).width; x.fillStyle = '#E11D24'; x.fillRect(90 + fim + 12, y - fs * .95 - 22, 22, 22);
-  const hoje = new Date(); x.fillStyle = 'rgba(237,233,225,.75)'; x.font = `500 30px 'Geist Mono', monospace`;
-  x.fillText(`${String(hoje.getDate()).padStart(2, '0')}.${String(hoje.getMonth() + 1).padStart(2, '0')}.${String(hoje.getFullYear()).slice(2)} · RUNDEPT.COM.BR`, 92, H - 150);
-  const q = 22; for (let i = 0, X = B + 6; X + q <= W - B - 6; i++, X += q) for (let k = 0; k < 2; k++) if ((i + k) % 2) { x.fillStyle = '#EDE9E1'; x.fillRect(X, H - B - 6 - q * 2 + k * q, q, q); }
-}
-async function usaFoto(input) {
-  const file = input.files[0]; input.value = ''; if (!file) return;
-  $('moldTirar').querySelector('input').disabled = true; toast('Montando a sua foto…');
+async function usaFoto(inp) {
+  const file = inp.files && inp.files[0]; inp.value = ''; if (!file) return;
+  $('moldDica').textContent = 'Montando a sua foto…';
   try {
-    molduraBlob = await moldura(file);
-    const pv = $('moldPv'); if (pv.src) URL.revokeObjectURL(pv.src); pv.src = URL.createObjectURL(molduraBlob); pv.hidden = false;
-    $('moldShare').hidden = false; $('moldTirar').firstChild.textContent = 'Tirar outra foto';
-    toast('Pronto! Compartilha no story.');
-  } catch (e) { toast('Não deu pra ler essa foto. Tenta outra.', true); }
-  finally { $('moldTirar').querySelector('input').disabled = false; }
+    molduraBlob = await compoe(file);
+    if (urlFoto) URL.revokeObjectURL(urlFoto); urlFoto = URL.createObjectURL(molduraBlob);
+    const im = $('fotoMold'); im.src = urlFoto; im.hidden = false; $('frame').hidden = true; $('ph').hidden = true;
+    $('moldShare').hidden = false; $('moldTirar').querySelector('span').textContent = 'Tirar outra selfie';
+    $('moldDica').textContent = 'Pronto! Compartilha no story.';
+  } catch (e) { $('moldDica').textContent = 'Não deu pra ler essa foto. Tenta outra.'; }
 }
-$('moldFoto').addEventListener('change', e => usaFoto(e.target));
-$('moldFoto2').addEventListener('change', e => usaFoto(e.target));
+$('selfie').addEventListener('change', e => usaFoto(e.target));
+$('galeria').addEventListener('change', e => usaFoto(e.target));
 $('moldShare').addEventListener('click', async () => {
   if (!molduraBlob) return;
   const arq = new File([molduraBlob], 'rundept-moldura.jpg', { type: 'image/jpeg' });
   try { if (navigator.canShare && navigator.canShare({ files: [arq] })) { await navigator.share({ files: [arq], title: 'Run Dept.' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(molduraBlob); a.download = arq.name; document.body.appendChild(a); a.click(); a.remove(); toast('Foto salva.');
+  const a = document.createElement('a'); a.href = urlFoto; a.download = arq.name; document.body.appendChild(a); a.click(); a.remove(); toast('Foto salva.');
 });
 }
 </script>

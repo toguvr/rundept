@@ -580,7 +580,7 @@ async function usoRaspa(campanha: string, q: Pick<ReturnType<typeof db>, 'select
 }
 const premioPublico = (r: { premioId: string; premio: string; tipo: string; revelada: boolean }, cfg: Raspa) => {
   const p = cfg.premios.find(x => x.id === r.premioId);
-  return { ganhou: !!r.premioId, premio: r.premio, tipo: r.tipo, foto: urlFoto(p?.foto || ''), revelada: r.revelada };
+  return { ganhou: !!r.premioId, premioId: r.premioId, premio: r.premio, tipo: r.tipo, foto: urlFoto(p?.foto || ''), revelada: r.revelada };
 };
 
 /** Tela /raspadinha/: devolve a raspadinha do membro (sorteia na primeira vez). */
@@ -588,7 +588,11 @@ export async function raspadinha(d: Record<string, unknown>) {
   const m = await membroDoToken(d.token);
   if (!m) return SAIR('Entra na sua conta para raspar.');
   const cfg = lerRaspa((await config()).raspadinha);
-  const base = { ok: true, titulo: cfg.titulo, nome: m.nome.split(/\s+/)[0], codigo: cod(m.numero) };
+  const mold = cfg.premios.find(p => p.tipo === 'moldura');
+  const base = { ok: true, titulo: cfg.titulo, nome: m.nome.split(/\s+/)[0], codigo: cod(m.numero),
+    // as casas da raspadinha mostram os prêmios do sorteio; a moldura vai pra todo mundo que ganhou
+    premios: cfg.premios.map(p => ({ id: p.id, nome: p.nome, tipo: p.tipo, foto: p.tipo === 'moldura' ? '' : urlFoto(p.foto || '') })),
+    moldura: mold ? urlFoto(mold.foto || '') : '', temMoldura: !!mold };
   const [ja] = await db().select().from(RS).where(and(eq(RS.campanha, cfg.campanha), eq(RS.membroId, m.id)));
   if (ja) return { ...base, ativa: true, ...premioPublico(ja, cfg) };
   if (!cfg.ativa) return { ...base, ativa: false };
